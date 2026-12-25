@@ -3,8 +3,9 @@
 ## The loop
 
 1. Pick a target. From the source queue, an issue, or a gap in `just report`.
-2. Scaffold or open the record. `just new-record [--id ...] --name ... --apply`.
-   Each slot the schema requires is a required flag (`just new-record --help`).
+2. Choose an axis and matching category from [the domain model](DOMAIN.md).
+   Run `just new-record --name "Example loop" --description "A loop defined by its topology." --trait-axis STRUCTURE --trait-category STRUCT_SECONDARY --curator codex`.
+   Supply the actual curator and model. Review the draft before adding `--apply`.
 3. Research. Fetch every source you cite: `just fetch-reference PMID:NNN`.
    Read what came back.
 4. Write. Terms through `just search-term` and `just term-info`. Quotes
@@ -13,7 +14,7 @@
 5. Validate. `just fill-titles data/traits/<stem>.yaml --apply` fills
    any missing `reference_title` from the cache. Then
    `just validate data/traits/<stem>.yaml` until clean. Then set
-   `status: PROPOSED`, never `REVIEWED`.
+   `status: PROPOSED` and validate again. Only a person may set `REVIEWED`.
 6. Record. Append a `curation_history` event to the record. Add a history
    record with `just new-history ... --apply`.
 7. Open a pull request. A person reviews it.
@@ -32,10 +33,10 @@ evidence:
     explanation: <how the quote bears on the claim, in your words>
 ```
 
-- The description is a claim too. Each fact in it is quoted in
-  `description_evidence` (`just add-evidence FILE --at description ...`), or
-  stated with evidence in a section. `just compliance` flags a description
-  with no `description_evidence`, and review checks each fact.
+- Attach direct support to the definition with `just add-evidence FILE --at description ...`.
+  Proposals also need supporting quotations on each descriptor and mapping.
+  Every downstream edge needs its own quotation even in a draft.
+  Keep downloaded text under the ignored `references_cache/` directory.
 - The snippet is checked verbatim against the cached source. `...` marks
   omitted text between two exact spans. `[...]` marks an editorial note.
   Nothing else may differ from the source.

@@ -26,7 +26,7 @@ record_category: biolink:NamedThing
 # values, which KGX uses with or without the rest of Biolink.
 knowledge_source: infores:rnatraitsmech
 knowledge_level: knowledge_assertion
-agent_type: manual_validation_of_automated_agent
+agent_type: automated_agent
 
 # Record sections whose items bind an ontology term: the predicate from the
 # record to the term, the term's category, and the item's field that holds

@@ -23,7 +23,8 @@ theme: auto
 # A field holding an ontology term shows its label.
 index_columns:
   - name
-  - id
+  - trait_axis
+  - trait_category
   - status
 
 # Record sections left off the browser's record pages. They stay in the data.
@@ -34,7 +35,7 @@ hidden_sections:
 # or area, as the schema defines them (src/<slug>/shapes.py says how).
 # OpenStreetMap tiles, through Leaflet. A record with no place has no map;
 # false turns maps off everywhere.
-map: true
+map: false
 
 # Footer text on every browser page.
 footer: >-

@@ -70,7 +70,7 @@ validate-terms-offline *files:
 
 # Every snippet appears verbatim in its cited source.
 validate-references *files:
-    uv run linkml-reference-validator validate data "$@" --schema {{schema}} --target-class {{record_class}} --config {{ref_config}}
+    uv run linkml-reference-validator validate data "$@" --schema {{schema}} --target-class {{record_class}} --config {{ref_config}} --no-full-text
 
 # Closed-schema validation of every record.
 validate-all:
@@ -100,7 +100,7 @@ validate-references-all:
     files=()
     while IFS= read -r f; do files+=("$f"); done < <(find {{records}} -name '*.yaml' | sort)
     if [ ${#files[@]} -eq 0 ]; then echo "No records under {{records}}."; exit 0; fi
-    uv run linkml-reference-validator validate data "${files[@]}" --schema {{schema}} --target-class {{record_class}} --config {{ref_config}}
+    uv run linkml-reference-validator validate data "${files[@]}" --schema {{schema}} --target-class {{record_class}} --config {{ref_config}} --no-full-text
 
 # Terms and quotes for some records, for CI on the records a PR changed.
 # Cache-first; does not download full text. If the ontology service does not

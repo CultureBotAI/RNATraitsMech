@@ -31,6 +31,14 @@ REF_CONFIG = REPO_ROOT / ".linkml-reference-validator.yaml"
 # How alike an evidence item's reference_title must be to the cached title.
 TITLE_SIMILARITY = 0.85
 
+CATEGORY_PREFIXES = {
+    "SEQUENCE": "SEQ_",
+    "STRUCTURE": "STRUCT_",
+    "SEQUENCE_STRUCTURE": "MIXED_",
+    "FUNCTION": "FUNC_",
+    "EVOLUTION": "EVO_",
+}
+
 
 def slugify(name: str) -> str:
     """The filename stem a record's name implies: lowercase, underscores, no punctuation."""
@@ -51,8 +59,18 @@ def schema_errors(data: object, target_class: str = RECORD_CLASS, schema: Path =
     return [r.message for r in report.results if r.severity in (Severity.ERROR, Severity.FATAL)]
 
 
+def _items(record: dict, field: str) -> list:
+    """Leave malformed collection types to the schema validator."""
+    value = record.get(field)
+    return value if isinstance(value, list) else []
+
+
+def _nonblank(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def rule_errors(data: dict, path: Path | None = None) -> list[str]:
-    """Rules the schema cannot express. Add domain rules here."""
+    """Check RNA trait consistency, claim-level support and review history."""
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["record is not a mapping"]
@@ -73,25 +91,61 @@ def rule_errors(data: dict, path: Path | None = None) -> list[str]:
         elif term_id != rid:
             errors.append(f"record_term.id {term_id} is not the record's id {rid}")
 
-    nodes = data.get("mechanisms") or []
-    names = [n.get("name") for n in nodes if isinstance(n, dict)]
+    axis, category = data.get("trait_axis"), data.get("trait_category")
+    prefix = CATEGORY_PREFIXES.get(axis) if isinstance(axis, str) else None
+    if prefix and isinstance(category, str) and not category.startswith(prefix):
+        errors.append(f"trait_category {category!r} must start with {prefix} for trait_axis {axis}")
+
+    def require_support(items: list, where: str) -> None:
+        if not any(
+            isinstance(item, dict)
+            and item.get("supports") == "SUPPORT"
+            and _nonblank(item.get("reference"))
+            and _nonblank(item.get("snippet"))
+            for item in items
+        ):
+            errors.append(f"{where} requires a SUPPORT item with nonblank reference and snippet")
+
+    if data.get("status") in ("PROPOSED", "REVIEWED"):
+        if not _nonblank(data.get("description")):
+            errors.append("description must be nonblank")
+        require_support(_items(data, "description_evidence"), "description_evidence")
+        for field in ("sequence_features", "molecular_functions", "mappings"):
+            for i, claim in enumerate(_items(data, field)):
+                if isinstance(claim, dict):
+                    require_support(_items(claim, "evidence"), f"{field}[{i}].evidence")
+
+    for field in ("discussions", "datasets"):
+        for i, section in enumerate(_items(data, field)):
+            if not isinstance(section, dict):
+                continue
+            for j, ref in enumerate(_items(section, "evidence")):
+                if isinstance(ref, dict) and "source_locator" in ref:
+                    errors.append(f"{field}[{i}].evidence[{j}].source_locator is not allowed "
+                                  "until supplemental extraction has a reviewed catalog")
+
+    nodes = _items(data, "mechanisms")
+    names = [n["name"] for n in nodes if isinstance(n, dict) and isinstance(n.get("name"), str)]
     for dup, count in Counter(names).items():
         if count > 1:
             errors.append(f"mechanism node name {dup!r} is used {count} times")
     known = set(names)
-    for node in (n for n in nodes if isinstance(n, dict)):  # the schema check reports the rest
-        for edge in node.get("downstream") or []:
+    for i, node in enumerate(nodes):
+        if not isinstance(node, dict):
+            continue
+        for j, edge in enumerate(_items(node, "downstream")):
             if not isinstance(edge, dict):
                 continue
             target = edge.get("target")
-            if target not in known:
+            if not isinstance(target, str) or target not in known:
                 errors.append(f"edge {node.get('name')!r} -> {target!r}: no node has that name")
+            require_support(_items(edge, "evidence"), f"mechanisms[{i}].downstream[{j}].evidence")
 
     errors.extend(shapes.errors(data))  # points, boxes, lines and areas, found from the schema
 
     if data.get("status") == "REVIEWED":
-        events = data.get("curation_history") or []
-        if not any(isinstance(e, dict) and e.get("action") == "REVIEW" and not e.get("llm_assisted")
+        events = _items(data, "curation_history")
+        if not any(isinstance(e, dict) and e.get("action") == "REVIEW" and e.get("llm_assisted") is False
                    for e in events):
             errors.append("status is REVIEWED but no human REVIEW event is in curation_history")
     return errors

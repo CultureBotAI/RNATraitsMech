@@ -20,9 +20,9 @@ EXAMPLE = Path(__file__).parent / "data" / "example_record.yaml"
 
 # Fleet canon. These files are vendored byte-identical; a changed hash means
 # a local edit. Change them upstream and re-vendor, never here.
-VENDORED_MD5 = {
-    "mech_shared.yaml": "afbf1a48493e88e086294aa5df03b556",
-    "history.yaml": "3742bc2068b637868c48aba406f6569d",
+VENDORED_SHA256 = {
+    "mech_shared.yaml": "01d09b7d91a21235b97cc37d8482518a7b2c36ab63d8898796fede3877061ed9",
+    "history.yaml": "b01b06f1b9a37db205c26c31ec0fd910690848507c7e1bfb73b424ac0829c52d",
 }
 
 
@@ -52,9 +52,9 @@ def test_names_of_one_kind_differ_by_more_than_case(kind):
     assert clashes == []
 
 
-@pytest.mark.parametrize("name,md5", VENDORED_MD5.items())
-def test_vendored_modules_are_unmodified(name, md5):
-    assert hashlib.md5((SCHEMA_DIR / name).read_bytes()).hexdigest() == md5
+@pytest.mark.parametrize("name,sha256", VENDORED_SHA256.items())
+def test_vendored_modules_are_unmodified(name, sha256):
+    assert hashlib.sha256((SCHEMA_DIR / name).read_bytes()).hexdigest() == sha256
 
 
 def test_example_is_valid(example):
@@ -72,6 +72,19 @@ def test_name_is_required(example):
     bad = copy.deepcopy(example)
     del bad["name"]
     assert schema_errors(bad)
+
+
+@pytest.mark.parametrize("slot", [
+    "status", "description", "curation_history", "trait_axis", "trait_category",
+])
+def test_trait_fields_are_required(example, slot):
+    del example[slot]
+    assert schema_errors(example)
+
+
+@pytest.mark.parametrize("value", ["SO:0001008", "rnacentral:URS0000000001", "rnatraitsmech:tetraloop"])
+def test_class_id_is_separate_from_source_terms_and_names(example, value):
+    assert schema_errors({**example, "id": value})
 
 
 def test_reviewed_needs_a_human_review_event(example):

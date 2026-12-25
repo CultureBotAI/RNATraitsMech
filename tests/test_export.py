@@ -278,7 +278,7 @@ def test_mapping_evidence_becomes_see_also():
 
 @pytest.mark.parametrize("item,problem", [
     ({**MAPPING, "object_id": "NOPE:1"}, "NOPE"),
-    ({**MAPPING, "object_id": "rnatraitsmech:example"}, "to itself"),
+    ({**MAPPING, "object_id": example_with()["id"]}, "to itself"),
     ({k: v for k, v in MAPPING.items() if k != "mapping_justification"}, "no mapping_justification"),
 ])
 def test_bad_mappings_are_reported(item, problem):

@@ -1,59 +1,74 @@
-# The RNATraitsMech domain model
+# What counts as an RNA trait?
 
-This file is the design record for what RNATraitsMech knows. mechmaker
-wrote the skeleton. mechmaker's `design-mech-schema` skill fills it in, and every
-later schema change updates it. Sections marked TODO are not done.
-Where RNATraitsMech adapts mechmaker's
-[design decisions](https://monarch-initiative.github.io/mechmaker/design/), this file says how, and why.
+One record describes a reusable property of RNA. A curator should be able to
+decide whether two independent observations illustrate the same trait by
+reading its definition. Merge synonyms when the membership test is the same.
+Split a subtype when a distinct, supported criterion changes membership.
 
-## What a record is
+Consider a four-nucleotide hairpin loop. Counting its residues establishes a
+tetraloop. Reading the residues also lets us ask whether the loop matches the
+GNRA pattern. Determining the three-dimensional turn requires a structural
+observation. A sequence alone cannot settle all three questions
+([Bottaro and Lindorff-Larsen](https://pubmed.ncbi.nlm.nih.gov/28673616/),
+[loop conformations](https://pubmed.ncbi.nlm.nih.gov/27999116/)).
 
-One record is one RNA trait.
+A particular transcript, its coordinates in one assembly and an RNA family
+accession each describe something different. Keep these as research leads
+until the occurrence and release model in the [roadmap](ROADMAP.md) is ready.
+Protein traits belong in [ProteinTraitsMech](https://github.com/CultureBotAI/proteintraitsmech).
+A disease mechanism involving an RNA belongs in [DisMech](https://github.com/monarch-initiative/dismech).
 
-TODO: Define a RNA trait in two or three sentences. Say what counts
-as one and what does not. Name the nearest things that are *not* records
-here, and where they go instead (a field on a record, another Mech, nowhere).
+## Identity and representation
 
-## Identity
+Use one file per class under `data/traits/`. The template writer derives
+the filename from the name and assigns a stable `rnatraitsmech:<uuid>`.
+Preserve the ID across renames. SO describes sequence features and GO
+describes activities. Neither serves as a universal identity system here.
+Describe each external term in its own role. Even a close label match
+requires review before asserting equivalence.
 
-No ontology keys records. A record takes a stable identifier from a source
-when one names it uniquely, else a minted id, `rnatraitsmech:<uuid>`
-(`just new-record` mints one when given no `--id`).
+The five axes follow the representation rule in
+[ProteinTraitsMech](https://github.com/CultureBotAI/proteintraitsmech/blob/43bcadc0d42e1f1b1f6c8e33c3294fe9cd528072/README.md).
+Curators select one axis and one category from the defining criterion.
 
-An id never changes when a record is renamed, and no two records share one.
-
-The filename stem is derived from `name`: lowercase, runs of non-alphanumerics
-become one underscore.
-
-TODO: State the granularity rule. When are two candidates one record, and
-when are they two? When is a subtype its own record?
-
-## Sections
-
-TODO: For each section of a record, give its purpose, its ontology, and one
-worked example. Start from the scaffold below and cut what the domain does
-not need.
-
-| Section | Ontology | Purpose |
+| Question | Axis | Categories |
 |---|---|---|
-| `molecular_functions` | GO under `GO:0003674`, checked with `ols:go` | TODO |
-| `sequence_features` | SO under `SO:0000110`, checked with `ols:so` | TODO |
-| `mechanisms` | GO processes on nodes | Causal graph: how the RNA trait works |
-| `evidence` | PMID, DOI | Record-level citations |
-| `discussions` | none | Open questions and knowledge gaps (mech_shared) |
-| `datasets` | accessions | Public datasets (mech_shared) |
+| Can the pattern be recognized from sequence alone? | SEQUENCE | SEQ_MOTIF |
+| Is a conformation, arrangement or contact required? | STRUCTURE | STRUCT_SECONDARY, STRUCT_TERTIARY |
+| Are both sequence and structural context required? | SEQUENCE_STRUCTURE | MIXED_MOTIF |
+| Does membership require evidence of an activity? | FUNCTION | FUNC_CATALYSIS, FUNC_BINDING |
+| Does the definition require comparison across lineages? | EVOLUTION | EVO_CONSERVATION |
 
-## Sources
+A sequence motif found in a structured molecule still belongs on SEQUENCE
+if its definition only requires the sequence. The GNRA tetraloop belongs on
+SEQUENCE_STRUCTURE because a matching string outside a loop fails its definition.
 
-TODO: What feeds curation: literature queries, databases, existing
-knowledge bases, ontologies. Each source goes in
-`curation/source_queue.tsv` with its license.
+## What a curator supplies
 
-## Out of scope
+| Field | How to use it |
+|---|---|
+| `id`, `name`, `description` | Give one stable local identifier, a unique display name and a testable definition. The corresponding ProteinTraitsMech fields are `identifier`, `label` and `definition`. |
+| `description_evidence` | For a proposal, include at least one supporting reference with a short exact excerpt. Explain what the observation establishes and what remains uncertain. |
+| `sequence_features` | Record zero or more features under SO:0000110. A GNRA tetraloop is described by the broader feature SO:0001008 (tetraloop). Keep the specific wording in `preferred_term`. |
+| `molecular_functions` | Record zero or more experimentally supported activities under GO:0003674, such as binding (GO:0005488). A feature name alone cannot establish activity. |
+| `mappings` | Use an explicit SKOS predicate, target CURIE, SEMAPV justification and supporting evidence for each correspondence. For example, use `skos:broadMatch` when the target is broader. A descriptor does not itself assert a mapping. |
+| `mechanisms` | Optional named steps. Every directed downstream edge must point to a node in the same record and carry supporting evidence for that causal step. Co-occurrence alone is insufficient. |
+| `discussions` and `datasets` | Use the shared classes for unresolved questions and public dataset provenance. Supplementary cell locators remain blocked pending a reviewed extraction catalog. |
+| `status` and `curation_history` | Start at DRAFT. Attach claim evidence before PROPOSED. Only a person may set REVIEWED with a human REVIEW event. Preserve retired IDs as DEPRECATED. Log each session separately in `history/`. |
 
-TODO: What this Mech will not record, and why.
+For each feature, activity or mapping on a proposal, attach evidence to
+the item itself. The reference validator checks quoted words. Reviewers
+judge whether the words support the claim and how far it generalizes.
 
-## Related Mechs
+## Sources and exchange
 
-TODO: Mechs whose records this one links to or overlaps with. See
-https://monarch-initiative.github.io/mechregistry/.
+Read the [curation guide](CURATION.md) and the ranked
+[source queue](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/source_queue.tsv).
+Start with a primary paper, check the abstract and verify ontology labels
+and ancestry. Keep research files outside Git. Unknown reuse terms preclude
+bulk redistribution. A sibling's record is a lead, never proof of an RNA trait.
+
+The canonical record is YAML. JSON and RDF preserve the complete record.
+The default KGX projection links traits to bound descriptor terms using
+`biolink:related_to` and carries their citations. SSSOM contains only explicit
+mappings. Neither projection asserts that a protein binds a particular RNA.

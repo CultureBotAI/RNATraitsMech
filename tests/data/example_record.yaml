@@ -1,9 +1,11 @@
 # A schema-shaped example for the tests. It is not a curated record and
-# carries no citations. Real records live under data/traits/.
-id: rnatraitsmech:example
+# uses a synthetic edge citation. Real records live under data/traits/.
+id: rnatraitsmech:00000000-0000-4000-8000-000000000001
 name: Example RNA trait
 description: A placeholder that exercises the record structure.
 status: DRAFT
+trait_axis: STRUCTURE
+trait_category: STRUCT_SECONDARY
 mappings:
   - predicate_id: skos:broadMatch
     object_id: schema:Thing
@@ -26,6 +28,11 @@ mechanisms:
     description: The first step.
     downstream:
       - target: downstream event
+        evidence:
+          - reference: rnatraitsmech:fixture
+            reference_title: Synthetic fixture
+            supports: SUPPORT
+            snippet: Synthetic example of a directed link.
   - name: downstream event
     description: The step it leads to.
 discussions:
@@ -39,4 +46,4 @@ curation_history:
     curator: mechmaker
     llm_assisted: false
     action: CREATE
-    description: Written by the template.
+    description: Draft used to exercise the schema.
