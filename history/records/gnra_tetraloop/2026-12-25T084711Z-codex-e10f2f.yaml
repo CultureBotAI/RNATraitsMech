@@ -1,0 +1,19 @@
+history_version: 1
+target:
+  kind: record
+  slug: gnra_tetraloop
+  path: data/traits/gnra_tetraloop.yaml
+session:
+  id: 2026-12-25T084711Z-codex-e10f2f
+  timestamp: '2026-12-25T08:47:11Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6.3-astra
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Propose a sequence pattern in its hairpin context
+  details: Checked PMID:28965269 for the GNRA definition and loop context. Bound the broader tetraloop
+    feature to SO:0001008 without asserting equivalence.

@@ -1,0 +1,47 @@
+id: rnatraitsmech:c1efd214-e0c4-4b3b-9fef-cae1a669e76f
+name: GNRA tetraloop
+description: An RNA tetraloop with a GNRA pattern. N can be any nucleotide and R must be a purine.
+description_evidence:
+  - reference: PMID:28965269
+    reference_title: 'Intrinsic structural variability in GNRA-like tetraloops: insight from molecular dynamics simulation.'
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: GNRA (where N is any nucleotide and R is a purine nucleotide) tetraloops
+    explanation: These letters specify the sequence in a loop of four residues.
+status: PROPOSED
+trait_axis: SEQUENCE_STRUCTURE
+trait_category: MIXED_MOTIF
+sequence_features:
+  - preferred_term: GNRA tetraloop
+    term:
+      id: SO:0001008
+      label: tetraloop
+    notes: The ontology term specifies the loop class. The sequence criterion further restricts the trait.
+    evidence:
+      - reference: PMID:28965269
+        reference_title: 'Intrinsic structural variability in GNRA-like tetraloops: insight from molecular dynamics simulation.'
+        supports: SUPPORT
+        evidence_source: STRUCTURAL_ANALYSIS
+        snippet: hairpin loops comprising four residues
+        explanation: The descriptor captures the four-residue loop shared by these motifs.
+creation_date: '2026-12-25'
+updated_date: '2026-12-25'
+curation_history:
+  - timestamp: '2026-12-25T08:46:05+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-25T08:46:22+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: EDIT
+    description: Added evidence from PMID:28965269 to description.
+  - timestamp: '2026-12-25T08:47:07+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: EDIT
+    description: Added evidence from PMID:28965269 to sequence_features[0].

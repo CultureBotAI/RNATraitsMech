@@ -1,0 +1,28 @@
+id: rnatraitsmech:fe4dca23-a01a-4fe9-a1db-b52106481617
+name: RNA Z-turn
+description: An RNA hairpin loop conformation described as the UNCG-type fold. Membership depends on the observed turn geometry.
+description_evidence:
+  - reference: PMID:27999116
+    reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: Instead, we suggest using descriptors such as U-turn (for "GNRA-type" folds) and a newly described Z-turn (for "UNCG-type" folds).
+    explanation: The authors name a conformation. Sequence alone cannot establish this classification.
+status: PROPOSED
+trait_axis: STRUCTURE
+trait_category: STRUCT_TERTIARY
+creation_date: '2026-12-25'
+updated_date: '2026-12-25'
+curation_history:
+  - timestamp: '2026-12-25T08:46:10+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-25T08:46:26+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: EDIT
+    description: Added evidence from PMID:27999116 to description.

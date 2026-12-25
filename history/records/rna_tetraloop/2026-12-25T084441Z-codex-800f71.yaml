@@ -1,0 +1,19 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_tetraloop
+  path: data/traits/rna_tetraloop.yaml
+session:
+  id: 2026-12-25T084441Z-codex-800f71
+  timestamp: '2026-12-25T08:44:41Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6.3-astra
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Propose the RNA tetraloop class
+  details: Defined a loop-length and hairpin criterion. Checked the cited abstract of PMID:28673616 and
+    kept the three-dimensional conformation open.
