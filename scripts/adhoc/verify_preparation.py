@@ -9,13 +9,25 @@ import json
 import subprocess
 from pathlib import Path
 
-from kg_microbe_fleet import load_fleet_manifest
-from kg_microbe_governance import candidates
-from kg_microbe_governance.artifacts.scripts import check_vendored_sync as governance
-from kg_microbe_skills import template
-
 KEY = "rnatraitsmech"
 PROPOSALS = Path("registry/preparation")
+
+
+def read_proposal(path: Path, version_key: str) -> dict:
+    """Reject ambiguous inputs before composing a registry or reading decisions."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"{path.name}: duplicate JSON key {key}")
+            result[key] = value
+        return result
+
+    data = json.loads(path.read_bytes(), object_pairs_hook=unique)
+    version = data.get(version_key) if isinstance(data, dict) else None
+    if type(version) is not int or version != 1:
+        raise ValueError(f"{path.name}: expected integer {version_key} 1")
+    return data
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -23,6 +35,12 @@ def git(root: Path, *args: str) -> bytes:
 
 
 def main() -> None:
+    # The offline tests share the reader without installing the coordinator.
+    from kg_microbe_fleet import load_fleet_manifest
+    from kg_microbe_governance import candidates
+    from kg_microbe_governance.artifacts.scripts import check_vendored_sync as governance
+    from kg_microbe_skills import template
+
     claw = Path(template.__file__).resolve().parents[2]
     pin = Path("scripts/.vendored_canon_ref").read_text().strip()
     if git(claw, "rev-parse", "HEAD").decode().strip() != pin:
@@ -30,14 +48,14 @@ def main() -> None:
     if git(claw, "status", "--porcelain", "--", "src", "plugins"):
         raise ValueError("Use a clean coordinator checkout")
     baseline = template.check_baseline(claw)
-    config = json.loads((PROPOSALS / "mech-template.json").read_bytes())
+    config = read_proposal(PROPOSALS / "mech-template.json", "schema_version")
     names = template.component_names(baseline)
     template._validate_config(config, names)
     if config["source_ref"] != pin or config["repository"] != KEY or "native_identity" in config:
         raise ValueError("Wrong template identity or source pin")
 
     upstream = json.loads(candidates.registry_bytes())
-    proposal = json.loads((PROPOSALS / "candidates.json").read_bytes())
+    proposal = read_proposal(PROPOSALS / "candidates.json", "version")
     if set(proposal) != {"version", "candidates"} or proposal["version"] != upstream["version"]:
         raise ValueError("Unexpected proposal format")
     if set(proposal["candidates"]) != {KEY} or KEY in upstream["candidates"]:

@@ -6,9 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from rnatraitsmech.paths import RECORDS_DIR, REPO_ROOT, SCHEMA_PATH
+from rnatraitsmech.paths import RECORDS_DIR, REPO_ROOT
 from rnatraitsmech.validate import load, schema_errors
 from scripts.adhoc import verify_protein_lead as lead
+from scripts.adhoc.verify_preparation import read_proposal
 
 PROPOSALS = REPO_ROOT / "registry/preparation"
 # Minimal projection of the pinned record. The explicit Git check reads the
@@ -22,8 +23,25 @@ def names_digest(mapping):
     return hashlib.sha256("".join(name + "\n" for name in sorted(mapping)).encode()).hexdigest()
 
 
+@pytest.mark.parametrize("key", ["version", "schema_version"])
+@pytest.mark.parametrize("bad", [True, 1.0, "1", None, 2])
+def test_version_must_be_integer_one(tmp_path, key, bad):
+    path = tmp_path / "proposal.json"
+    path.write_text(json.dumps({key: bad}))
+    with pytest.raises(ValueError, match="expected integer"):
+        read_proposal(path, key)
+
+
+@pytest.mark.parametrize("key", ["version", "schema_version"])
+def test_repeated_decision_rejected_before_registry_merge(tmp_path, key):
+    path = tmp_path / "proposal.json"
+    path.write_text('{"' + key + '":1,"decisions":{"writer_audit":{},"writer_audit":{}}}')
+    with pytest.raises(ValueError, match="duplicate JSON key writer_audit"):
+        read_proposal(path, key)
+
+
 def test_preparation_is_inert_and_targets_this_repository():
-    registry = json.loads((PROPOSALS / "candidates.json").read_bytes())
+    registry = read_proposal(PROPOSALS / "candidates.json", "version")
     assert set(registry["candidates"]) == {"rnatraitsmech"}
     entry = registry["candidates"]["rnatraitsmech"]
     assert entry["state"] == "preparation"
@@ -32,7 +50,8 @@ def test_preparation_is_inert_and_targets_this_repository():
     assert entry["bootstrap_main_ref"] == "873e12a32849eeae15c01238328cab8fa481c2bb"
     assert entry["environment_variable"] == "RNATRAITSMECH_ROOT"
     assert entry["package_path"] == "src/rnatraitsmech"
-    assert entry["schema_paths"] == [str(SCHEMA_PATH.relative_to(REPO_ROOT))]
+    assert entry["schema_paths"] == ["src/rnatraitsmech/schema/rnatraitsmech.yaml"]
+    assert (REPO_ROOT / entry["schema_paths"][0]).is_file()
     assert entry["record_globs"] == ["data/traits/*.yaml"]
     caps = entry["capabilities"]
     assert names_digest(caps) == "4a4f5dbb24cc5148938ee92df22a7db54618ba6392d2a31686cfb36e1827d5d6"
@@ -43,7 +62,7 @@ def test_preparation_is_inert_and_targets_this_repository():
 
 
 def test_proposed_template_defers_installation_and_names_native_evidence():
-    config = json.loads((PROPOSALS / "mech-template.json").read_bytes())
+    config = read_proposal(PROPOSALS / "mech-template.json", "schema_version")
     assert "native_identity" not in config and config["repository"] == "rnatraitsmech"
     assert config["source_ref"] == (REPO_ROOT / "scripts/.vendored_canon_ref").read_text().strip()
     assert config["native_checks"] == [["just", "qc"], ["just", "qc-full"]]

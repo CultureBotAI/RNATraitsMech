@@ -70,7 +70,7 @@
         },
         "knowledge_gap_scan": {
           "status": "disabled",
-          "reason": "The curation guide records open questions as KNOWLEDGE_GAP discussions. Validate the scan against that discussion structure first."
+          "reason": "Test that the scan distinguishes missing evidence (KNOWLEDGE_GAP) from an unresolved scientific question (OPEN_QUESTION)."
         },
         "vendored_sync": {
           "status": "disabled",
