@@ -33,6 +33,7 @@ from pathlib import Path
 from ruamel.yaml import YAML
 
 from .paths import REPO_ROOT
+from .records import log_event
 from .validate import evidence_errors, loads, rule_errors, schema_errors
 
 CONFIG = REPO_ROOT / ".linkml-reference-validator.yaml"
@@ -122,7 +123,7 @@ def add(path: Path, place: str, item: dict, event: dict, check=fetch_and_check) 
         else:
             target[key] = []
     target[key].append(item)
-    data.setdefault("curation_history", []).append(event)
+    log_event(data, event)
     if "updated_date" in data:
         data["updated_date"] = dt.date.today().isoformat()
 

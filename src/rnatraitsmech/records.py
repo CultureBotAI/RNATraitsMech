@@ -191,6 +191,13 @@ def write_validated_record(data: dict, path: Path | None = None, *, dry_run: boo
     return path
 
 
+def log_event(data: dict, event: dict) -> None:
+    """Record an edit without carrying over review of an earlier version."""
+    if data.get("status") == "REVIEWED" and event["action"] == "EDIT":
+        data["status"] = "PROPOSED"
+    data.setdefault("curation_history", []).append(event)
+
+
 def append_curation_event(
     data: dict,
     *,
@@ -209,7 +216,7 @@ def append_curation_event(
         event["model"] = model
     event["action"] = action
     event["description"] = description
-    data.setdefault("curation_history", []).append(event)
+    log_event(data, event)
     data["updated_date"] = dt.date.today().isoformat()
     return data
 

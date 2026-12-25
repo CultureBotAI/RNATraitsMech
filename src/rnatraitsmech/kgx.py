@@ -45,7 +45,7 @@ DEFAULTS = {
     "biolink": True,
     "knowledge_source": f"infores:{SLUG}",
     "knowledge_level": "knowledge_assertion",
-    "agent_type": "manual_validation_of_automated_agent",
+    "agent_type": "automated_agent",
     "sections": {},
 }
 BIOLINK_MISSING = (
@@ -171,13 +171,15 @@ def _provenance(cfg: dict) -> dict:
 
 
 def association_graph(records: list[dict], cfg: dict) -> tuple[list[dict], list[dict]]:
-    """Record-to-term associations."""
+    """Keep every trait node, emitting associations only for proposals and reviewed records."""
     nodes: dict[str, dict] = {}
     edges: dict[str, dict] = {}
     for r in records:
         rid = str(r["id"])
         nodes[rid] = {"id": rid, "category": [cfg["record_category"]], "name": r.get("name"),
-                      "provided_by": [cfg["knowledge_source"]]}
+                      "provided_by": [cfg["knowledge_source"]], "curation_status": r.get("status")}
+        if r.get("status") not in ("PROPOSED", "REVIEWED"):
+            continue
         for slot, sec in cfg["sections"].items():
             value = r.get(slot)
             for item in value if isinstance(value, list) else [value] if value else []:
@@ -190,7 +192,8 @@ def association_graph(records: list[dict], cfg: dict) -> tuple[list[dict], list[
                 pred = sec["predicate"]
                 eid = edge_id(rid, pred, tid)
                 edge = edges.setdefault(eid, {"id": eid, "subject": rid, "predicate": pred, "object": tid,
-                                              **_provenance(cfg), "publications": [], "supporting_text": []})
+                                              **_provenance(cfg), "curation_status": r["status"],
+                                              "publications": [], "supporting_text": []})
                 evidence = item.get("evidence") if isinstance(item, dict) else None
                 edge["publications"] += [p for p in publications(evidence) if p not in edge["publications"]]
                 edge["supporting_text"] += supporting_text(evidence)

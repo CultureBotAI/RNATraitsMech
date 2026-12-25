@@ -82,5 +82,6 @@ one can get the paper, so it stops being retried.
 ## Status
 
 `DRAFT`, then `PROPOSED` when complete and valid, then `REVIEWED` when a
-person accepts it. Agents never set `REVIEWED`. `DEPRECATED` keeps a record
-for provenance.
+person accepts it. Agents never set `REVIEWED`. A human review must be the
+latest history event. Editing a reviewed record returns it to `PROPOSED`
+for another review. `DEPRECATED` keeps a record for provenance.

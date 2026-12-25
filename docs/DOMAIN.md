@@ -69,6 +69,7 @@ and ancestry. Keep research files outside Git. Unknown reuse terms preclude
 bulk redistribution. A sibling's record is a lead, never proof of an RNA trait.
 
 The canonical record is YAML. JSON and RDF preserve the complete record.
-The default KGX projection links traits to bound descriptor terms using
-`biolink:related_to` and carries their citations. SSSOM contains only explicit
+The default KGX projection retains the status of each trait. Only proposed
+and reviewed records contribute `biolink:related_to` edges to bound descriptor
+terms. Edges carry the status and citations. SSSOM contains only explicit
 mappings. Neither projection asserts that a protein binds a particular RNA.

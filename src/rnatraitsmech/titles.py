@@ -26,6 +26,7 @@ from pathlib import Path
 
 from .evidence import _yaml
 from .paths import REPO_ROOT
+from .records import log_event
 from .validate import cached_title, evidence_errors, iter_records, loads, rule_errors, schema_errors
 
 
@@ -68,7 +69,7 @@ def fill(path: Path, event: dict) -> tuple[str, str, int, list[str], list[str]]:
         filled += 1
     if not filled:
         return old, old, 0, uncached, []
-    data.setdefault("curation_history", []).append(event)
+    log_event(data, event)
     if "updated_date" in data:
         data["updated_date"] = dt.date.today().isoformat()
     buf = io.StringIO()

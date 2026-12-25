@@ -24,7 +24,7 @@ def cfg(biolink=True, **sections):
 
 
 def test_one_edge_per_bound_term_with_its_evidence():
-    record = {"id": "x:1", "name": "one", "places": [
+    record = {"id": "x:1", "name": "one", "status": "PROPOSED", "places": [
         {"preferred_term": "a", "term": {"id": "T:1", "label": "one"},
          "evidence": [{"reference": "PMID:1", "supports": "SUPPORT", "snippet": "A quote.",
                        "explanation": "Why."}]},
@@ -37,6 +37,7 @@ def test_one_edge_per_bound_term_with_its_evidence():
     assert {n["id"] for n in nodes} == {"x:1", "T:1"}
     assert len(edges) == 1  # two items, one term: one edge with both items' evidence
     e = edges[0]
+    assert e["curation_status"] == "PROPOSED"
     assert (e["subject"], e["predicate"], e["object"]) == ("x:1", "biolink:related_to", "T:1")
     assert e["publications"] == ["PMID:1", "https://example.org/x"]
     assert e["supporting_text"][0] == "[PMID:1] [SUPPORT] A quote. --- Explanation: Why."
@@ -68,7 +69,7 @@ def test_a_predicate_that_does_not_fit_warns():
 
 def test_without_biolink_the_mech_uses_its_own_terms(monkeypatch):
     monkeypatch.setitem(sys.modules, "biolink_model", None)  # never loaded
-    record = {"id": "x:1", "name": "one",
+    record = {"id": "x:1", "name": "one", "status": "REVIEWED",
               "places": [{"preferred_term": "a", "term": {"id": "T:1", "label": "a"}}]}
     c = cfg(biolink=False, places={"predicate": f"{kgx.SLUG}:places"})
     nodes, edges = kgx.association_graph([record], c)
@@ -78,6 +79,14 @@ def test_without_biolink_the_mech_uses_its_own_terms(monkeypatch):
     edges[0]["predicate"] = "places"
     problems, _ = kgx.check(nodes, edges, None, maximal=False)
     assert problems == ["places is not a CURIE: give it a prefix"]
+
+
+@pytest.mark.parametrize("status", ["DRAFT", "DEPRECATED", None])
+def test_inactive_record_has_no_associations(status):
+    record = {**EXAMPLE, "status": status}
+    nodes, edges = kgx.association_graph([record], kgx.settings())
+    assert [(n["id"], n["curation_status"]) for n in nodes] == [(record["id"], status)]
+    assert edges == []
 
 
 @pytest.mark.skipif(kgx.settings()["biolink"] and not HAS_BIOLINK, reason="conf/kgx.yaml uses Biolink")

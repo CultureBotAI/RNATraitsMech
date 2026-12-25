@@ -2,6 +2,7 @@
 
 import pytest
 
+from rnatraitsmech.records import append_curation_event
 from rnatraitsmech.validate import rule_errors
 
 SUPPORT = {"supports": "SUPPORT", "reference": "test:source", "snippet": "Test quote"}
@@ -62,6 +63,20 @@ def test_each_edge_needs_its_own_support_even_in_drafts():
     ]}
     assert any("mechanisms[0].downstream[0].evidence" in e for e in rule_errors(record))
     edge["evidence"].append(SUPPORT)
+    assert rule_errors(record) == []
+    edge["target"] = "A"
+    assert any("cannot target itself" in e for e in rule_errors(record))
+
+
+def test_review_applies_only_to_the_current_revision():
+    record = {**PROPOSED, "status": "REVIEWED", "curation_history": [REVIEW]}
+    assert rule_errors(record) == []
+    append_curation_event(record, action="EDIT", curator="test", description="Edit claim", llm_assisted=True)
+    assert record["status"] == "PROPOSED"
+    assert rule_errors(record) == []
+    record["status"] = "REVIEWED"
+    assert any("human REVIEW" in e for e in rule_errors(record))
+    record["curation_history"].append(REVIEW)
     assert rule_errors(record) == []
 
 

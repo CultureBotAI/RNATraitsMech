@@ -95,22 +95,22 @@ jobs:
       - name: Offline gates
         run: just qc
 
-      - name: Find changed records
-        id: changed
+      - name: Terms and quotes in changed records
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | select(.status!="removed") | .filename' \
-            | grep "^${RECORDS_DIR}/.*\.yaml$" | tr '\n' ' ' || true)
-          echo "files=$files" >> "$GITHUB_OUTPUT"
-
-      - name: Terms and quotes in changed records
-        if: steps.changed.outputs.files != ''
-        env:
-          FILES: ${{ steps.changed.outputs.files }}
-        run: |
-          # shellcheck disable=SC2086
-          just validate-changed $FILES
+          set -euo pipefail
+          # A failed request must stop QC. Only a successful listing can
+          # establish that the PR contains no records to check.
+          gh api "repos/$REPO/pulls/$PR/files" --paginate |
+            jq -j --arg prefix "$RECORDS_DIR/" '
+              .[] | select(.status != "removed") | .filename |
+              select(startswith($prefix) and endswith(".yaml")) | ., "\u0000"
+            ' > "$RUNNER_TEMP/changed-records"
+          mapfile -d '' -t files < "$RUNNER_TEMP/changed-records"
+          if (( ${#files[@]} )); then
+            just validate-changed "${files[@]}"
+          fi

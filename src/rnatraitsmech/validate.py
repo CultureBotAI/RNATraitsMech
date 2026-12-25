@@ -139,15 +139,18 @@ def rule_errors(data: dict, path: Path | None = None) -> list[str]:
             target = edge.get("target")
             if not isinstance(target, str) or target not in known:
                 errors.append(f"edge {node.get('name')!r} -> {target!r}: no node has that name")
+            elif target == node.get("name"):
+                errors.append(f"mechanism node {target!r} cannot target itself")
             require_support(_items(edge, "evidence"), f"mechanisms[{i}].downstream[{j}].evidence")
 
     errors.extend(shapes.errors(data))  # points, boxes, lines and areas, found from the schema
 
     if data.get("status") == "REVIEWED":
         events = _items(data, "curation_history")
-        if not any(isinstance(e, dict) and e.get("action") == "REVIEW" and e.get("llm_assisted") is False
-                   for e in events):
-            errors.append("status is REVIEWED but no human REVIEW event is in curation_history")
+        latest = events[-1] if events else None
+        if not (isinstance(latest, dict) and latest.get("action") == "REVIEW"
+                and latest.get("llm_assisted") is False):
+            errors.append("status is REVIEWED but the last curation_history event is not a human REVIEW")
     return errors
 
 
