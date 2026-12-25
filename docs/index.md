@@ -2,9 +2,10 @@
 
 RNATraitsMech describes reusable RNA sequence, structure and function traits. Each record explains how to recognize the trait and cites evidence for its definition.
 
-RNATraitsMech is a **Mech**: a knowledge base where AI agents do most of
-the curation and people review their work. It keeps one record per
-RNA trait, and every record follows the same rules.
+Start with the [records](records/index.html). The three pilot proposals
+show why identifying a tetraloop, recognizing a sequence in that loop and
+observing its fold are separate claims. A curator can support one of these
+claims while leaving the others open.
 
 - **One file per RNA trait**, validated against a
   [LinkML schema](elements/index.md).
@@ -22,6 +23,7 @@ RNA trait, and every record follows the same rules.
 | [Records](records/index.html) | Browse every RNA trait record |
 | [The domain](DOMAIN.md) | What a record is, how records are keyed, what they contain |
 | [Curation](CURATION.md) | How records are written and checked |
+| [Roadmap](ROADMAP.md) | Decisions about scientific review, source rights and fleet enrollment |
 | [Schema](elements/index.md) | Every class, slot and enum, with diagrams |
 | [Record structure](structure.md) | Everything a record can contain, in one diagram |
 | [Corpus](corpus.md) | How many records there are, and in what state |

@@ -58,6 +58,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - The domain: DOMAIN.md
+  - Roadmap: ROADMAP.md
   - Curation: CURATION.md
   - Records: records/index.html
   - Corpus: corpus.md
