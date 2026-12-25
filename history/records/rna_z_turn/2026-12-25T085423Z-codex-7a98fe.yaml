@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_z_turn
+  path: data/traits/rna_z_turn.yaml
+session:
+  id: 2026-12-25T085423Z-codex-7a98fe
+  timestamp: '2026-12-25T08:54:23Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6.3-astra
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/7
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/5
+events:
+- type: EDIT
+  outcome: changed
+  summary: Define the contact distinguishing the Z-turn
+  details: Compared the loop conformations in PMID:27999116 and checked the structural and naming excerpts
+    against the same abstract. Retained PROPOSED pending scientific review.
