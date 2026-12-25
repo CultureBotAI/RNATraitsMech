@@ -1,0 +1,6 @@
+rank	source	url	kind	license	status	notes
+1	PubMed	https://pubmed.ncbi.nlm.nih.gov/	literature	Article-specific	ADOPTED	Check PMID, title and short excerpts against the abstract. Preserve publication text privately.
+2	Sequence Ontology	https://www.sequenceontology.org/	ontology	UNKNOWN	ADOPTED	Verify SO identifiers, labels and ancestry for feature descriptors. The pilot binds SO:0001008.
+3	Gene Ontology	https://geneontology.org/	ontology	UNKNOWN	EVALUATING	Test an RNA activity with direct evidence before expanding function records.
+4	Rfam	https://rfam.org/	database	UNKNOWN	CANDIDATE	Evaluate a pinned family release and distinguish family membership from trait identity.
+5	RNAcentral	https://rnacentral.org/	database	UNKNOWN	CANDIDATE	Assess identifiers for sequence-level observations and check terms before reuse.

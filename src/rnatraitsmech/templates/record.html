@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ record.data.name }} | {{ site.title }}</title>
+<link rel="stylesheet" href="../style.css">
+{%- if body.map %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{%- endif %}
+</head>
+<body>
+<header>
+<nav><a href="../index.html">{{ site.title }}</a></nav>
+<h1>{{ record.data.name }}</h1>
+<p class="meta">
+{%- if record.data.id and record.data.id | curie_url %}<a class="id" href="{{ record.data.id | curie_url }}">{{ record.data.id }}</a>
+{%- elif record.data.id %}<span class="id">{{ record.data.id }}</span>{% endif %}
+{%- if record.data.status %} {{ record.data.status | badge("status") }}{% endif %}
+{%- if record.data.record_term %} <span class="grounded">{{ record.data.record_term | term }}</span>{% endif %}
+</p>
+</header>
+<main>
+{%- if record.data.description %}
+<p class="lead">{{ record.data.description }}</p>
+{%- if body.description_evidence %}
+<details class="lead-quotes"><summary>Sources for this description: {{ body.description_quotes }} quote{{ "" if body.description_quotes == 1 else "s" }}</summary>{{ body.description_evidence }}</details>
+{%- endif %}
+{%- endif %}
+{%- if record.data.synonyms %}
+<p class="synonyms"><span class="muted">{{ "synonyms" | label }}:</span>{% for s in record.data.synonyms %} <span class="chip">{{ s }}</span>{% endfor %}</p>
+{%- endif %}
+{%- if body.overview %}
+<section class="overview">
+<table class="kv">
+{%- for name, help, html in body.overview %}
+<tr><th{% if help %} title="{{ help }}"{% endif %}>{{ name }}</th><td>{{ html }}</td></tr>
+{%- endfor %}
+</table>
+</section>
+{%- endif %}
+{%- if body.map %}
+<section id="map" class="map">
+<div id="map-view" class="map-view" aria-label="Map of the record's places"></div>
+<noscript><p class="muted">The map needs JavaScript. Each place is listed in its section below.</p></noscript>
+<script type="application/json" id="map-data">{{ body.map }}</script>
+<script>
+(() => {
+  // Each shape (a point, box, line or area, as GeoJSON) is colored by its
+  // section, named in a tooltip and in the layer list, where it can be turned
+  // off. Names arrive escaped.
+  if (!window.L) return;
+  const shapes = JSON.parse(document.getElementById("map-data").textContent);
+  const colors = ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9"];
+  const map = L.map("map-view", {scrollWheelZoom: false});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+  const drawn = shapes.map(s => {
+    const color = colors[s.group % colors.length];
+    const layer = L.geoJSON(s.geometry, {
+      style: {color: color, weight: 2, fillOpacity: 0.06},
+      pointToLayer: (_, at) => L.circleMarker(at, {radius: 6, color: color, fillOpacity: 0.8}),
+    });
+    return {...s, color: color, layer: layer, bounds: layer.getBounds()};
+  });
+  const names = shapes.map(s => s.name);  // the list keeps the page's order
+  const all = drawn.reduce((b, s) => b.extend(s.bounds), L.latLngBounds([]));
+  const layers = Object.fromEntries(names.map(n => [n, L.featureGroup()]));
+  // A lone point would fill the map at street level; stop at a neighbourhood's width.
+  const most = {maxZoom: 14};
+  map.fitBounds(all, {padding: [12, 12], ...most});
+  if (shapes.length > 1) {
+    // Fit the shapes beside the layer list, not under it.
+    // Folded into a button when long, or when the map is phone-narrow.
+    const fold = shapes.length > 5 || map.getSize().x < 600;
+    const list = L.control.layers(null, layers, {collapsed: fold}).addTo(map);
+    const room = Math.min(list.getContainer().offsetWidth + 24, map.getSize().x * 0.4);
+    map.fitBounds(all, {paddingTopLeft: [12, 12], paddingBottomRight: [room, 12], ...most});
+  }
+  // Largest first, so a small shape is drawn on top and can still be hovered.
+  const area = s => (s.bounds.getNorth() - s.bounds.getSouth()) * (s.bounds.getEast() - s.bounds.getWest());
+  for (const s of [...drawn].sort((x, y) => area(y) - area(x))) {
+    const group = layers[s.name].addLayer(s.layer);
+    // A line or area a few pixels wide at this zoom gets a dot at its center, to be found.
+    const size = map.latLngToLayerPoint(s.bounds.getNorthEast()).subtract(map.latLngToLayerPoint(s.bounds.getSouthWest()));
+    if (!s.geometry.type.endsWith("Point") && Math.max(Math.abs(size.x), Math.abs(size.y)) < 12) {
+      group.addLayer(L.circleMarker(s.bounds.getCenter(), {radius: 6, color: s.color, fillOpacity: 0.8}));
+    }
+    group.bindTooltip(s.name, {sticky: true}).addTo(map);
+  }
+})();
+</script>
+</section>
+{%- endif %}
+{%- if body.sections | length > 2 %}
+<nav class="toc">{% if body.map %}<a href="#map">Map</a>{% endif %}{% for s in body.sections %}<a href="#{{ s.key }}">{{ s.label }}{% if s.count %} <span class="count">{{ s.count }}</span>{% endif %}</a>{% endfor %}</nav>
+{%- endif %}
+{%- for s in body.sections %}
+<section id="{{ s.key }}">
+<h2>{{ s.label }}{% if s.count %} <span class="count">{{ s.count }}</span>{% endif %}</h2>
+{%- if s.help %}
+<p class="help">{{ s.help }}</p>
+{%- endif %}
+{{ s.html }}
+</section>
+{%- endfor %}
+</main>
+<footer><p>{{ site.footer }}</p><p><a href="{{ repo_url }}">Repository</a></p></footer>
+</body>
+</html>

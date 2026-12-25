@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: review-gates
+  path: src/rnatraitsmech/validate.py
+session:
+  id: 2026-12-25T085427Z-codex-5d2b6d
+  timestamp: '2026-12-25T08:54:27Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6.3-astra
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/6
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/8
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/9
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/10
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/5
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check review status, edge direction and changed-record validation
+  details: Require a final human review after edits, reject self-links, retain the status of graph assertions
+    and stop CI on a failed changed-file lookup. Added focused tests for each case.

@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: schema
+  slug: rna-traits
+  path: src/rnatraitsmech/schema/rnatraitsmech.yaml
+session:
+  id: 2026-12-25T193640Z-codex-6fcc51
+  timestamp: '2026-12-25T19:36:40Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/18
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/5
+events:
+- type: EDIT
+  outcome: changed
+  summary: Require a named reviewer and chronological curation events
+  details: Reject blank curators, conflicting model attribution and out-of-order events. Compare timestamps
+    in UTC and require a human review covering the update date. Tested malformed timestamps, UTC offsets
+    and stale reviews. The shared schemas remain unchanged.

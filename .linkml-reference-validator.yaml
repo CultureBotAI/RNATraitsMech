@@ -1,0 +1,6 @@
+# Keep publication text in local caches. Fetch only the cited abstract by default.
+validation:
+  cache_dir: references_cache
+  email: ""
+  fetch_full_text: false
+  unknown_prefix_severity: ERROR

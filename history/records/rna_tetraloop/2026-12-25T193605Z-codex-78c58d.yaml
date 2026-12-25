@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_tetraloop
+  path: data/traits/rna_tetraloop.yaml
+session:
+  id: 2026-12-25T193605Z-codex-78c58d
+  timestamp: '2026-12-25T19:36:05Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/17
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/5
+events:
+- type: EDIT
+  outcome: changed
+  summary: Bind the proposed RNA tetraloop to its SO feature
+  details: Verified SO:0001008 and its SO:0000110 ancestry. Added direct structural evidence from PMID:28673616
+    to the descriptor. The reviewed proposal remains PROPOSED pending a human decision.

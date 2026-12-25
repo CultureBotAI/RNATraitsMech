@@ -1,0 +1,46 @@
+id: rnatraitsmech:813ee474-efa0-445d-b5ce-d17e001d18c4
+name: RNA tetraloop
+description: An RNA hairpin whose loop contains four nucleotides. This criterion leaves the three-dimensional fold unspecified.
+description_evidence:
+  - reference: PMID:28673616
+    reference_title: Mapping the Universe of RNA Tetraloop Folds.
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: We report a map of RNA tetraloop conformations constructed by calculating pairwise distances among all experimentally determined four-nucleotide hairpin loops.
+    explanation: The study defines the set by loop length and hairpin context before comparing conformations.
+status: PROPOSED
+trait_axis: STRUCTURE
+trait_category: STRUCT_SECONDARY
+sequence_features:
+  - preferred_term: RNA tetraloop
+    term:
+      id: SO:0001008
+      label: tetraloop
+    evidence:
+      - reference: PMID:28673616
+        reference_title: Mapping the Universe of RNA Tetraloop Folds.
+        supports: SUPPORT
+        evidence_source: STRUCTURAL_ANALYSIS
+        snippet: RNA tetraloop conformations ... experimentally determined four-nucleotide hairpin loops
+        explanation: The structural survey selects four-nucleotide hairpin loops as tetraloops.
+creation_date: '2026-12-25'
+updated_date: '2026-12-25'
+curation_history:
+  - timestamp: '2026-12-25T08:43:36+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-25T08:43:44+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6.3-astra
+    action: EDIT
+    description: Added evidence from PMID:28673616 to description.
+  - timestamp: '2026-12-25T19:34:45+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Bound the tetraloop descriptor to SO:0001008 with evidence from PMID:28673616. The initial proposal remains PROPOSED.

@@ -1,0 +1,19 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_z_turn
+  path: data/traits/rna_z_turn.yaml
+session:
+  id: 2026-12-25T084714Z-codex-2cc0e6
+  timestamp: '2026-12-25T08:47:14Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6.3-astra
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Propose the RNA Z-turn conformation
+  details: Used PMID:27999116 to distinguish the three-dimensional fold from a sequence pattern. This
+    definition makes no prediction about individual molecules.

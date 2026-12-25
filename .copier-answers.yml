@@ -1,0 +1,59 @@
+# Changes here will be overwritten by Copier. Do not edit by hand.
+_commit: 0.2.1-61-g6fb92cb
+_src_path: gh:monarch-initiative/mechmaker
+author_email: ''
+author_name: RNATraitsMech contributors
+author_orcid: ''
+causal_graphs: true
+code_license: BSD-3-Clause
+collection: xmech
+copyright_year: '2026'
+data_license: CC-BY-4.0
+deep_research: false
+description: RNATraitsMech describes reusable RNA sequence, structure and function
+    traits. Each record explains how to recognize the trait and cites evidence for
+    its definition.
+domains:
+- biomedical
+- genomics
+extra_ontologies: []
+fleet_name: ''
+full_title: RNA traits and their evidence
+github_org: CultureBotAI
+github_user: CultureBotAI
+identity_prefix: ''
+include_claude_hook: false
+include_site: true
+ingests: []
+kgx_biolink: true
+koza_ingests: false
+load_targets: []
+mech_name: RNATraitsMech
+mech_slug: rnatraitsmech
+news_leads: false
+ontologies:
+- GO_MF
+- SO
+output_formats:
+- yaml
+- json
+- jsonld
+- ttl
+- sqlite
+- kgx
+- sql
+- csv
+- sssom
+python_min: '3.11'
+query_page: false
+record_class: RNATraitRecord
+record_noun: RNA trait
+records_dir: data/traits
+repo_name: RNATraitsMech
+site_accent: indigo
+site_palette: teal
+site_theme: auto
+tabular_layout: per_class
+taxon_scope: ''
+term_backend: ols
+workflows: []
