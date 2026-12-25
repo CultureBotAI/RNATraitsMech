@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "repository": "rnatraitsmech",
+  "source_ref": "eebaea9bbd7b5afbe68ec3f179378ad8c1bbc38f",
+  "components": {
+    "skill:curate-yaml-record": {
+      "action": "defer",
+      "reason": "Check that the shared instructions retain the native draft writer, claim evidence and both history steps.",
+      "evidence": [".claude/skills/curate-record/SKILL.md", "docs/CURATION.md"]
+    },
+    "skill:evolve-mech-workflow": {
+      "action": "defer",
+      "reason": "Review how a fleet cycle would preserve the native PR checks and human review decision before defining a workflow profile.",
+      "evidence": ["docs/WORKFLOWS.md", ".github/workflows/qc.yaml", "docs/DOMAIN.md"]
+    },
+    "skill:fetch-source": {
+      "action": "defer",
+      "reason": "Reconcile fetch-reference and its private cache with the checks needed for release-specific source files.",
+      "evidence": [".claude/skills/evidence-references/SKILL.md", ".gitignore", "docs/ROADMAP.md"]
+    },
+    "skill:id-label-correspondence": {
+      "action": "defer",
+      "reason": "Test that a broad SO label can coexist with a more specific preferred term, as in the GNRA descriptor.",
+      "evidence": [".claude/skills/ontology-terms/SKILL.md", "data/traits/gnra_tetraloop.yaml"]
+    },
+    "skill:manage-identifiers": {
+      "action": "defer",
+      "reason": "Preserve the UUID assigned by new-record through renames and retirement when adapting the shared identifier rules.",
+      "evidence": ["docs/DOMAIN.md", "src/rnatraitsmech/records.py"]
+    },
+    "skill:metpo-proposal": {
+      "action": "not_applicable",
+      "reason": "The current RNA classes use SO and GO descriptor terms. Curators route gaps to the relevant ontology.",
+      "evidence": ["src/rnatraitsmech/schema/rnatraitsmech.yaml", "docs/CURATION.md"]
+    },
+    "skill:next-tasks": {
+      "action": "defer",
+      "reason": "Reconcile the issue-backed roadmap and ranked source queue before adding another task selection process.",
+      "evidence": ["docs/ROADMAP.md", "curation/source_queue.tsv"]
+    },
+    "skill:repository-freshness": {
+      "action": "defer",
+      "reason": "Test freshness checks against the primary checkout and the linked worktrees that run native QC.",
+      "evidence": ["AGENTS.md", "justfile", "tests/test_paths.py"]
+    },
+    "skill:review-open-issues": {
+      "action": "defer",
+      "reason": "Map read-only recommendations to local priority labels and decisions reserved for human reviewers.",
+      "evidence": [".github/labels.yaml", "docs/ROADMAP.md"]
+    },
+    "skill:review-yaml-category": {
+      "action": "defer",
+      "reason": "First ask a reviewer to test the distinction between a loop class, a sequence pattern and a conformation across the pilot.",
+      "evidence": ["docs/DOMAIN.md", "README.md", "docs/ROADMAP.md"]
+    },
+    "skill:review-yaml-record": {
+      "action": "defer",
+      "reason": "Map the native checks for quote fit and term specificity to a review profile that keeps scientific acceptance with a person.",
+      "evidence": [".claude/skills/review-record/SKILL.md", "docs/CURATION.md"]
+    },
+    "skill:scalability-and-health": {
+      "action": "defer",
+      "reason": "Establish size budgets from a local MkDocs build before adopting fleet reporting for the record browser.",
+      "evidence": ["mkdocs.yml", "conf/site.yaml", "src/rnatraitsmech/docs.py"]
+    },
+    "skill:schema-gap-analysis": {
+      "action": "defer",
+      "reason": "Use the planned occurrence model to test how the shared process distinguishes a missing field from a separate record type.",
+      "evidence": [".claude/skills/extend-schema/SKILL.md", "docs/DOMAIN.md", "docs/ROADMAP.md"]
+    },
+    "skill:stats-report": {
+      "action": "defer",
+      "reason": "Compare fleet counts with just report on the same revision and check how each counts proposed and retired classes.",
+      "evidence": ["AGENTS.md", "src/rnatraitsmech/report.py"]
+    },
+    "skill:triage-and-resolve-issues": {
+      "action": "defer",
+      "reason": "Agree on which issues require human judgment before fitting the local contribution process into a recurring cycle.",
+      "evidence": ["CONTRIBUTING.md", ".github/labels.yaml", "docs/WORKFLOWS.md"]
+    },
+    "workflow:parent": {
+      "action": "defer",
+      "reason": "Keep the existing QC workflow active while registration, native command bindings and any future automation receive separate review.",
+      "evidence": [".github/workflows/qc.yaml", "justfile", "docs/ROADMAP.md"]
+    }
+  },
+  "native_checks": [
+    ["just", "qc"],
+    ["just", "qc-full"]
+  ],
+  "extensions": [
+    "AGENTS.md",
+    ".claude/skills/curate-mappings/SKILL.md",
+    ".claude/skills/curate-record/SKILL.md",
+    ".claude/skills/evidence-references/SKILL.md",
+    ".claude/skills/extend-schema/SKILL.md",
+    ".claude/skills/github-workflows/SKILL.md",
+    ".claude/skills/ontology-terms/SKILL.md",
+    ".claude/skills/review-record/SKILL.md",
+    ".claude/skills/site-design/SKILL.md",
+    ".claude/skills/source-queue/SKILL.md",
+    ".github/workflows/qc.yaml",
+    "justfile",
+    "src/rnatraitsmech",
+    "data/traits",
+    "history",
+    "curation",
+    "conf",
+    "docs",
+    "tests"
+  ]
+}
