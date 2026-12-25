@@ -11,6 +11,18 @@ description_evidence:
 status: PROPOSED
 trait_axis: STRUCTURE
 trait_category: STRUCT_SECONDARY
+sequence_features:
+  - preferred_term: RNA tetraloop
+    term:
+      id: SO:0001008
+      label: tetraloop
+    evidence:
+      - reference: PMID:28673616
+        reference_title: Mapping the Universe of RNA Tetraloop Folds.
+        supports: SUPPORT
+        evidence_source: STRUCTURAL_ANALYSIS
+        snippet: RNA tetraloop conformations ... experimentally determined four-nucleotide hairpin loops
+        explanation: The structural survey selects four-nucleotide hairpin loops as tetraloops.
 creation_date: '2026-12-25'
 updated_date: '2026-12-25'
 curation_history:
@@ -26,3 +38,9 @@ curation_history:
     model: gpt-6.3-astra
     action: EDIT
     description: Added evidence from PMID:28673616 to description.
+  - timestamp: '2026-12-25T19:34:45+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Bound the tetraloop descriptor to SO:0001008 with evidence from PMID:28673616. The initial proposal remains PROPOSED.

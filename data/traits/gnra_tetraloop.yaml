@@ -18,12 +18,12 @@ sequence_features:
       label: tetraloop
     notes: The ontology term specifies the loop class. The sequence criterion further restricts the trait.
     evidence:
-      - reference: PMID:28965269
-        reference_title: 'Intrinsic structural variability in GNRA-like tetraloops: insight from molecular dynamics simulation.'
+      - reference: PMID:28673616
+        reference_title: Mapping the Universe of RNA Tetraloop Folds.
         supports: SUPPORT
         evidence_source: STRUCTURAL_ANALYSIS
-        snippet: hairpin loops comprising four residues
-        explanation: The descriptor captures the four-residue loop shared by these motifs.
+        snippet: RNA tetraloop conformations ... four-nucleotide hairpin loops. Tetraloops with similar structures are clustered together
+        explanation: The SO term covers the four-residue hairpin loop. The separate GNRA definition adds the sequence restriction.
 creation_date: '2026-12-25'
 updated_date: '2026-12-25'
 curation_history:
@@ -45,3 +45,9 @@ curation_history:
     model: gpt-6.3-astra
     action: EDIT
     description: Added evidence from PMID:28965269 to sequence_features[0].
+  - timestamp: '2026-12-25T19:35:38+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Replaced the short fragment on the broader tetraloop descriptor with structural evidence from PMID:28673616. The initial proposal remains PROPOSED.

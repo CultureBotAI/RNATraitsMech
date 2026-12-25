@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: gnra_tetraloop
+  path: data/traits/gnra_tetraloop.yaml
+session:
+  id: 2026-12-25T193634Z-codex-a22522
+  timestamp: '2026-12-25T19:36:34Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/17
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/5
+events:
+- type: EDIT
+  outcome: changed
+  summary: Separate the GNRA pattern from the loop descriptor
+  details: Kept the sequence definition from PMID:28965269. Replaced a short fragment with structural
+    survey evidence from PMID:28673616 for the broader SO term. The pattern alone does not identify a
+    specific fold. Status remains PROPOSED.

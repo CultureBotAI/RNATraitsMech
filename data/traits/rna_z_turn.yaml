@@ -7,7 +7,13 @@ description_evidence:
     supports: SUPPORT
     evidence_source: STRUCTURAL_ANALYSIS
     snippet: stacking of a backbone oxygen on either the first (in GNRA) or the last nucleobase (in UNCG) ... Z-turn (for "UNCG-type" folds)
-    explanation: The stacking partner distinguishes the two conformations in the structural comparison. The loop sequence alone is insufficient.
+    explanation: The stacking partner distinguishes the two RNA hairpin conformations in the structural comparison.
+  - reference: PMID:27999116
+    reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: some structured tetranucleotide sequences starting with G or U can adopt either of these folds. ... We thereby propose to refrain from using sequences to distinguish between loop conformations.
+    explanation: The same sequence can adopt different turns. Identifying a Z-turn requires structural evidence.
 status: PROPOSED
 trait_axis: STRUCTURE
 trait_category: STRUCT_TERTIARY
@@ -32,3 +38,9 @@ curation_history:
     model: gpt-6.3-astra
     action: EDIT
     description: Specified the stacking contact and selected the supporting structural comparison.
+  - timestamp: '2026-12-25T19:35:41+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added the evidence from PMID:27999116 that sequence alone cannot identify the turn. The initial proposal remains PROPOSED.
