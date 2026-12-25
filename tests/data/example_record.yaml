@@ -1,0 +1,42 @@
+# A schema-shaped example for the tests. It is not a curated record and
+# carries no citations. Real records live under data/traits/.
+id: rnatraitsmech:example
+name: Example RNA trait
+description: A placeholder that exercises the record structure.
+status: DRAFT
+mappings:
+  - predicate_id: skos:broadMatch
+    object_id: schema:Thing
+    object_label: Thing
+    mapping_justification: semapv:UnspecifiedMatching
+    confidence: 0.5
+    notes: A placeholder mapping, to a class broader than anything.
+molecular_functions:
+  - preferred_term: "molecular_function"
+    term:
+      id: GO:0003674
+      label: "molecular_function"
+sequence_features:
+  - preferred_term: "sequence_feature"
+    term:
+      id: SO:0000110
+      label: "sequence_feature"
+mechanisms:
+  - name: upstream event
+    description: The first step.
+    downstream:
+      - target: downstream event
+  - name: downstream event
+    description: The step it leads to.
+discussions:
+  - discussion_id: example-gap-1
+    prompt: Which sources should seed this record?
+    kind: CURATION_TODO
+    status: OPEN
+creation_date: 2026-01-01
+curation_history:
+  - timestamp: "2026-01-01T00:00:00Z"
+    curator: mechmaker
+    llm_assisted: false
+    action: CREATE
+    description: Written by the template.
