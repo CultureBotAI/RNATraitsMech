@@ -15,6 +15,14 @@ its secrets, and adapting its prompt.
 |---|---|
 | `qc.yaml` | The required check. Runs `just qc`. On a pull request, also checks terms and quotes for the records it changes, fails a curation PR that touches files outside the records, `history/`, `cache/`, `references_cache/`, `curation/`, `research/` and generated test snapshots named `tests/data/<name>_snapshot.json` (the `scope-override` label allows it), and warns when a changed record has no new history record. |
 
+`just qc` checks every record against the committed ontology cache, even
+when a PR changes only the schema. If a binding is missing, run
+`just validate-terms-all` and commit the resulting cache updates.
+
+`just validate FILE`, `just validate-changed` and `just qc-full` check
+citations again after fetching sources. A fresh checkout can then catch
+incorrect titles and snippets that only quote a title on the first run.
+
 ## No agent
 
 | Key | State | File | What it does | Needs |
@@ -115,7 +123,7 @@ DisMech has more workflows. These were left out, and why:
 | `discussion-scanner.yml` | Needs GitHub Discussions and a large trust gate. Worth adding once a Mech has discussion traffic. |
 | `generate-pages.yaml`, `deploy-docs.yaml` | Solve 30-minute site builds at DisMech's scale. Here the docs and the record browser are built fresh by `docs`, and `just qc` builds the same site. |
 | `jev-recuration.yml` | Reads DisMech's own evaluation pipeline. |
-| `reference-title-baseline.yaml`, `title-snippet-baseline.yaml` | Maintain lists of old failures. A new Mech starts at zero, so both checks are hard errors in `just validate-all` instead. |
+| `reference-title-baseline.yaml`, `title-snippet-baseline.yaml` | Maintain lists of old failures. Both checks fail `just validate-all` for cached sources and `just validate-references` for newly fetched sources. |
 | `verify-merge-integrity.yaml` | Guards against merge-queue failures at dozens of merges a day. |
 | `kgx-release.yaml`, `mondo-emc-release.yaml`, `publish-ndex.yml` | Exports specific to DisMech's schema. `release-records` is the general form. |
 | PR shepherd's merge controller | DisMech's shepherd merges approved PRs with no person in the loop. That is a policy a new Mech should choose deliberately, not inherit. |

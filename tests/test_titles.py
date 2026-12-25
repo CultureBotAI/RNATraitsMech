@@ -1,10 +1,11 @@
 """just fill-titles: titles come from the cache, and nothing else changes."""
 
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
-from rnatraitsmech import titles, validate
+from rnatraitsmech import render, report, titles, validate
 from rnatraitsmech.evidence import _yaml
 from rnatraitsmech.validate import load, slugify
 
@@ -69,3 +70,30 @@ def test_cached_title_finds_the_validators_file(tmp_path, monkeypatch):
                                         encoding="utf-8")
     assert validate.cached_title("pmid:1") == "A Paper About Things"
     assert validate.cached_title("PMID:2") is None
+
+
+@pytest.mark.parametrize(("field", "section"), [
+    ("discussions", {"discussion_id": "gap", "prompt": "Which sources?"}),
+    ("datasets", {"title": "Test dataset"}),
+])
+def test_shared_citation_without_direction(field, section, tmp_path, monkeypatch):
+    monkeypatch.setattr(titles, "cached_title", CACHE.get)
+    monkeypatch.setattr(validate, "cached_title", CACHE.get)
+    citation = {"reference": "PMID:1", "snippet": "Contextual excerpt"}
+    data = load(EXAMPLE)
+    data[field] = [{**section, "evidence": [citation]}]
+    path = tmp_path / f"{slugify(data['name'])}.yaml"
+    with path.open("w", encoding="utf-8") as fh:
+        _yaml().dump(data, fh)
+    _, new, filled, _, problems = titles.fill(path, dict(EVENT))
+    assert filled == 1 and problems == []
+    saved = validate.loads(new)[field]
+    assert saved[0]["evidence"] == [{**citation, "reference_title": CACHE["PMID:1"]}]
+    body = render.record_body({field: saved}, hidden=[])
+    html = body["sections"][0]["html"]
+    assert "Contextual excerpt" in html and "SUPPORT" not in html
+    counts = Counter()
+    report._walk(saved, counts)
+    assert counts["evidence_items"] == counts["evidence_with_snippet"] == 1
+    saved[0]["evidence"][0]["reference_title"] = "Unrelated title"
+    assert "reference_title" in validate.evidence_errors({field: saved})[0]

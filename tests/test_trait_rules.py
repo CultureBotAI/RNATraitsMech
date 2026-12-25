@@ -7,7 +7,8 @@ from rnatraitsmech.validate import rule_errors
 
 SUPPORT = {"supports": "SUPPORT", "reference": "test:source", "snippet": "Test quote"}
 PROPOSED = {"status": "PROPOSED", "description": "A trait", "description_evidence": [SUPPORT]}
-REVIEW = {"action": "REVIEW", "llm_assisted": False}
+REVIEW = {"action": "REVIEW", "curator": "reviewer", "llm_assisted": False,
+          "timestamp": "2020-01-01T00:00:00Z"}
 
 
 @pytest.mark.parametrize(("axis", "prefix"), [
@@ -76,7 +77,9 @@ def test_review_applies_only_to_the_current_revision():
     assert rule_errors(record) == []
     record["status"] = "REVIEWED"
     assert any("human REVIEW" in e for e in rule_errors(record))
-    record["curation_history"].append(REVIEW)
+    edit = record["curation_history"][-1]
+    record["curation_history"].append({**REVIEW, "timestamp": edit["timestamp"]})
+    record["updated_date"] = edit["timestamp"][:10]
     assert rule_errors(record) == []
 
 
@@ -91,7 +94,8 @@ def test_source_locator_is_rejected_by_presence(field, locator):
 
 
 @pytest.mark.parametrize("event", [
-    {"action": "REVIEW"}, {**REVIEW, "llm_assisted": None}, {**REVIEW, "llm_assisted": 0},
+    {k: v for k, v in REVIEW.items() if k != "llm_assisted"},
+    {**REVIEW, "llm_assisted": None}, {**REVIEW, "llm_assisted": 0},
     {**REVIEW, "llm_assisted": True}, {**REVIEW, "action": "CREATE"},
 ])
 def test_human_review_requires_explicit_false(event):
@@ -99,6 +103,25 @@ def test_human_review_requires_explicit_false(event):
     assert any("human REVIEW" in e for e in rule_errors(record))
     record["curation_history"].append(REVIEW)
     assert rule_errors(record) == []
+
+
+@pytest.mark.parametrize("change", [
+    {"curator": "  "}, {"model": "model-id"}, {"timestamp": "2020-01-01T00:00:00"},
+    {"timestamp": []}, {"timestamp": "invalid"},
+])
+def test_review_requires_named_human_and_unambiguous_time(change):
+    record = {**PROPOSED, "status": "REVIEWED", "curation_history": [{**REVIEW, **change}]}
+    assert any("human REVIEW" in e for e in rule_errors(record))
+
+
+def test_review_follows_all_edits_in_utc():
+    edit = {"action": "EDIT", "timestamp": "2019-12-31T16:00:01-08:00"}
+    record = {**PROPOSED, "status": "REVIEWED", "curation_history": [edit, REVIEW]}
+    assert any("precedes" in e for e in rule_errors(record))
+    edit["timestamp"] = "2020-01-01T01:59:59+02:00"
+    assert rule_errors(record) == []
+    record["updated_date"] = "2020-01-02"
+    assert any("updated_date" in e for e in rule_errors(record))
 
 
 def test_malformed_types_do_not_mask_rule_errors():

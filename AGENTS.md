@@ -76,7 +76,9 @@ Quote counts from `just report` or a live command, never from prose.
   into `notes`.
 - **An agent takes a record no further than `PROPOSED`.** It starts `DRAFT`
   and becomes `PROPOSED` when complete and valid. Promotion to `REVIEWED`
-  is a human decision, recorded as a human `REVIEW` event.
+  is a human decision. Log events chronologically with time zones. The
+  last event must be a named human `REVIEW` covering the last update,
+  with `llm_assisted: false` and no model.
 - **Record what you did.** Every change appends a `curation_history` event
   to the record, and every session adds a history record with
   `just new-history ... --apply`. Fill `--details`.

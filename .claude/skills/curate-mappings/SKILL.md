@@ -15,7 +15,7 @@ description: >-
 A mapping says the record is the same as, close to, broader or narrower
 than, or related to an entity elsewhere: an entry in another database, a
 term in an ontology the record is not keyed by. Each record keeps its own
-in `mappings`. `just export` writes them all as one
+in `mappings`. `just export` combines the mappings from PROPOSED and REVIEWED records in one
 [SSSOM](https://mapping-commons.github.io/sssom/) mapping set,
 `build/export/rnatraitsmech-mappings.sssom.tsv`, which a release attaches
 and other resources can merge with their own.
@@ -39,7 +39,7 @@ mappings:
       - reference: PMID:<n>
         supports: SUPPORT
         snippet: <verbatim, naming both>
-    notes: <optional; becomes the SSSOM comment>
+    notes: <optional text after the status in the SSSOM comment>
 ```
 
 - **`predicate_id`**, from SKOS. Read it as "the record ... the object".
@@ -119,11 +119,11 @@ just export
 ```
 
 The export reads the file back with sssom-py: it must parse, validate
-against the SSSOM schema, and give back every mapping. It reports a
+against the SSSOM schema, and give back every exported mapping. It reports a
 mapping with no justification, an undeclared prefix, a record mapped to
-itself, and a mapping a record states twice. Read the file once: each row
-is one of the record's mappings, with its evidence's references in
-`see_also`.
+itself, and a mapping a record states twice. Check that each `comment` starts
+with `[PROPOSED]` or `[REVIEWED]` and that `see_also` cites only SUPPORT and
+PARTIAL evidence. The full record preserves all evidence.
 
 ## What not to do
 

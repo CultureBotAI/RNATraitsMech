@@ -1,9 +1,9 @@
 # How `just export` writes KGX (formats kgx and kgx_maximal in
 # conf/export.yaml). See src/rnatraitsmech/kgx.py.
 #
-# kgx: one edge per term a record's section binds, from the record to the
-#   term, with the section's predicate. Evidence goes on the edge:
-#   references in `publications`, quotes in `supporting_text`.
+# kgx: one edge per bound term on a PROPOSED or REVIEWED record. SUPPORT
+#   and PARTIAL citations go in `publications` with quotes in `supporting_text`.
+#   The complete records retain contrary evidence.
 # kgx_maximal: every object in a record is a node (rnatraitsmech:<Class>),
 #   every field holding objects an edge (rnatraitsmech:<field>); records
 #   and term nodes also take the categories below.

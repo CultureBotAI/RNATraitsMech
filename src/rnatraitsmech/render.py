@@ -52,7 +52,7 @@ from markupsafe import Markup, escape
 from . import shapes, site
 from .fulltext import availability
 from .paths import MECH_NAME, PACKAGE_DIR, PAGES_DIR, RECORD_NOUN, REPO_ROOT, REPO_URL, SCHEMA_PATH, SLUG
-from .validate import cached_meta, iter_records, load
+from .validate import cached_meta, is_evidence, iter_records, load
 
 CURIE_BASES = {
     "PMID": "https://pubmed.ncbi.nlm.nih.gov/",
@@ -113,10 +113,6 @@ def help_text(key: str) -> str | None:
 
 
 # ---------------------------------------------------------------- values
-
-
-def is_evidence(v) -> bool:
-    return isinstance(v, dict) and "reference" in v and "supports" in v
 
 
 def is_term(v) -> bool:
@@ -192,7 +188,7 @@ def evidence_list(items_: list) -> Markup:
         head = [Markup('<a href="{}" title="{}">{}</a>').format(curie_url(ref), ref, ref_text(ref))]
         if e.get("reference_title"):
             head.append(Markup('<span class="src-title">{}</span>').format(e["reference_title"]))
-        tags = [badge(e["supports"], "support")]
+        tags = [badge(e["supports"], "support")] if e.get("supports") else []
         if e.get("evidence_source"):
             tags.append(badge(e["evidence_source"], "source"))
         access = availability(cached_meta(ref))

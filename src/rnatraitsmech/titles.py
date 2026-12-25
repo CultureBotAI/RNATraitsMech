@@ -27,19 +27,15 @@ from pathlib import Path
 from .evidence import _yaml
 from .paths import REPO_ROOT
 from .records import log_event
-from .validate import cached_title, evidence_errors, iter_records, loads, rule_errors, schema_errors
-
-
-def _items(node, where=""):
-    """(location, mapping) for every evidence item, in the ruamel tree."""
-    if isinstance(node, dict):
-        if "reference" in node and "supports" in node:
-            yield where, node
-        for k, v in node.items():
-            yield from _items(v, f"{where}.{k}" if where else str(k))
-    elif isinstance(node, list):
-        for i, v in enumerate(node):
-            yield from _items(v, f"{where}[{i}]")
+from .validate import (
+    _evidence_items,
+    cached_title,
+    evidence_errors,
+    iter_records,
+    loads,
+    rule_errors,
+    schema_errors,
+)
 
 
 def title_for(reference: str) -> str | None:
@@ -55,7 +51,7 @@ def fill(path: Path, event: dict) -> tuple[str, str, int, list[str], list[str]]:
     old = path.read_text(encoding="utf-8")
     data = y.load(old)
     filled, uncached = 0, []
-    for _, item in _items(data):
+    for _, item in _evidence_items(data):
         if item.get("reference_title"):
             continue
         ref = str(item["reference"])

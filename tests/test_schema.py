@@ -74,6 +74,11 @@ def test_name_is_required(example):
     assert schema_errors(bad)
 
 
+def test_no_blank_curator(example):
+    example["curation_history"][0]["curator"] = "  "
+    assert schema_errors(example)
+
+
 @pytest.mark.parametrize("slot", [
     "status", "description", "curation_history", "trait_axis", "trait_category",
 ])

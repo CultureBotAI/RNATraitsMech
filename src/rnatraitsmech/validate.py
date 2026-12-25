@@ -10,6 +10,7 @@ misspelled field without complaint. Here an unknown field is an error.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import difflib
 import re
 import sys
@@ -67,6 +68,44 @@ def _items(record: dict, field: str) -> list:
 
 def _nonblank(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _history_errors(data: dict) -> list[str]:
+    errors = []
+    events = _items(data, "curation_history")
+    previous = latest_time = None
+    for i, event in enumerate(events):
+        latest_time = None
+        if not isinstance(event, dict):
+            continue  # The schema reports malformed events.
+        where = f"curation_history[{i}]"
+        if event.get("llm_assisted") is False and "model" in event:
+            errors.append(f"{where} cannot name a model when llm_assisted is false")
+        try:
+            stamp = dt.datetime.fromisoformat(event["timestamp"])
+            if stamp.tzinfo is None:
+                raise ValueError
+            latest_time = stamp.astimezone(dt.UTC)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            errors.append(f"{where}.timestamp must be an ISO datetime with a time zone")
+            continue
+        if previous and latest_time < previous:
+            errors.append(f"{where}.timestamp precedes the previous event")
+        previous = latest_time
+
+    if data.get("status") == "REVIEWED":
+        latest = events[-1] if events else None
+        if not (isinstance(latest, dict) and latest.get("action") == "REVIEW"
+                and latest.get("llm_assisted") is False and _nonblank(latest.get("curator"))
+                and "model" not in latest and latest_time):
+            errors.append("status is REVIEWED but the last event is not a named human REVIEW")
+        if latest_time and "updated_date" in data:
+            try:
+                if dt.date.fromisoformat(data["updated_date"]) > latest_time.date():
+                    errors.append("updated_date is later than the human REVIEW")
+            except (TypeError, ValueError):
+                errors.append("updated_date must be an ISO date")
+    return errors
 
 
 def rule_errors(data: dict, path: Path | None = None) -> list[str]:
@@ -145,12 +184,7 @@ def rule_errors(data: dict, path: Path | None = None) -> list[str]:
 
     errors.extend(shapes.errors(data))  # points, boxes, lines and areas, found from the schema
 
-    if data.get("status") == "REVIEWED":
-        events = _items(data, "curation_history")
-        latest = events[-1] if events else None
-        if not (isinstance(latest, dict) and latest.get("action") == "REVIEW"
-                and latest.get("llm_assisted") is False):
-            errors.append("status is REVIEWED but the last curation_history event is not a human REVIEW")
+    errors.extend(_history_errors(data))
     return errors
 
 
@@ -222,9 +256,14 @@ def cached_title(reference: str) -> str | None:
     return str(title) if title else None
 
 
+def is_evidence(obj: object) -> bool:
+    """Shared discussion and dataset citations may omit the support direction."""
+    return isinstance(obj, dict) and "reference" in obj
+
+
 def _evidence_items(obj, where: str = ""):
     if isinstance(obj, dict):
-        if "reference" in obj and "supports" in obj:
+        if is_evidence(obj):
             yield where, obj
         for k, v in obj.items():
             yield from _evidence_items(v, f"{where}.{k}" if where else k)

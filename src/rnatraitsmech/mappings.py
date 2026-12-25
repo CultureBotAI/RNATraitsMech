@@ -1,4 +1,4 @@
-"""The SSSOM export: every record's mappings to other identifiers, as one SSSOM mapping set.
+"""The SSSOM export combines mappings from PROPOSED and REVIEWED records.
 
 The export calls this for the format sssom in conf/export.yaml. It writes
 build/export/<slug>-mappings.sssom.tsv: SSSOM's TSV, its metadata a YAML
@@ -11,9 +11,8 @@ row:
   object_id, object_label     the mapped entity
   mapping_justification       how it was found, from SEMAPV
   confidence                  from 0 to 1, when the curator gave one
-  see_also                    the evidence's references as URLs: a url: reference as its URL, a CURIE
-                              where the schema declares its prefix
-  comment                     the mapping's notes
+  see_also                    URLs for SUPPORT and PARTIAL citations
+  comment                     the record status in brackets followed by the mapping's notes
 
 The metadata names the set (its id is the file's address in the latest
 release), its version (the latest git tag), license, title, description,
@@ -40,7 +39,7 @@ from pathlib import Path
 import yaml
 
 from .croissant import license_url, mech_version, registry_entry
-from .export import release_url
+from .export import ASSERTION_STATUSES, release_url, supports_claim
 from .paths import MECH_NAME, RECORD_CLASS, REPO_URL, SLUG
 
 MISSING = (
@@ -97,12 +96,14 @@ def one_line(value) -> str:
 
 
 def rows(sv, records: list[dict]) -> tuple[list[dict], list[str]]:
-    """One row per mapping in the records, and the problems found on the way."""
+    """Return one row per mapping on an eligible record and any problems found."""
     prefixes = prefix_map(sv)
     out: list[dict] = []
     problems: list[str] = []
     seen: set[tuple] = set()
     for rec in records:
+        if rec.get("status") not in ASSERTION_STATUSES:
+            continue
         for i, m in enumerate(rec.get("mappings") or []):
             where = f"{rec.get('id')} mappings[{i}]"
             if not isinstance(m, dict):
@@ -119,8 +120,8 @@ def rows(sv, records: list[dict]) -> tuple[list[dict], list[str]]:
                 "confidence": "" if m.get("confidence") is None else str(m["confidence"]),
                 "see_also": "|".join(dict.fromkeys(expand(str(e["reference"]), prefixes)
                                                    for e in m.get("evidence") or []
-                                                   if isinstance(e, dict) and e.get("reference"))),
-                "comment": one_line(m.get("notes")),
+                                                   if supports_claim(e) and e.get("reference"))),
+                "comment": f"[{rec['status']}] {one_line(m.get('notes'))}".rstrip(),
             }
             missing = sorted(c for c in REQUIRED if not row[c])
             if missing:
@@ -161,7 +162,7 @@ def metadata(sv, table: list[dict]) -> dict:
         "mapping_set_version": mech_version(),
         "mapping_set_title": f"{reg.get('name') or MECH_NAME} mappings",
         "mapping_set_description": (
-            f"Each {RECORD_CLASS} record's mappings to identifiers elsewhere, as curated in "
+            f"Mappings from proposed and reviewed {RECORD_CLASS} records in "
             f"{reg.get('name') or MECH_NAME} ({reg.get('repository') or REPO_URL})."),
         "license": license_url(sv, reg),
         "creator_id": [f"orcid:{o}" for o in orcids],

@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 from rnatraitsmech import croissant, export, kgx, mappings
 from rnatraitsmech.paths import RECORD_CLASS, REPO_ROOT, SLUG
@@ -85,6 +86,29 @@ def test_nested_rows_name_their_field(tmp_path):
     for t in nested:
         orphans = f'SELECT count(*) FROM "{t}" WHERE parent_slot IS NULL AND "{RECORD_CLASS}_id" IS NOT NULL'
         assert con.execute(orphans).fetchone()[0] == 0
+
+
+def test_schema_sql_recreates_the_sqlite_and_csv_layout(tmp_path):
+    cfg = {"formats": ["sqlite", "sql", "csv"], "tabular_layout": "per_class"}
+    _, problems = export.export(cfg, [EXAMPLE], tmp_path)
+    assert problems == []
+    original = sqlite3.connect(tmp_path / f"{SLUG}-records.sqlite")
+    recreated = sqlite3.connect(":memory:")
+    recreated.executescript((tmp_path / f"{SLUG}-schema.sql").read_text())
+
+    def layout(con):
+        tables = con.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        return {t: con.execute(f'PRAGMA table_info("{t}")').fetchall() for (t,) in tables}
+
+    columns = layout(recreated)
+    assert columns == layout(original)
+    assert recreated.execute(f'SELECT count(*) FROM "{RECORD_CLASS}"').fetchone()[0] == 0
+    with zipfile.ZipFile(tmp_path / f"{SLUG}-tables-csv.zip") as archive:
+        for filename in archive.namelist():
+            header = next(csv.reader(io.StringIO(archive.read(filename).decode())))
+            assert header == [column[1] for column in columns[Path(filename).stem]]
+    recreated.close()
+    original.close()
 
 
 def test_flat_rows_keep_nested_values_as_json(tmp_path):
@@ -220,9 +244,8 @@ SSSOM_ONLY = {"formats": ["sssom"], "tabular_layout": "per_class"}
 
 
 def example_with(*items: dict) -> dict:
-    import yaml as _yaml
-
-    record = _yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
+    record = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
+    record["status"] = "PROPOSED"
     record["mappings"] = list(items)
     return record
 
@@ -247,13 +270,27 @@ def test_sssom_without_sssom_says_what_to_install(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not HAS_SSSOM, reason="sssom is not installed")
-def test_sssom_reads_back_every_mapping(tmp_path):
+@pytest.mark.parametrize("status", ["PROPOSED", "REVIEWED", "DRAFT", "DEPRECATED", None])
+def test_sssom_reads_back_only_active_mappings(tmp_path, status):
     from sssom.parsers import parse_sssom_table
 
-    written, problems = export.export(SSSOM_ONLY, [EXAMPLE], tmp_path)
+    evidence = [{"reference": "PMID:123", "supports": "SUPPORT", "snippet": "Example."}]
+    record = example_with({**MAPPING, "notes": "Curator notes.", "evidence": evidence})
+    if status is None:
+        del record["status"]
+    else:
+        record["status"] = status
+    source = tmp_path / "example.yaml"
+    source.write_text(yaml.safe_dump(record))
+    out = tmp_path / "out"
+    _, problems = export.export(SSSOM_ONLY, [source], out)
     assert problems == []
-    msdf = parse_sssom_table(tmp_path / mappings.FILE)
+    msdf = parse_sssom_table(out / mappings.FILE)
+    if status not in ("PROPOSED", "REVIEWED"):
+        assert msdf.df.empty
+        return
     assert len(msdf.df) == 1
+    assert msdf.df.iloc[0]["comment"] == f"[{status}] Curator notes."
     assert msdf.metadata["mapping_set_id"].endswith(mappings.FILE)
     assert {"schema", "skos", "semapv", "rnatraitsmech"} <= set(msdf.converter.prefix_map)
 
@@ -261,7 +298,7 @@ def test_sssom_reads_back_every_mapping(tmp_path):
 @pytest.mark.skipif(not HAS_SSSOM, reason="sssom is not installed")
 def test_sssom_check_catches_a_lost_row(tmp_path):
     export.export(SSSOM_ONLY, [EXAMPLE], tmp_path)
-    assert any("expected 2" in p for p in mappings.check(tmp_path / mappings.FILE, 2))
+    assert any("expected 1" in p for p in mappings.check(tmp_path / mappings.FILE, 1))
 
 
 def test_mapping_evidence_becomes_see_also():
@@ -274,6 +311,18 @@ def test_mapping_evidence_becomes_see_also():
     page = {**MAPPING, "evidence": [{"reference": "url:https://example.org/term/1", "supports": "SUPPORT"}]}
     rows, problems = mappings.rows(sv, [example_with(page)])
     assert problems == [] and rows[0]["see_also"] == "https://example.org/term/1"
+
+
+def test_sssom_limits_see_also_to_supporting_citations():
+    directions = ["SUPPORT", "PARTIAL", "REFUTE", "NO_EVIDENCE", "WRONG_STATEMENT", None]
+    evidence = [{"reference": f"url:https://example.org/{i}", "supports": d}
+                for i, d in enumerate(directions)]
+    record = example_with({**MAPPING, "evidence": evidence})
+    rows, problems = mappings.rows(export.schemaview(), [record])
+    assert problems == []
+    assert rows[0]["see_also"] == "https://example.org/0|https://example.org/1"
+    assert rows[0]["comment"] == "[PROPOSED]"
+    assert len(record["mappings"][0]["evidence"]) == len(directions)
 
 
 @pytest.mark.parametrize("item,problem", [

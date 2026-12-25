@@ -14,9 +14,10 @@
 # croissant: Croissant metadata about the other files, the records field by
 #   field, and where the data came from. Needs csv, tsv, parquet or json
 #   beside it, and the mlcroissant package to check it.
-# sssom: an SSSOM mapping set, one row per item in each record's `mappings`,
-#   as rnatraitsmech-mappings.sssom.tsv. Each object_id's prefix must be declared in
-#   the schema's `prefixes`. Needs the sssom package to check it.
+# sssom: one row per mapping in PROPOSED and REVIEWED records, in
+#   rnatraitsmech-mappings.sssom.tsv. The comment starts with the record status.
+#   see_also lists SUPPORT and PARTIAL citations. Declare each object_id prefix
+#   in the schema's `prefixes`. The sssom package checks the file.
 
 formats:
   - yaml

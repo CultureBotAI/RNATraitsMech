@@ -152,7 +152,7 @@ classes:
     description: >-
       The RNA trait in another identifier space: the record (the
       subject) is predicate_id to object_id. The fields are SSSOM's, and
-      `just export` writes every record's mappings as one SSSOM mapping set.
+      `just export` writes mappings from proposed and reviewed records to SSSOM.
       Like any claim, a mapping needs evidence: a quote from a source that
       names both, or says they are the same. Never map to a guessed id.
     slots:
@@ -393,6 +393,7 @@ slots:
     description: ISO-8601 time of the change.
   curator:
     required: true
+    pattern: '\S'
     description: GitHub login of the person, or harness name of the agent.
   llm_assisted:
     range: boolean

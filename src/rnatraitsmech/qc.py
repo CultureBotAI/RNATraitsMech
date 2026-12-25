@@ -18,13 +18,14 @@ from .paths import PACKAGE_DIR, REPO_ROOT
 OFFLINE = [
     ("lint", ["just", "lint"]),
     ("records: closed schema", ["just", "validate-all"]),
+    ("records: cached ontology terms", ["just", "validate-terms-offline-all"]),
     ("history", ["just", "validate-history"]),
     ("tests", ["just", "test", "-q"]),
 ]
 NETWORK = [
     ("records: ontology terms", ["just", "validate-terms-all"]),
     ("records: identity", ["just", "check-identity"]),
-    ("records: verbatim quotes", ["just", "validate-references-all"]),
+    ("records: verbatim quotes and source titles", ["just", "validate-references-all"]),
 ]
 
 

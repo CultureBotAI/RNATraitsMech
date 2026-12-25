@@ -13,12 +13,12 @@ import sys
 from collections import Counter
 
 from .paths import MECH_NAME, RECORDS_DIR, REPO_ROOT
-from .validate import iter_records, load
+from .validate import is_evidence, iter_records, load
 
 
 def _walk(obj, counts: Counter) -> None:
     if isinstance(obj, dict):
-        if "reference" in obj and "supports" in obj:
+        if is_evidence(obj):
             counts["evidence_items"] += 1
             if obj.get("snippet"):
                 counts["evidence_with_snippet"] += 1

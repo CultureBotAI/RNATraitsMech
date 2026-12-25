@@ -44,6 +44,18 @@ def test_one_edge_per_bound_term_with_its_evidence():
     assert e["id"] == kgx.edge_id("x:1", "biolink:related_to", "T:1")  # stable
 
 
+def test_association_only_cites_sources_supporting_the_claim():
+    directions = ["SUPPORT", "PARTIAL", "REFUTE", "NO_EVIDENCE", "WRONG_STATEMENT", None]
+    evidence = [{"reference": f"PMID:{i}", "supports": d, "snippet": f"Quote {i}."}
+                for i, d in enumerate(directions, 1)]
+    record = {"id": "x:1", "status": "PROPOSED",
+              "places": [{"term": {"id": "T:1", "label": "one"}, "evidence": evidence}]}
+    _, edges = kgx.association_graph([record], cfg(places={"predicate": "biolink:related_to"}))
+    assert edges[0]["publications"] == ["PMID:1", "PMID:2"]
+    assert edges[0]["supporting_text"] == ["[PMID:1] [SUPPORT] Quote 1.", "[PMID:2] [PARTIAL] Quote 2."]
+    assert len(record["places"][0]["evidence"]) == len(directions)
+
+
 @needs_biolink
 def test_biolink_checks():
     b = kgx.Biolink()

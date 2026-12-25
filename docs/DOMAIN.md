@@ -53,12 +53,19 @@ SEQUENCE_STRUCTURE because a matching string outside a loop fails its definition
 | `molecular_functions` | Record zero or more experimentally supported activities under GO:0003674, such as binding (GO:0005488). A feature name alone cannot establish activity. |
 | `mappings` | Use an explicit SKOS predicate, target CURIE, SEMAPV justification and supporting evidence for each correspondence. For example, use `skos:broadMatch` when the target is broader. A descriptor does not itself assert a mapping. |
 | `mechanisms` | Optional named steps. Every directed downstream edge must point to a node in the same record and carry supporting evidence for that causal step. Co-occurrence alone is insufficient. |
-| `discussions` and `datasets` | Use the shared classes for unresolved questions and public dataset provenance. Supplementary cell locators remain blocked pending a reviewed extraction catalog. |
+| `discussions` and `datasets` | Use the shared classes for unresolved questions and public dataset provenance. A contextual citation can omit its support direction. Supplementary cell locators remain blocked pending a reviewed extraction catalog. |
 | `status` and `curation_history` | Start at DRAFT. Attach claim evidence before PROPOSED. Only a person may set REVIEWED with a human REVIEW event. Preserve retired IDs as DEPRECATED. Log each session separately in `history/`. |
 
 For each feature, activity or mapping on a proposal, attach evidence to
 the item itself. The reference validator checks quoted words. Reviewers
 judge whether the words support the claim and how far it generalizes.
+
+Record events in chronological order with a named curator and a time
+zone on each timestamp. The final event on a reviewed record must be a
+human `REVIEW` with `llm_assisted: false` and no model field. Its UTC date
+must cover the last update. A later edit returns the record to `PROPOSED`.
+These checks establish consistency of the recorded history. A person still
+needs to verify who performed the review.
 
 ## Sources and exchange
 
@@ -71,5 +78,8 @@ bulk redistribution. A sibling's record is a lead, never proof of an RNA trait.
 The canonical record is YAML. JSON and RDF preserve the complete record.
 The default KGX projection retains the status of each trait. Only proposed
 and reviewed records contribute `biolink:related_to` edges to bound descriptor
-terms. Edges carry the status and citations. SSSOM contains only explicit
-mappings. Neither projection asserts that a protein binds a particular RNA.
+terms. Each edge carries the record status. The same status rule applies to
+explicit mappings in SSSOM, which carry the status in the comment column.
+KGX association evidence and SSSOM citation links include only `SUPPORT`
+and `PARTIAL` citations. The canonical record keeps contrary evidence too.
+Neither projection asserts that a protein binds a particular RNA.

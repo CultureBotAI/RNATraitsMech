@@ -6,7 +6,7 @@ conf/kgx.yaml says how records map onto a graph. Files, in build/export/:
   kgx          <slug>-kgx_nodes.jsonl / _edges.jsonl, and .tsv of each
                One association per term a record's section binds, from the
                record to the term, with the section's predicate.
-               Evidence goes on the edge: references in `publications`,
+               SUPPORT and PARTIAL citations go in `publications` and their
                quotes in `supporting_text` ("[ref] [SUPPORT] quote --- Explanation: ...").
   kgx_maximal  <slug>-kgx_maximal_nodes.jsonl / _edges.jsonl, and .tsv
                Every object in a record is a node (category <slug>:<Class>,
@@ -38,6 +38,7 @@ from pathlib import Path
 
 import yaml
 
+from .export import ASSERTION_STATUSES, supports_claim
 from .paths import RECORD_CLASS, REPO_ROOT, SLUG
 
 SETTINGS = REPO_ROOT / "conf" / "kgx.yaml"
@@ -146,19 +147,15 @@ def term_of(item, field: str | None):
 
 
 def publications(evidence: list) -> list[str]:
-    out = []
-    for e in evidence or []:
-        ref = str(e.get("reference", ""))
-        if ref:
-            out.append(ref.removeprefix("url:"))
-    return out
+    return [str(e["reference"]).removeprefix("url:") for e in evidence or []
+            if supports_claim(e) and e.get("reference")]
 
 
 def supporting_text(evidence: list) -> list[str]:
     out = []
     for e in evidence or []:
-        if e.get("snippet"):
-            text = f"[{e.get('reference', '')}] [{e.get('supports', 'SUPPORT')}] {e['snippet']}"
+        if supports_claim(e) and e.get("snippet"):
+            text = f"[{e.get('reference', '')}] [{e['supports']}] {e['snippet']}"
             if e.get("explanation"):
                 text += f" --- Explanation: {e['explanation']}"
             out.append(text)
@@ -178,7 +175,7 @@ def association_graph(records: list[dict], cfg: dict) -> tuple[list[dict], list[
         rid = str(r["id"])
         nodes[rid] = {"id": rid, "category": [cfg["record_category"]], "name": r.get("name"),
                       "provided_by": [cfg["knowledge_source"]], "curation_status": r.get("status")}
-        if r.get("status") not in ("PROPOSED", "REVIEWED"):
+        if r.get("status") not in ASSERTION_STATUSES:
             continue
         for slot, sec in cfg["sections"].items():
             value = r.get(slot)

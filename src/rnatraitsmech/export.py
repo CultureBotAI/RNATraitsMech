@@ -16,12 +16,12 @@ Every format comes from LinkML or the libraries it brings:
   parquet  <slug>-tables-parquet.zip   one Parquet file per class, the tables of sqlite
   kgx      <slug>-kgx_nodes/_edges     KGX: Biolink associations, record to term (see kgx.py)
   kgx_maximal  ..._maximal_nodes/_edges  KGX: the whole record graph (see kgx.py)
-  sql      <slug>-schema.sql           the schema as SQL DDL (gen-sqltables)
+  sql      <slug>-schema.sql           SQLite DDL including parent_slot
            <slug>-records.sql          the database as SQL: DDL and INSERTs
   csv/tsv  tabular_layout per_class:   <slug>-tables-csv.zip, one file per class
            tabular_layout flat:        <slug>-records.csv, one row per record
-  sssom    <slug>-mappings.sssom.tsv   SSSOM: each record's mappings to other
-                                       identifiers (see mappings.py)
+  sssom    <slug>-mappings.sssom.tsv   SSSOM mappings from proposed and reviewed
+                                       records (see mappings.py)
   croissant  <slug>-croissant.json     Croissant metadata about the other files and
                                        where the data came from (see croissant.py)
 
@@ -75,6 +75,13 @@ PARQUET_MISSING = (
 )
 LAYOUTS = ("per_class", "flat")
 DEFAULTS = {"formats": ["yaml", "json"], "tabular_layout": "per_class"}
+# KGX associations and SSSOM mappings share the same publication rules.
+ASSERTION_STATUSES = ("PROPOSED", "REVIEWED")
+
+
+def supports_claim(item: object) -> bool:
+    """Only affirmative evidence belongs in an assertion's supporting references."""
+    return isinstance(item, dict) and item.get("supports") in ("SUPPORT", "PARTIAL")
 
 
 def settings() -> dict:
@@ -127,7 +134,7 @@ def downloads(cfg: dict) -> list[dict]:
         "One Parquet file per class, linked by ids, as in the SQL export.", fmt_value="other",
         compression="zip")
     add("sql", "schema.sql", "Schema as SQL DDL",
-        "The tables of the SQL export, as gen-sqltables writes them.", category="DataModelProduct",
+        "The SQLite table definitions, including parent_slot on nested rows.", category="DataModelProduct",
         fmt_value="sql")
     add("sql", "records.sql", "Records as SQL",
         "The SQLite database as SQL: its tables and an INSERT per row.", fmt_value="sql")
@@ -152,7 +159,7 @@ def downloads(cfg: dict) -> list[dict]:
                         f"The {kind} of a KGX graph of {what}.",
                         category="GraphProduct", fmt_value="kgx", compatibility=standards)
     add("sssom", "mappings.sssom.tsv", "Mappings as SSSOM",
-        "Each record's mappings to identifiers elsewhere, with how each was found: an SSSOM mapping set.",
+        "Mappings from proposed and reviewed records, with the record status in each comment.",
         category="MappingProduct", fmt_value="sssom")
     add("croissant", "croissant.json", "Croissant metadata",
         "Croissant (MLCommons) metadata: every file here with its checksum, the records field by field, "
@@ -604,10 +611,14 @@ def export(
         if "sqlite" in fmts:
             written.append(db)
         if "sql" in fmts:
-            from linkml.generators.sqltablegen import SQLTableGenerator
-
             ddl = out_dir / f"{SLUG}-schema.sql"
-            ddl.write_text(SQLTableGenerator(sv.schema, dialect="sqlite").generate_ddl(), encoding="utf-8")
+            # Read back the final definitions, including the parent_slot columns
+            # added in build_sqlite. Create tables before any dependent indexes.
+            definitions = con.execute(
+                "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT GLOB 'sqlite_*' "
+                "ORDER BY type != 'table', name"
+            )
+            ddl.write_text("".join(f"{sql};\n" for (sql,) in definitions), encoding="utf-8")
             dump = out_dir / f"{SLUG}-records.sql"
             dump.write_text("\n".join(con.iterdump()) + "\n", encoding="utf-8")
             written += [ddl, dump]
