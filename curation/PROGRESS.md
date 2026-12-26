@@ -6,8 +6,9 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check one loop from the RNA 3D Motif Atlas against the
-wwPDB archive. Review the proposed UNCG class before adding more Rfam motifs.
+**Next step** — [Check one Atlas loop against the wwPDB archive](https://github.com/CultureBotAI/RNATraitsMech/issues/42).
+Review the proposed UNCG class before adding more Rfam motifs.
+Follow [PR #39](https://github.com/CultureBotAI/RNATraitsMech/pull/39) for the first pilot.
 
 ## Priorities in queue order
 

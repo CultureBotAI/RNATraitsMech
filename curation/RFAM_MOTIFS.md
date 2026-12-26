@@ -46,7 +46,8 @@ row per selected accession.
 
 1. Search records and history, including ignored files, with the accession,
    name, aliases and sequence variants. For this pair run
-   `rg --hidden --no-ignore -in 'RM00008|RM00029|GNRA|UNCG|U[UACG]CG' data/traits history/records`.
+   `rg --hidden --no-ignore -in 'RM00008|RM00029|GNRA|UNCG|G[UACG][AG]A|U[UACG]CG' data/traits history/records`.
+   Check that the search catches literal examples such as `GAAA` and `UUCG`.
    Compare definitions even if the accession is missing. Reuse a matching
    class and stop for review if identities conflict. A matching label alone
    cannot justify an exact mapping.
@@ -72,12 +73,25 @@ row per selected accession.
 just validate data/traits/uncg_tetraloop.yaml
 just validate-changed data/traits/uncg_tetraloop.yaml
 just qc
-rg -c 'RM00029' build/export/rnatraitsmech-records.jsonl
+jq -c --stream . build/export/rnatraitsmech-records.json | rg '^\[\[[0-9]+,("id"|"datasets",[0-9]+,"accession")\],'
 ```
 
-The 2026-12-26 run verified both uses of one abstract passage, passed
-the term and schema checks and read back the exports. The JSON Lines
-export contained RM00029 on the single UNCG proposal. The repeat
-lookup resolved GNRA to `rnatraitsmech:c1efd214-e0c4-4b3b-9fef-cae1a669e76f`
-and UNCG to `rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0`. The [progress log](PROGRESS.md) tracks
-human review and the next source.
+The last command uses `jq` and ripgrep to list record IDs and dataset
+accessions from the JSON array. Compare the first number in each path.
+It identifies the parent record within this export and can change on
+the next run. Require exactly one `RM00029` accession in the entire
+output and exactly one UNCG UUID. They must share the same parent index.
+Stop if an accession is missing, duplicated or attached to another
+record. Free text does not count.
+
+On 2026-12-26, the validator verified both uses of one abstract passage.
+The term, schema and export checks passed. Repeating the lookup retained
+both UUIDs. The export showed the following paths for the pilot.
+
+```text
+[[0,"id"],"rnatraitsmech:c1efd214-e0c4-4b3b-9fef-cae1a669e76f"]
+[[3,"id"],"rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0"]
+[[3,"datasets",0,"accession"],"RM00029"]
+```
+
+The [progress log](PROGRESS.md) tracks human review and the next source.
