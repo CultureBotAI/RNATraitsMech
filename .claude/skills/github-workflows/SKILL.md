@@ -28,6 +28,9 @@ kept. Review the diff. To run agent workflows on their schedules, add
 `--data agent_schedules=true`.
 
 Do not copy workflow files in by hand. Copier would not know about them.
+The workflows under "Shared with the fleet" in `docs/WORKFLOWS.md` are not
+Copier's: CLAW's synchronizer writes three of them, and `docs/XMECH.md` says
+how to update them.
 
 ## Setting up an agent workflow
 

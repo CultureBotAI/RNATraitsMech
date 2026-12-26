@@ -8,7 +8,7 @@ the quoted passages. The GitHub issues below track decisions beyond the pilot.
 | Priority | Decision | What would settle it |
 |---|---|---|
 | First | [Review the trait boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | A person evaluates each definition, the scope of its evidence and the ontology binding. Next, test sequence-only, activity and comparative traits before expanding the categories. |
-| First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | The [local proposal and link check](XMECH.md) cover the merged pilot. The coordinator still needs to accept the preparation identity and publish its refreshed baseline before a sync trial. |
+| First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | CLAW lists the project as a [preparation candidate](XMECH.md) and the shared files are installed. Admission still needs a decision on each capability and a coordinated update of the fleet. |
 | Before ingestion | [Model a release-specific occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | Show that an individual RNA, its family membership and a measured feature retain distinct identifiers, coordinates, evidence and source versions. Prove one dry run and one repeatable write. |
 | Before release | [Review rights and supplementary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/4) | Verify redistribution terms and a reproducible source catalog. Test that a changed or unavailable asset fails validation. Review publication and registry metadata. |
 
@@ -21,7 +21,7 @@ the quoted passages. The GitHub issues below track decisions beyond the pilot.
   The [domain guide](DOMAIN.md) explains how the RNA categories and
   identifiers fit the shared model.
 - The shared module in the template predates supplementary source locators.
-  Both shared schemas match the [fleet manifest](https://github.com/CultureBotAI/culturebotai-claw/blob/eebaea9bbd7b5afbe68ec3f179378ad8c1bbc38f/src/kg_microbe_governance/vendored_artifacts.json)
+  Both shared schemas match the [fleet manifest](https://github.com/CultureBotAI/culturebotai-claw/blob/1e99937d17560ce5e750aa01514573373af578d6/src/kg_microbe_governance/vendored_artifacts.json)
   at the revision recorded in `scripts/.vendored_canon_ref`. Tests check the
   SHA-256 digests offline. On template updates, compare those digests with
   the approved upstream revision before accepting regenerated files.
