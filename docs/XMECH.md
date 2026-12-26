@@ -42,9 +42,11 @@ git -C "$CLAW" fetch origin refs/pull/1513/head
 just verify-preparation "$CLAW" "$CLAW/.venv/bin/python"
 ```
 
-This runs CLAW's baseline verifier, checks the template proposal, confirms
-that CLAW registers the candidate, and compares the shared files with the
-checkout's Git objects. It uses the RNA checkout selected by
+This confirms that the pin is on CLAW's main branch, runs CLAW's baseline
+verifier, checks the template proposal, confirms that CLAW registers the
+candidate and that the paths it names exist here, and compares the shared
+files with the checkout's Git objects. Run it whenever the pin moves: the
+hosted check cannot tell whether a pinned commit was merged. It uses the RNA checkout selected by
 `RNATRAITSMECH_ROOT` when set, as `just verify-protein-lead` does. Clear it to
 check the current worktree. The Git lookups ignore inherited repository
 settings such as `GIT_DIR`.

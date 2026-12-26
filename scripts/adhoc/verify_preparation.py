@@ -39,6 +39,24 @@ def git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30)
 
 
+def check_merged(claw: Path, pin: str) -> None:
+    """GitHub also serves files from unmerged pull requests, so ask Git."""
+    try:
+        git(claw, "merge-base", "--is-ancestor", pin, "refs/remotes/origin/main")
+    except subprocess.CalledProcessError:
+        raise ValueError(f"{pin} is not on CLAW's main branch, or the checkout needs a fetch") from None
+
+
+def check_native_paths(root: Path, item: dict) -> None:
+    """The candidate entry must describe files that exist here."""
+    for path in item["schema_paths"]:
+        if not (root / path).is_file():
+            raise ValueError(f"CLAW names a missing schema: {path}")
+    for pattern in item["record_globs"]:
+        if not any(root.glob(pattern)):
+            raise ValueError(f"No record matches CLAW's pattern: {pattern}")
+
+
 def pinned_source(claw: Path, pin: str, raw_url):
     """Serve the checker's canonical URLs at the pin from local Git objects."""
     base = raw_url(pin, "x").removesuffix("x")
@@ -61,6 +79,7 @@ def verify(root: Path, pin: str) -> None:
         raise ValueError("Run with the coordinator checkout at scripts/.vendored_canon_ref")
     if git(claw, "status", "--porcelain", "--", "src", "plugins"):
         raise ValueError("Use a clean coordinator checkout")
+    check_merged(claw, pin)
     baseline = template.check_baseline(claw)
     config = read_proposal(root / TEMPLATE, "schema_version")
     names = template.component_names(baseline)
@@ -71,6 +90,7 @@ def verify(root: Path, pin: str) -> None:
     item = candidates.load_candidates().get(KEY)
     if item is None:
         raise ValueError(f"CLAW {pin} does not register {KEY} as a candidate")
+    check_native_paths(root, item)
     fetch = pinned_source(claw, pin, governance.raw_url)
     count, problems = governance.check_repository(root, KEY, fetch=fetch, candidate=True)
     if problems:

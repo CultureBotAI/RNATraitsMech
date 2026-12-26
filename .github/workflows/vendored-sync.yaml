@@ -28,8 +28,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # Exit 1 can be a failed download, so try again. Exit 2 is a wrong pin,
-      # identity or manifest, which another attempt cannot fix.
+      # Exit 1 is a difference or a failed download, so try again. Exit 2 is a
+      # malformed pin or a wrong identity, which another attempt cannot fix.
       - name: Compare shared files with CLAW
         run: |
           set -uo pipefail

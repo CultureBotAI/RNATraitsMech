@@ -31,9 +31,14 @@ there. [X-Mech preparation](XMECH.md) covers the pin and the check.
 | Workflow | State | What it does |
 |---|---|---|
 | `vendored-sync.yaml` | on | Compares the shared files with CLAW at the pinned commit, on every pull request and push to main. |
-| `verify-merge-integrity.yaml` | on | After each push to main, rebuilds a squash merge from its pull request and opens an issue if the contents differ. It skips merge commits. It fails on a direct push or a rebase merge, which it cannot verify. |
-| `merge-queue-admission.yaml` | paused | Every hour, can add up to three eligible pull requests to the merge queue without asking. The repository variable `MERGE_QUEUE_AUTOMATION_PAUSED` is `true`, so each run is skipped. Unpausing it is a maintainer's decision, and it also needs a merge queue and the agent App. |
-| `pr-shepherd.yml` | by hand | An agent assesses open pull requests and can post one comment. Needs `CLAUDE_CODE_OAUTH_TOKEN`. This is a different file from the template's `pr-shepherd.yaml` below, which is off. |
+| `verify-merge-integrity.yaml` | on | After each push to main, rebuilds a squash merge from its pull request and opens an issue if the contents differ. It skips merge commits. It fails on a direct push and on a rebase merge of several commits, which it cannot verify. |
+| `merge-queue-admission.yaml` | paused | Every hour, can add up to three eligible pull requests to the merge queue without asking. The repository variable `MERGE_QUEUE_AUTOMATION_PAUSED` is `true`, so each run is skipped. Treat that variable as the only safeguard: the fleet's App, which the workflow uses to add pull requests, may already be available here. Unpausing is a maintainer's decision. Without a merge queue on main, an unpaused run fails. |
+| `pr-shepherd.yml` | by hand | An agent assesses open pull requests. By default it is a dry run and posts nothing. Otherwise it is told to post at most one comment. Needs `CLAUDE_CODE_OAUTH_TOKEN`. |
+
+`pr-shepherd.yml` is not the template's `pr-shepherd.yaml`, which is listed
+below and is off. The shared one takes its model from CLAW's main branch, and
+its agent can write to pull requests and posts the comment itself. The
+sections on agents and safety below describe the template's workflows only.
 
 ## No agent
 
@@ -136,6 +141,5 @@ DisMech has more workflows. These were left out, and why:
 | `generate-pages.yaml`, `deploy-docs.yaml` | Solve 30-minute site builds at DisMech's scale. Here the docs and the record browser are built fresh by `docs`, and `just qc` builds the same site. |
 | `jev-recuration.yml` | Reads DisMech's own evaluation pipeline. |
 | `reference-title-baseline.yaml`, `title-snippet-baseline.yaml` | Maintain lists of old failures. Both checks fail `just validate-all` for cached sources and `just validate-references` for newly fetched sources. |
-| `verify-merge-integrity.yaml` | Guards against merge-queue failures at dozens of merges a day. |
 | `kgx-release.yaml`, `mondo-emc-release.yaml`, `publish-ndex.yml` | Exports specific to DisMech's schema. `release-records` is the general form. |
 | PR shepherd's merge controller | DisMech's shepherd merges approved PRs with no person in the loop. That is a policy a new Mech should choose deliberately, not inherit. |

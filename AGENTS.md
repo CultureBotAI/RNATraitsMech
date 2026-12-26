@@ -138,17 +138,19 @@ Project skills live in `.claude/skills/`. Use them.
 This Mech targets the CultureBotAI fleet, governed by
 [culturebotai-claw](https://github.com/CultureBotAI/culturebotai-claw) and
 its [Mech standard](https://github.com/CultureBotAI/culturebotai-claw/blob/main/docs/guides/MECH_STANDARD.md).
-Until it is in claw's `fleet.yaml` and registered as a consumer in
-`vendored_artifacts.json`, fleet audits skip it without a word. Join through
-claw's `onboard-mech` skill. That pins the vendored files and adds the
-vendored-sync check. Adding a consumer re-pins the whole fleet, so coordinate
+It is a registered preparation candidate: the shared files are installed and
+the `vendored-sync` workflow checks them (`docs/XMECH.md`). It is not a fleet
+member. Until it is in claw's `fleet.yaml` and registered as a consumer in
+`vendored_artifacts.json`, fleet audits skip it without a word. Admission goes
+through claw's `onboard-mech` skill and re-pins the whole fleet, so coordinate
 it with claw's maintainers.
 
 
 ## Workflows
 
 `docs/WORKFLOWS.md` lists every GitHub workflow, on or off. Turn workflows on or off through Copier, never by copying
-files; see the `github-workflows` skill.
+files; see the `github-workflows` skill. The shared workflows are the
+exception: only CLAW's synchronizer writes them.
 
 ## Git
 

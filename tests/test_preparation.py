@@ -71,6 +71,33 @@ def test_canonical_files_come_only_from_the_pinned_commit(monkeypatch):
     assert len(calls) == 1
 
 
+def test_pin_must_be_merged(tmp_path):
+    def git(*args):
+        identity = ["-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false"]
+        return prep.git(tmp_path, *identity, *args).decode().strip()
+
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "-m", "merged")
+    merged = git("rev-parse", "HEAD")
+    with pytest.raises(ValueError, match="needs a fetch"):
+        prep.check_merged(tmp_path, merged)
+    git("update-ref", "refs/remotes/origin/main", merged)
+    prep.check_merged(tmp_path, merged)
+    git("commit", "-q", "--allow-empty", "-m", "unmerged")
+    with pytest.raises(ValueError, match="not on CLAW's main"):
+        prep.check_merged(tmp_path, git("rev-parse", "HEAD"))
+
+
+def test_candidate_entry_must_name_existing_files(tmp_path):
+    item = {"schema_paths": ["src/rnatraitsmech/schema/rnatraitsmech.yaml"],
+            "record_globs": ["data/traits/*.yaml"]}
+    prep.check_native_paths(REPO_ROOT, item)
+    with pytest.raises(ValueError, match="missing schema"):
+        prep.check_native_paths(tmp_path, item)
+    with pytest.raises(ValueError, match="No record matches"):
+        prep.check_native_paths(REPO_ROOT, {**item, "record_globs": ["data/none/*.yaml"]})
+
+
 def test_shared_files_are_exempt_from_local_edits():
     """Lint and Dependabot must leave the byte-checked files alone."""
     lint = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["tool"]["ruff"]["extend-exclude"]
