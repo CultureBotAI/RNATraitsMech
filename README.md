@@ -44,7 +44,11 @@ history schemas. See the [domain guide](docs/DOMAIN.md) for the field
 correspondence and the [roadmap](docs/ROADMAP.md) for fleet enrollment,
 source releases and scientific review.
 
-[Curators](docs/CURATION.md) work from the [source queue](curation/source_queue.tsv).
+[Curators](docs/CURATION.md) work from the [ranked source queue](curation/source_queue.tsv).
+The [first source survey](research/rna-trait-sources-round1.md) compares
+RNA resources with ProteinTraitsMech and traces one GNRA loop through the
+RNA 3D Motif Atlas and PDB.
+
 `just export` writes the records, RDF, tables, KGX and SSSOM under
 `build/export/` and reads them back. The [registry entry](registry/rnatraitsmech.md)
 is a draft.
