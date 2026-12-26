@@ -1,0 +1,37 @@
+id: https://w3id.org/CultureBotAI/rnatraitsmech/tests/protein-lead
+name: protein_lead
+prefixes:
+  linkml: https://w3id.org/linkml/
+  lead: https://w3id.org/CultureBotAI/rnatraitsmech/tests/protein-lead/
+default_prefix: lead
+imports:
+  - linkml:types
+  - ../../src/rnatraitsmech/schema/mech_shared
+
+classes:
+  ProteinTraitLead:
+    is_a: CrossCorpusLink
+    description: A test of navigation between records that share terminology.
+    slot_usage:
+      corpus:
+        range: TargetCorpus
+      relation:
+        range: LeadRelation
+      basis:
+        range: LeadBasis
+      source_version:
+        required: true
+        pattern: '^[0-9a-f]{40}$'
+
+enums:
+  TargetCorpus:
+    permissible_values:
+      ProteinTraitsMech:
+  LeadRelation:
+    permissible_values:
+      CURATION_LEAD:
+        description: A record worth inspecting, without a claim about binding or equivalence.
+  LeadBasis:
+    permissible_values:
+      SHARED_HAIRPIN_TERMINOLOGY:
+        description: Both the RNA definition and a target synonym mention a hairpin.

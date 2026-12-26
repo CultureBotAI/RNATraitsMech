@@ -1,0 +1,32 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: xmech-preparation
+  path: scripts/adhoc/verify_preparation.py
+session:
+  id: 2026-12-26T032010Z-codex-ca7340
+  timestamp: '2026-12-26T03:20:10Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/25
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/26
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/27
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/28
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/29
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/20
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check the selected RNA checkout against the complete CLAW candidate rules
+  details: Agy Gemini Neon xhigh identified the ignored RNA root and an incorrect pending report for new
+    governed files. Independent review also found inherited Git settings, identity collisions and incompatible
+    JSON encodings. The preparation check now runs the packaged CLAW loader in memory. A disposable checkout
+    reproduced both a reserved fleet root and an unexpected sync script, then rejected both after the
+    fixes. A clean run preserved the original inventory. The pinned protein lead also passed. Fleet registration
+    remains pending.

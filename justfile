@@ -274,6 +274,14 @@ qc:
 qc-full:
     uv run python -m {{slug}}.qc --network
 
+# Verify a test-only curation lead against an immutable ProteinTraitsMech Git object.
+verify-protein-lead checkout:
+    uv run python -m scripts.adhoc.verify_protein_lead "$1"
+
+# Read an isolated CLAW source checkout with its own Python environment.
+verify-preparation checkout interpreter:
+    PYTHONPATH="$1/src:$1:$PWD/src" "$2" -B scripts/adhoc/verify_preparation.py
+
 # ---------------------------------------------------------------- worktrees
 
 # Start work on a new branch in its own worktree, made from origin's default

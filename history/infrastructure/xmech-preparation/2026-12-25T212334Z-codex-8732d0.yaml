@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: xmech-preparation
+  path: registry/preparation/candidates.json
+session:
+  id: 2026-12-25T212334Z-codex-8732d0
+  timestamp: '2026-12-25T21:23:34Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/1
+events:
+- type: EDIT
+  outcome: changed
+  summary: Prepare an inactive fleet candidate and verify a cross-corpus curation lead
+  details: Checked the RNA pilot at 873e12a against CLAW eebaea9 and baseline 1.1.0. Compared 19 universal
+    artifacts, including two byte-identical shared schemas. Staged 29 inactive capability decisions and
+    16 template decisions. Checked the GO:0035613 identifier in the ProteinTraitsMech Git object at 3f829ae
+    and kept the directed lead in a test fixture. Upstream registration and approval of live links remain
+    separate.

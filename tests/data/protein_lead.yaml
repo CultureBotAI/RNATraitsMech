@@ -1,0 +1,8 @@
+# Navigation exercise only. This fixture never enters the record collection.
+source_id: rnatraitsmech:813ee474-efa0-445d-b5ce-d17e001d18c4
+link:
+  corpus: ProteinTraitsMech
+  identifier: GO:0035613
+  relation: CURATION_LEAD
+  basis: SHARED_HAIRPIN_TERMINOLOGY
+  source_version: 3f829ae397431b4c7fdf92f5606a72ae82527e51

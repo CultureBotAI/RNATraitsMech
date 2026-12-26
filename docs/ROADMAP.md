@@ -8,7 +8,7 @@ the quoted passages. The GitHub issues below track decisions beyond the pilot.
 | Priority | Decision | What would settle it |
 |---|---|---|
 | First | [Review the trait boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | A person evaluates each definition, the scope of its evidence and the ontology binding. Next, test sequence-only, activity and comparative traits before expanding the categories. |
-| First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | Check the merged revision against the coordinator baseline, declare consumer decisions and coordinate any fleet-wide change of pins. Test one directed link against a real identifier at a fixed sibling revision. |
+| First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | The [local proposal and link check](XMECH.md) cover the merged pilot. The coordinator still needs to accept the preparation identity and publish its refreshed baseline before a sync trial. |
 | Before ingestion | [Model a release-specific occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | Show that an individual RNA, its family membership and a measured feature retain distinct identifiers, coordinates, evidence and source versions. Prove one dry run and one repeatable write. |
 | Before release | [Review rights and supplementary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/4) | Verify redistribution terms and a reproducible source catalog. Test that a changed or unavailable asset fails validation. Review publication and registry metadata. |
 

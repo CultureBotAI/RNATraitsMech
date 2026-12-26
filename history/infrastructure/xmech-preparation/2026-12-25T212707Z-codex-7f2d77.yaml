@@ -1,0 +1,29 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: xmech-preparation
+  path: scripts/adhoc/verify_preparation.py
+session:
+  id: 2026-12-25T212707Z-codex-7f2d77
+  timestamp: '2026-12-25T21:27:07Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/21
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/22
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/23
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/24
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/20
+events:
+- type: EDIT
+  outcome: changed
+  summary: Reject ambiguous proposals and respect the selected data checkout
+  details: A read-only GPT-6.3 Astra xhigh review of ef12140 flagged a Boolean version, a checkout path
+    failure and an inaccurate discussion type. A separate review found that duplicate keys collapsed before
+    validation. Added a shared strict JSON reader, validated the declared path in the selected checkout
+    and distinguished missing evidence from an open question.
