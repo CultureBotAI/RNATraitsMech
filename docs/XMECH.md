@@ -1,43 +1,58 @@
 # X-Mech preparation
 
-On 2026-12-25 the [merged pilot](https://github.com/CultureBotAI/RNATraitsMech/tree/873e12a32849eeae15c01238328cab8fa481c2bb)
-matched the coordinator's shared history and evidence schemas byte for byte.
-RNATraitsMech remains outside the fleet. [Issue 1](https://github.com/CultureBotAI/RNATraitsMech/issues/1)
-tracks the upstream decision.
+CLAW, the coordinator of the X-Mech fleet, lists RNATraitsMech as a
+[preparation candidate](https://github.com/CultureBotAI/culturebotai-claw/blob/1e99937d17560ce5e750aa01514573373af578d6/src/kg_microbe_governance/candidates.json).
+RNATraitsMech remains outside the fleet. The entry names the repository by ID
+1511142660 and keeps all 29 shared capabilities inactive, with a reason for
+each. [Issue 1](https://github.com/CultureBotAI/RNATraitsMech/issues/1) and
+[CLAW's tracker](https://github.com/CultureBotAI/culturebotai-claw/issues/1512)
+follow the remaining decisions.
 
-## Compare the candidate with CLAW
+## Shared files
 
-The [candidate proposal](https://github.com/CultureBotAI/RNATraitsMech/blob/main/registry/preparation/candidates.json)
-identifies the public repository by ID 1511142660 and the inspected main commit.
-All 29 capabilities remain inactive. The
-[template proposal](https://github.com/CultureBotAI/RNATraitsMech/blob/main/registry/preparation/mech-template.json)
-defers 15 components and marks one inapplicable. Both files live outside the
-active workflow configuration.
-
-Use an isolated, trusted checkout of
-[CLAW at eebaea9](https://github.com/CultureBotAI/culturebotai-claw/tree/eebaea9bbd7b5afbe68ec3f179378ad8c1bbc38f)
-and its Python environment. The checkout needs the retained baseline source
-commit `ac8669f11fdef49fc44f30c8dc48f87590a5340a`. The RNA checkout needs
-the merged pilot commit above. Run from the RNATraitsMech root.
+CLAW owns 19 files in this repository: two schemas, the ID and label
+validator with its tests, the record review tools, the research contract, the
+backlog prompt, three workflows with their scripts, and the checker itself.
+Each is byte-identical to CLAW at the commit in
+`scripts/.vendored_canon_ref`. To change one, change it in CLAW and move the
+pin in a reviewed pull request.
 
 ```sh
+just check-vendored-sync
+```
+
+This compares the files over the network. The `vendored-sync` workflow runs
+the same check on every pull request. Lint and Dependabot skip these files.
+
+Having a file here does not switch on what it serves. The record review
+helper, for example, still needs a local profile. [Workflows](WORKFLOWS.md#shared-with-the-fleet)
+says what the shared workflows can do.
+
+## Check against a local CLAW checkout
+
+The [template proposal](https://github.com/CultureBotAI/RNATraitsMech/blob/main/registry/preparation/mech-template.json)
+defers 15 of CLAW's template components and marks one inapplicable. To check
+it, use an isolated, trusted checkout of
+[CLAW at the pinned commit](https://github.com/CultureBotAI/culturebotai-claw/tree/1e99937d17560ce5e750aa01514573373af578d6)
+and its Python environment. The checkout also needs CLAW's baseline source
+commit, which a plain clone lacks:
+
+```sh
+git -C "$CLAW" fetch origin refs/pull/1513/head
 just verify-preparation "$CLAW" "$CLAW/.venv/bin/python"
 ```
 
-Both commands use the RNA checkout selected by `RNATRAITSMECH_ROOT` when
-set. Clear it to check the current worktree. The Git lookups ignore
-inherited repository settings such as `GIT_DIR`.
+This confirms that the pin is on CLAW's main branch, runs CLAW's baseline
+verifier, checks the template proposal, confirms that CLAW registers the
+candidate and that the paths it names exist here, and compares the shared
+files with the checkout's Git objects. Run it whenever the pin moves: the
+hosted check cannot tell whether a pinned commit was merged. It uses the RNA checkout selected by
+`RNATRAITSMECH_ROOT` when set, as `just verify-protein-lead` does. Clear it to
+check the current worktree. The Git lookups ignore inherited repository
+settings such as `GIT_DIR`.
 
-The preparation check runs CLAW's baseline verifier, checks the component
-list and reads both proposals as UTF-8 without a byte order mark. CLAW's
-packaged loader checks the combined registry in memory for conflicts with
-existing fleet members and reserved identities.
-It compares the two local schema copies and their merged versions against
-the governed digests. Baseline 1.1.0 covers 63 sources. Of the 19 universal
-artifacts, two matched and 17 await preparation, including review tools,
-validators and workflows with merge authority. The command lists a path
-as pending only if it is absent from both the pilot and the selected checkout.
-It stops if a new governed file appears locally before preparation.
+These native behaviors still need a decision before CLAW enables the matching
+capability:
 
 | Decision | Native behavior and next check |
 |---|---|
@@ -72,9 +87,8 @@ trait record or an export.
 
 ## Next decision
 
-Follow the [coordinator preparation procedure](https://github.com/CultureBotAI/culturebotai-claw/blob/eebaea9bbd7b5afbe68ec3f179378ad8c1bbc38f/docs/guides/PREPARATION_CANDIDATES.md).
-Recheck the repository identity and published heads. Submit the proposed
-identity and tests to CLAW for review, then refresh its baseline. After
-publication, preview candidate sync and inspect each new artifact before
-changing any pin. A later admission, MechRegistry submission and deployment
-each require a separate decision.
+Fleet admission is a separate decision in
+[CLAW's tracker](https://github.com/CultureBotAI/culturebotai-claw/issues/1512).
+It replaces the candidate entry with a fleet entry and enables a capability
+only where the native check supports it. MechRegistry submission and
+deployment each need their own decision.

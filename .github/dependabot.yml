@@ -4,6 +4,12 @@ updates:
     # The workflows, and the composite actions under .github/actions/ (such as
     # setup-agent), whose pins Dependabot does not find from "/" alone.
     directories: ["/", "/.github/actions/*"]
+    # CLAW owns these shared workflows and their action pins. Updates arrive
+    # when scripts/.vendored_canon_ref moves.
+    exclude-paths:
+      - ".github/workflows/merge-queue-admission.yaml"
+      - ".github/workflows/pr-shepherd.yml"
+      - ".github/workflows/verify-merge-integrity.yaml"
     schedule:
       interval: monthly
     groups:
