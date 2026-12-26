@@ -10,7 +10,7 @@ title: "RNATraitsMech records"
 # links. A Material for MkDocs color name: red, pink, purple, deep-purple,
 # indigo, blue, light-blue, cyan, teal, green, light-green, lime, yellow,
 # amber, orange, deep-orange, brown, grey, blue-grey.
-palette: teal
+palette: indigo
 
 # Highlight color, for hover and focus. A Material accent name: the palette
 # names above except brown, grey and blue-grey.

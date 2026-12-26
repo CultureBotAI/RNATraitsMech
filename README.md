@@ -4,12 +4,16 @@ RNATraitsMech is a knowledge base of reusable RNA traits. Each YAML record
 defines a class, cites the evidence behind its definition and records who
 curated it. The first records are **proposals awaiting human review**.
 
+[Browse the records](https://culturebotai.github.io/RNATraitsMech/records/)
+or [read the documentation](https://culturebotai.github.io/RNATraitsMech/).
+
 ## Three ways to describe a loop
 
 | Record | What determines membership? | Evidence |
 |---|---|---|
 | [RNA tetraloop](data/traits/rna_tetraloop.yaml) | Four nucleotides in a hairpin loop | [Comparison of loop conformations](https://pubmed.ncbi.nlm.nih.gov/28673616/) |
 | [GNRA tetraloop](data/traits/gnra_tetraloop.yaml) | A particular sequence pattern in that loop | [GNRA motif definition](https://pubmed.ncbi.nlm.nih.gov/28965269/) |
+| [UNCG tetraloop](data/traits/uncg_tetraloop.yaml) | The UNCG sequence pattern in a four-nucleotide hairpin loop | [UNCG motif definition](https://pubmed.ncbi.nlm.nih.gov/24079463/) |
 | [RNA Z-turn](data/traits/rna_z_turn.yaml) | The observed three-dimensional turn | [Analysis of alternative folds](https://pubmed.ncbi.nlm.nih.gov/27999116/) |
 
 A curator can identify a GNRA tetraloop from its sequence and hairpin

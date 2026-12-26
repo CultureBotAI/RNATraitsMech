@@ -25,7 +25,7 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -appl
 header { background: var(--primary); color: var(--on-primary); padding: 14px 16px 18px; }
 header > * { max-width: 64rem; margin-left: auto; margin-right: auto; }
 header a, header h1, header p, header nav { color: var(--on-primary); }
-header nav { font-size: .9rem; opacity: .9; }
+header nav { font-size: .9rem; }
 header h1 { margin: 6px auto 4px; font-size: 1.9rem; line-height: 1.2; }
 header .meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
 header .id { font-family: ui-monospace, monospace; font-size: .9rem; }
@@ -128,6 +128,8 @@ footer { color: var(--muted); font-size: .85rem; margin: 2.5rem auto 2rem; }
   .table-wrap { background: none; border: 0; overflow: visible; }
   table.data thead { display: none; }
   table.data, table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  /* The stacked layout must still respect rows hidden by search. */
+  #records tr[hidden] { display: none; }
   table.data tr { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
     padding: .4rem .7rem; margin-bottom: .6rem; }
   table.data tbody tr:hover { background: var(--card); }
