@@ -1,0 +1,29 @@
+history_version: 1
+target:
+  kind: report
+  slug: rna-trait-sources-round1
+  path: research/rna-trait-sources-round1.md
+session:
+  id: 2026-12-26T080913Z-codex-fed77d
+  timestamp: '2026-12-26T08:09:13Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/33
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/34
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/35
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/30
+events:
+- type: EDIT
+  outcome: changed
+  summary: Separate collection links, provider data rights and comparative evidence
+  details: A read-only Agy Gemini Neon xhigh review of 4a1166d identified three issues. Checked source
+    landing pages and usage policies, preserved individual examples and distinguished archive files from
+    website content. Both Rfam queue rows now exclude imported Wikipedia text. Defined a covariation-based
+    conservation criterion across lineages and kept RF00162 as an unevaluated test case. No biological
+    records or release files changed.

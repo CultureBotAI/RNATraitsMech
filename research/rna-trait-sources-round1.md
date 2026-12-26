@@ -32,9 +32,9 @@ targeted missing categories. Two implementation lessons change the RNA ranking.
 | Protein precedent | RNA counterpart | What a curator can infer |
 |---|---|---|
 | PROSITE signatures | [Rfam motifs](https://rfam.org/motifs) | A model suggests a recurring pattern. Read the defining evidence to determine which positions and structural context matter. |
-| Pfam families and higher groupings | [Rfam families and clans](https://rfam.org/family/RF00010) | A family supplies a comparative alignment. A hit is a prediction about a sequence interval. Clan membership describes related families. |
-| CATH, SCOP and PDB | [RNA 3D Motif Atlas](https://rna.bgsu.edu/rna3dhub/motifs), [NAKB](https://nakb.org/annotations.html) and [wwPDB](https://www.rcsb.org/structure/2R8S) | Separate local geometry groups, annotation hierarchies and individual structures. A local loop cluster cannot stand in for a whole-domain classification. |
-| UniProt sequence and feature grounding | [RNAcentral](https://docs.rnacentral.org/identifiers.html) plus the original transcript or chain | A URS identifies sequence content. The same sequence can occur in several species or loci. Preserve the native accession and coordinate system. |
+| Pfam families and higher groupings | [Rfam families](https://rfam.org/families) and [clans](https://rfam.org/clans) | A family supplies a comparative alignment. A hit is a prediction about a sequence interval. Clan membership describes related families. |
+| CATH, SCOP and PDB | [RNA 3D Motif Atlas](https://rna.bgsu.edu/rna3dhub/motifs), [NAKB](https://nakb.org/annotations.html) and the [wwPDB archive](https://www.wwpdb.org/ftp/pdb-ftp-sites) | Separate local geometry groups, annotation hierarchies and individual structures. A local loop cluster cannot stand in for a whole-domain classification. |
+| UniProt sequence and feature grounding | [RNAcentral](https://rnacentral.org/) plus the original transcript or chain | A URS identifies sequence content. The same sequence can occur in several species or loci. Preserve the native accession and coordinate system. |
 | GO and curated catalytic resources | [GO](https://geneontology.org/docs/go-annotations/), [Ribocentre](https://www.ribocentre.org/ribozyme/) and primary papers | Check whether activity was demonstrated for the RNA, a partner or the whole complex. |
 
 ## Five Rfam motif checks
@@ -97,7 +97,15 @@ codes and missing positions, and compare the original bytes to retained digests.
 | STRUCTURE · STRUCT_SECONDARY or STRUCT_TERTIARY | Compare a four-residue hairpin topology with the geometric constraints of a turn. [NAKB](https://www.nakb.org/ndbmodule/bp-catalog/) distinguishes 12 base-pair geometry families and separates base combinations within each. | A predicted pair or consensus diagram establishes a particular 3D conformation. |
 | SEQUENCE_STRUCTURE · MIXED_MOTIF | Review RM00029 with a hairpin example and a counterexample where the pattern lies outside a hairpin. | Every UNCG loop has an observed Z-turn. |
 | FUNCTION · FUNC_CATALYSIS or FUNC_BINDING | [RNA-specific RNase P evidence](https://pubmed.ncbi.nlm.nih.gov/6197186/) supports checking [GO:0004526](https://www.ebi.ac.uk/QuickGO/term/GO:0004526) for the tested RNA activity. For binding, [Ribocentre-switch](https://riboswitch.ribocentre.org/sequences/) connects SAM-I and SAM-II to different families, RF00162 and RF00521. Verify ligand recognition separately. | Every homolog or RNA component performs the entire complex's activity. |
-| EVOLUTION · EVO_CONSERVATION | For [RF00162](https://rfam.org/family/RF00162), inspect the seed alignment and [R-scape comparison](https://docs.rfam.org/en/latest/glossary.html). Specify the paired columns, sampled lineages, support and [power to detect covariation](https://pubmed.ncbi.nlm.nih.gov/32031582/). | Many family hits prove conservation, or little covariation in an uninformative alignment rules it out. |
+| EVOLUTION · EVO_CONSERVATION | **Base-pair conservation supported by covariation across lineages.** In an alignment of homologous RNAs from multiple lineages, require pairing-compatible substitutions and [significant covariation beyond phylogenetic expectation](https://pubmed.ncbi.nlm.nih.gov/27819659/) at the proposed pair of positions. | Family membership proves conservation, or a weak signal in an underpowered alignment rules it out. |
+
+Use the [RF00162 seed alignment](https://rfam.org/family/RF00162) as a test
+case for the conservation criterion. Record the release, column pair,
+sampled lineages, [R-scape](https://docs.rfam.org/en/latest/glossary.html)
+result, significance threshold and [power to detect covariation](https://pubmed.ncbi.nlm.nih.gov/32031582/).
+If the alignment lacks power, leave a negative result unresolved.
+The same test can be applied to another family. This survey has not
+evaluated a particular pair in RF00162.
 
 The ontology adapter returned `ribonuclease P activity` for `GO:0004526`
 and confirmed ancestry under `GO:0003674`. That check qualifies a descriptor
@@ -112,9 +120,9 @@ with each selected asset.
 
 | Product | What to retrieve and retain | Terms checked |
 |---|---|---|
-| Rfam | [Release 15.2](https://rfam.org/release-notes) is the target for family work. Use an archived directory, the Stockholm family alignment in `Rfam.seed.gz` and the interval and strand in `Rfam.full_region.gz`. Verify the RM seed separately against its motif page. | [CC0 for Rfam data](https://rfam.org/downloads). Exclude imported encyclopedia prose. |
+| Rfam | [Release 15.2](https://rfam.org/release-notes) is the target for family work. Use an archived directory, the Stockholm family alignment in `Rfam.seed.gz` and the interval and strand in `Rfam.full_region.gz`. Verify the RM seed separately against its motif page. | [CC0 for Rfam data](https://rfam.org/downloads). Exclude imported Wikipedia text such as the [RF00010 annotation](https://rfam.org/family/RF00010). |
 | BGSU RNA 3D Motif Atlas | The [4.17 hairpin release](https://rna.bgsu.edu/rna3dhub/motifs/release/HL/4.17) offers CSV and JSON. Pin the loop type, release, group version, loop ID and ordered unit IDs. | [CC BY 4.0 for database contents](https://rna.bgsu.edu/rna3dhub/motifs). Credit the BGSU RNA group and identify changes. |
-| wwPDB and RMDB | Retain the versioned PDBx/mmCIF file and, separately, any RDAT file with its entry version, release asset, construct and assay. | [wwPDB archive files](https://www.rcsb.org/pages/policies) and [RMDB data](https://rmdb.stanford.edu/about/) are CC0. Integrated annotations and website material have separate terms. |
+| wwPDB and RMDB | Retain the versioned PDBx/mmCIF file and, separately, any RDAT file with its entry version, release asset, construct and assay. | [wwPDB archive files](https://www.wwpdb.org/about/usage-policies) and [RMDB data](https://rmdb.stanford.edu/about/) are CC0. Check separate terms for [integrated annotations and website material](https://www.rcsb.org/pages/policies). |
 | RNAcentral | [URS00000478B7 and URS00000478B7_9606](https://docs.rnacentral.org/identifiers.html) illustrate sequence versus species-specific identity. Use [archived mappings](https://docs.rnacentral.org/downloads) for many IDs. The [API](https://docs.rnacentral.org/api.html) caps RNA endpoints at 30 requests per minute per IP. | [CC0 from release 20](https://docs.rnacentral.org/license.html). Earlier releases have different terms. |
 | SO, GO and papers | Keep the ontology release, identifier, label and ancestry. For literature, cite the primary study with its PMID and check short excerpts privately. | [SO](https://obofoundry.org/ontology/so.html) and [GO](https://geneontology.org/page/use-and-license) use CC BY 4.0. Publication rights vary by article. |
 
