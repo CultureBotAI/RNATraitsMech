@@ -8,7 +8,6 @@ earlier results when a source changes.
 
 **Next step** — [Check one Atlas loop against the wwPDB archive](https://github.com/CultureBotAI/RNATraitsMech/issues/42).
 Review the proposed UNCG class before adding more Rfam motifs.
-Follow [PR #39](https://github.com/CultureBotAI/RNATraitsMech/pull/39) for the first pilot.
 
 ## Priorities in queue order
 
@@ -28,7 +27,7 @@ Follow [PR #39](https://github.com/CultureBotAI/RNATraitsMech/pull/39) for the f
 
 | Date (UTC) | Work | Result | Still open |
 |---|---|---|---|
-| 2026-12-26 | [Rfam 15.2 pilot #38](https://github.com/CultureBotAI/RNATraitsMech/issues/38) | Checked two of 34 motif accessions. Kept the existing [GNRA](../data/traits/gnra_tetraloop.yaml) UUID and proposed [UNCG](../data/traits/uncg_tetraloop.yaml). [Procedure and checks](RFAM_MOTIFS.md) | [Human review of class boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3). The other 32 models remain outside this pilot. |
+| 2026-12-26 | [Rfam 15.2 pilot #38](https://github.com/CultureBotAI/RNATraitsMech/issues/38) · [PR #39](https://github.com/CultureBotAI/RNATraitsMech/pull/39) | Checked two of 34 motif accessions. Kept the existing [GNRA](../data/traits/gnra_tetraloop.yaml) UUID and proposed [UNCG](../data/traits/uncg_tetraloop.yaml). [Procedure and checks](RFAM_MOTIFS.md) | [Human review of class boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3). The other 32 models remain outside this pilot. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

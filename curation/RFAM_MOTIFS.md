@@ -49,15 +49,46 @@ row per selected accession.
 
 ## Test the inputs before scaling
 
-Run each check separately against disposable copies or streams. Stop
-before writing if a required check fails. The manual pilot on 2026-12-26
-detected all three errors while preserving the original archive.
+Use Bash or Zsh from the repository root. Run each command separately
+and check its exit status with `echo $?` immediately afterward. In
+each pair the first command must exit 0 and the second must exit 1.
+The negative controls deliberately produce errors or empty output.
+Stop before writing if either result differs. Keep the missing test path
+absent and the original files intact.
 
-| Test | Observed result |
-|---|---|
-| Verify the archive digest with `shasum -a 256 -c` using a missing path. | The check exited 1. The real path passed. |
-| Pipe only the first 2999 bytes of the 3000-byte file into `shasum -a 256`. | The digest began with `d52c8602`, different from the expected `5964cfe0`. |
-| Supply the RM00008 row when checking for the complete RM00029 row above. | The exact, tab-separated match failed. The RM00029 row passed. |
+**Missing input.** Compare the real archive with a missing path using the
+same expected digest.
+
+```bash
+printf '%s  %s\n' '5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686' \
+  '.temp/rfam-pilot/motif-15.2.txt.gz' | shasum -a 256 -c -
+printf '%s  %s\n' '5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686' \
+  '.temp/rfam-pilot/missing-input-test-39.txt.gz' | shasum -a 256 -c -
+```
+
+**Changed bytes.** Check the whole 3000-byte stream and then omit its
+last byte. The second check must report a checksum mismatch.
+
+```bash
+head -c 3000 .temp/rfam-pilot/motif-15.2.txt.gz | \
+  shasum -a 256 -c <(printf '%s  -\n' '5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686')
+head -c 2999 .temp/rfam-pilot/motif-15.2.txt.gz | \
+  shasum -a 256 -c <(printf '%s  -\n' '5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686')
+```
+
+**Unexpected accession.** Match the complete three-field UNCG row,
+including its tabs. Supply the GNRA row to the same comparison. A search
+for either accession in the discovery step cannot perform this test.
+
+```bash
+gzip -dc .temp/rfam-pilot/motif-15.2.txt.gz | cut -f1-3 | \
+  grep $'^RM00029\t' | grep -Fx $'RM00029\tUNCG\tUNCG tetraloop'
+gzip -dc .temp/rfam-pilot/motif-15.2.txt.gz | cut -f1-3 | \
+  grep $'^RM00008\t' | grep -Fx $'RM00029\tUNCG\tUNCG tetraloop'
+```
+
+On 2026-12-26 all three pairs returned 0 then 1 on the M5. Both source
+files still matched their original digests after the checks.
 
 Repeat these tests through any future importer before increasing the batch
 size. The pilot exercised only the manual procedure.
