@@ -278,6 +278,10 @@ qc-full:
 verify-protein-lead checkout:
     uv run python -m scripts.adhoc.verify_protein_lead "$1"
 
+# Resolve a single pinned hairpin from local Atlas and wwPDB files. Dry-run unless --apply.
+verify-atlas-loop *args:
+    uv run python -m scripts.adhoc.verify_atlas_loop "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh --candidate

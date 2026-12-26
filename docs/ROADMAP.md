@@ -1,9 +1,10 @@
 # Decisions and next steps
 
 The pilot tests how to distinguish the definition of an RNA feature from
-the evidence for a particular fold. A reviewer can start with the three
+the evidence for a particular fold. A reviewer can start with the
 [proposed records](https://github.com/CultureBotAI/RNATraitsMech/tree/main/data/traits) and check the definitions against
-the quoted passages. The GitHub issues below track decisions beyond the pilot.
+the quoted passages. The [source integration log](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/PROGRESS.md)
+tracks the procedures tested so far and the next sources to check.
 
 | Priority | Decision | What would settle it |
 |---|---|---|

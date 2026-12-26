@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: atlas-2r8s
+  path: curation/ATLAS_2R8S.md
+session:
+  id: 2026-12-26T212559Z-codex-84938b
+  timestamp: '2026-12-26T21:25:59Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/42
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/50
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+events:
+- type: CREATE
+  outcome: changed
+  summary: Resolve one Atlas hairpin against the 2R8S revision 1.3 coordinates
+  details: Verified HL 4.17 and mmCIF digests, mapped six units on author R to label A and compared the
+    four interior positions with the existing GNRA proposal. The M5 dry run and repeat write agreed. The
+    RMDB name match was rejected. GPT-6.3 Astra drafted the procedure. The research observation stays
+    private pending model review. Updated the queue, progress log and roadmap.
