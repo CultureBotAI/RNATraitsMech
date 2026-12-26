@@ -1,7 +1,7 @@
 rank	source	url	kind	license	status	notes
 1	PubMed	https://pubmed.ncbi.nlm.nih.gov/	literature	Article-specific	ADOPTED	Check PMID, title and short excerpts against the abstract. Preserve publication text privately.
 2	Sequence Ontology	https://obofoundry.org/ontology/so.html	ontology	CC-BY-4.0	ADOPTED	Check feature labels and ancestry. SO:0001008 describes the loop shared by the first two proposals.
-3	Rfam motifs	https://rfam.org/motifs	database	CC0-1.0 for Rfam data	EVALUATING	Compare RM00008 with the GNRA proposal and assess RM00029 for a new mixed motif. Check the paper behind each model. Exclude imported Wikipedia text.
+3	Rfam motifs	https://rfam.org/motifs	database	CC0-1.0 for Rfam data	ADOPTED	Manual candidate lookup in RFAM_MOTIFS.md. Retained GNRA and proposed UNCG using independent literature. Exclude imported Wikipedia text. Check model evidence before further use.
 4	RNA 3D Motif Atlas	https://rna.bgsu.edu/rna3dhub/motifs	database	CC-BY-4.0	EVALUATING	Hairpin release 4.17 provides a loop instance and a geometry group. Preserve both IDs and remove closing residues only for the interior sequence.
 5	wwPDB archive	https://www.wwpdb.org/ftp/pdb-ftp-sites	database	CC0-1.0 for archive data files	EVALUATING	Resolve the Atlas example against 2R8S revision 1.3. Retain author and label chain IDs. Check separate terms for integrated annotations.
 6	Rfam families and clans	https://rfam.org/families	database	CC0-1.0 for Rfam data	EVALUATING	Pin the alignment and family release for comparative evidence. RF00010 is a family that contains motif hits. A clan groups related families. Exclude imported Wikipedia text.

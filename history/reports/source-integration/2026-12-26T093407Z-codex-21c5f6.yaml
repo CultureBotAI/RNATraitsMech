@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-integration
+  path: curation/PROGRESS.md
+session:
+  id: 2026-12-26T093407Z-codex-21c5f6
+  timestamp: '2026-12-26T09:34:07Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/38
+events:
+- type: CREATE
+  outcome: changed
+  summary: Track source integration and the first Rfam motif comparison
+  details: Kept the survey queue order. Documented a manual Rfam 15.2 lookup for RM00008 and RM00029,
+    including release verification, duplicate handling and the next Atlas and archive check. The initial
+    priority page was drafted with GPT-6.3 Astra on the M5.

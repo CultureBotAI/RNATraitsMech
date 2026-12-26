@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: record
+  slug: uncg_tetraloop
+  path: data/traits/uncg_tetraloop.yaml
+session:
+  id: 2026-12-26T093406Z-codex-b44417
+  timestamp: '2026-12-26T09:34:06Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/38
+events:
+- type: CREATE
+  outcome: changed
+  summary: Propose the UNCG hairpin tetraloop class
+  details: Checked Rfam 15.2 RM00029 for candidate provenance and PMID:24079463 for the hairpin and sequence
+    criterion. Verified SO:0001008 as the broader feature and retained the separate GNRA and Z-turn records.
+    Human review of the proposed definition remains open.
