@@ -66,8 +66,9 @@ distinct. No family-to-trait equivalence follows from this association.
    are a separate question.
 2. **Geometry.** In [BGSU hairpin release 4.17](https://rna.bgsu.edu/rna3dhub/motifs/release/HL/4.17),
    group `HL_34789.7` lists 456 instances and 247 GNRA annotations alongside
-   variants. The group and the sequence-defined class have different
-   membership tests. The counts cannot establish prevalence.
+   variants. The Atlas groups loops by geometry. The local GNRA class
+   requires the sequence pattern in a four-residue hairpin loop.
+   The counts cannot establish prevalence.
 3. **Location.** [Loop HL_2R8S_001](https://rna.bgsu.edu/rna3dhub/loops/view/HL_2R8S_001)
    lists six units in model 1 on author chain R. Closing residues G149 and
    C154 flank G150, A151, A152 and A153. The four interior residues spell

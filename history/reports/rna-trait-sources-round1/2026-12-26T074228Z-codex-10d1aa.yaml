@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: rna-trait-sources-round1
+  path: research/rna-trait-sources-round1.md
+session:
+  id: 2026-12-26T074228Z-codex-10d1aa
+  timestamp: '2026-12-26T07:42:28Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/31
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/32
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/30
+events:
+- type: EDIT
+  outcome: changed
+  summary: Clarify GNRA membership and RNAcentral identifiers
+  details: A read-only GPT-6.3 Astra xhigh review of 78b5239 found two ambiguous descriptions. Restated
+    the sequence and hairpin requirements in the Atlas comparison. Distinguished the sequence URS from
+    its species-specific form in the source queue using the RNAcentral identifier guide. No biological
+    records changed.
