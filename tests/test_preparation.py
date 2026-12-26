@@ -2,12 +2,14 @@
 
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from rnatraitsmech.paths import RECORDS_DIR, REPO_ROOT
 from rnatraitsmech.validate import load, schema_errors
+from scripts.adhoc import verify_preparation as prep
 from scripts.adhoc import verify_protein_lead as lead
 from scripts.adhoc.verify_preparation import read_proposal
 
@@ -38,6 +40,36 @@ def test_repeated_decision_rejected_before_registry_merge(tmp_path, key):
     path.write_text('{"' + key + '":1,"decisions":{"writer_audit":{},"writer_audit":{}}}')
     with pytest.raises(ValueError, match="duplicate JSON key writer_audit"):
         read_proposal(path, key)
+
+
+@pytest.mark.parametrize("key", ["version", "schema_version"])
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_proposals_require_plain_utf8(tmp_path, key, encoding):
+    path = tmp_path / "proposal.json"
+    path.write_bytes(json.dumps({key: 1}).encode(encoding))
+    with pytest.raises((json.JSONDecodeError, UnicodeDecodeError)):
+        read_proposal(path, key)
+
+
+def test_preparation_requires_pin_in_selected_tree(tmp_path, monkeypatch):
+    monkeypatch.setenv("RNATRAITSMECH_ROOT", str(tmp_path))
+    with pytest.raises(FileNotFoundError) as error:
+        prep.main()
+    assert Path(error.value.filename) == tmp_path.resolve() / "scripts/.vendored_canon_ref"
+
+
+def test_only_absent_artifacts_may_be_pending(tmp_path):
+    name = "scripts/check_vendored_sync.py"
+    local = tmp_path / name
+    assert not prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
+    local.parent.mkdir()
+    local.write_text("unreviewed")
+    with pytest.raises(ValueError, match="Unexpected local governed artifact"):
+        prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
+    local.unlink()
+    local.symlink_to("missing")
+    with pytest.raises(ValueError, match="Unexpected local governed artifact"):
+        prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
 
 
 def test_preparation_is_inert_and_targets_this_repository():
@@ -113,6 +145,13 @@ def test_missing_source_target_or_terminology_fails():
 def test_git_object_must_exist_and_match_the_reviewed_bytes(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="missing ProteinTraitsMech"):
         lead.pinned_target(tmp_path / "missing")
-    monkeypatch.setattr(lead.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0, stdout=b"{}"))
+    def wrong_blob(args, *, env, **kwargs):
+        assert "GIT_DIR" not in env and "GIT_WORK_TREE" not in env
+        assert env["GIT_NO_LAZY_FETCH"] == "1" and "--no-replace-objects" in args
+        return SimpleNamespace(returncode=0, stdout=b"{}")
+
+    monkeypatch.setenv("GIT_DIR", "/other/.git")
+    monkeypatch.setenv("GIT_WORK_TREE", "/other")
+    monkeypatch.setattr(lead.subprocess, "run", wrong_blob)
     with pytest.raises(ValueError, match="target bytes"):
         lead.pinned_target(tmp_path)

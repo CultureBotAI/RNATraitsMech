@@ -43,9 +43,12 @@ def check_lead(fixture: dict, target: dict) -> None:
 
 
 def pinned_target(repo: Path) -> dict:
+    # Git hooks can export GIT_DIR and redirect even an explicit git -C.
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    env["GIT_NO_LAZY_FETCH"] = "1"
     result = subprocess.run(
         ["git", "--no-replace-objects", "-C", str(repo), "cat-file", "blob", f"{REVISION}:{TARGET}"],
-        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}, capture_output=True, timeout=30,
+        env=env, capture_output=True, timeout=30,
     )
     if result.returncode:
         raise ValueError(f"missing ProteinTraitsMech commit or record: {REVISION}:{TARGET}")

@@ -280,7 +280,7 @@ verify-protein-lead checkout:
 
 # Read an isolated CLAW source checkout with its own Python environment.
 verify-preparation checkout interpreter:
-    PYTHONPATH="$1/src:$1" "$2" -B scripts/adhoc/verify_preparation.py
+    PYTHONPATH="$1/src:$1:$PWD/src" "$2" -B scripts/adhoc/verify_preparation.py
 
 # ---------------------------------------------------------------- worktrees
 

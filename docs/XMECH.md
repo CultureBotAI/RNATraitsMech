@@ -24,12 +24,20 @@ the merged pilot commit above. Run from the RNATraitsMech root.
 just verify-preparation "$CLAW" "$CLAW/.venv/bin/python"
 ```
 
-The check runs CLAW's baseline verifier, checks the component list and
-combines the identity proposal with the published candidate registry in memory.
+Both commands use the RNA checkout selected by `RNATRAITSMECH_ROOT` when
+set. Clear it to check the current worktree. The Git lookups ignore
+inherited repository settings such as `GIT_DIR`.
+
+The preparation check runs CLAW's baseline verifier, checks the component
+list and reads both proposals as UTF-8 without a byte order mark. CLAW's
+packaged loader checks the combined registry in memory for conflicts with
+existing fleet members and reserved identities.
 It compares the two local schema copies and their merged versions against
 the governed digests. Baseline 1.1.0 covers 63 sources. Of the 19 universal
 artifacts, two matched and 17 await preparation, including review tools,
-validators and workflows with merge authority. The command lists those paths.
+validators and workflows with merge authority. The command lists a path
+as pending only if it is absent from both the pilot and the selected checkout.
+It stops if a new governed file appears locally before preparation.
 
 | Decision | Native behavior and next check |
 |---|---|
