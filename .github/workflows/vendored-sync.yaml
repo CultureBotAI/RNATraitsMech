@@ -1,0 +1,42 @@
+# Compare the files shared by the X-Mech fleet with CLAW at the commit in
+# scripts/.vendored_canon_ref. No paths filter: CLAW's manifest decides which
+# files are checked, and a list here would fall out of step with it.
+name: vendored-sync
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Superseded PR runs are cancelled. Every other run has its own group.
+concurrency:
+  group: vendored-sync-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  vendored-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Exit 1 can be a failed download, so try again. Exit 2 is a wrong pin,
+      # identity or manifest, which another attempt cannot fix.
+      - name: Compare shared files with CLAW
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            status=0
+            bash scripts/check_vendored_sync.sh --candidate || status=$?
+            [ "$status" -eq 1 ] || exit "$status"
+            [ "$attempt" -eq 3 ] || sleep 10
+          done
+          exit 1

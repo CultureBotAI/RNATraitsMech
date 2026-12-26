@@ -23,6 +23,18 @@ when a PR changes only the schema. If a binding is missing, run
 citations again after fetching sources. A fresh checkout can then catch
 incorrect titles and snippets that only quote a title on the first run.
 
+## Shared with the fleet
+
+CLAW owns the last three files, so Copier does not manage them. Change them
+there. [X-Mech preparation](XMECH.md) covers the pin and the check.
+
+| Workflow | State | What it does |
+|---|---|---|
+| `vendored-sync.yaml` | on | Compares the shared files with CLAW at the pinned commit, on every pull request and push to main. |
+| `verify-merge-integrity.yaml` | on | After each push to main, rebuilds a squash merge from its pull request and opens an issue if the contents differ. It skips merge commits. It fails on a direct push or a rebase merge, which it cannot verify. |
+| `merge-queue-admission.yaml` | paused | Every hour, can add up to three eligible pull requests to the merge queue without asking. The repository variable `MERGE_QUEUE_AUTOMATION_PAUSED` is `true`, so each run is skipped. Unpausing it is a maintainer's decision, and it also needs a merge queue and the agent App. |
+| `pr-shepherd.yml` | by hand | An agent assesses open pull requests and can post one comment. Needs `CLAUDE_CODE_OAUTH_TOKEN`. This is a different file from the template's `pr-shepherd.yaml` below, which is off. |
+
 ## No agent
 
 | Key | State | File | What it does | Needs |

@@ -1,7 +1,8 @@
-"""Offline constraints for the proposed coordinator identity and test-only lead (#1)."""
+"""Offline constraints for the X-Mech preparation and test-only lead (#1)."""
 
 import hashlib
 import json
+import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -58,39 +59,33 @@ def test_preparation_requires_pin_in_selected_tree(tmp_path, monkeypatch):
     assert Path(error.value.filename) == tmp_path.resolve() / "scripts/.vendored_canon_ref"
 
 
-def test_only_absent_artifacts_may_be_pending(tmp_path):
-    name = "scripts/check_vendored_sync.py"
-    local = tmp_path / name
-    assert not prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
-    local.parent.mkdir()
-    local.write_text("unreviewed")
-    with pytest.raises(ValueError, match="Unexpected local governed artifact"):
-        prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
-    local.unlink()
-    local.symlink_to("missing")
-    with pytest.raises(ValueError, match="Unexpected local governed artifact"):
-        prep.check_artifact(tmp_path, "pilot", set(), name, "unused")
+def test_canonical_files_come_only_from_the_pinned_commit(monkeypatch):
+    calls = []
+    monkeypatch.setattr(prep, "git", lambda root, *args: calls.append((root, args)) or b"canonical")
+    pin = "a" * 40
+    fetch = prep.pinned_source(Path("claw"), pin, lambda ref, path: f"https://raw.example/claw/{ref}/{path}")
+    assert fetch(f"https://raw.example/claw/{pin}/src/file.py") == b"canonical"
+    assert calls == [(Path("claw"), ("show", f"{pin}:src/file.py"))]
+    with pytest.raises(ValueError, match="Not a canonical file at the pin"):
+        fetch(f"https://raw.example/claw/{'b' * 40}/src/file.py")
+    assert len(calls) == 1
 
 
-def test_preparation_is_inert_and_targets_this_repository():
-    registry = read_proposal(PROPOSALS / "candidates.json", "version")
-    assert set(registry["candidates"]) == {"rnatraitsmech"}
-    entry = registry["candidates"]["rnatraitsmech"]
-    assert entry["state"] == "preparation"
-    assert entry["repository_id"] == 1511142660
-    assert entry["github"] == "CultureBotAI/RNATraitsMech"
-    assert entry["bootstrap_main_ref"] == "873e12a32849eeae15c01238328cab8fa481c2bb"
-    assert entry["environment_variable"] == "RNATRAITSMECH_ROOT"
-    assert entry["package_path"] == "src/rnatraitsmech"
-    assert entry["schema_paths"] == ["src/rnatraitsmech/schema/rnatraitsmech.yaml"]
-    assert (REPO_ROOT / entry["schema_paths"][0]).is_file()
-    assert entry["record_globs"] == ["data/traits/*.yaml"]
-    caps = entry["capabilities"]
-    assert names_digest(caps) == "4a4f5dbb24cc5148938ee92df22a7db54618ba6392d2a31686cfb36e1827d5d6"
-    for item in caps.values():
-        assert item["status"] in {"disabled", "not_applicable"} and item["reason"].strip()
-    for name in ("kgx_export", "sssom_export"):
-        assert caps[name]["status"] == "disabled"
+def test_shared_files_are_exempt_from_local_edits():
+    """Lint and Dependabot must leave the byte-checked files alone."""
+    lint = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())["tool"]["ruff"]["extend-exclude"]
+    shared = {"scripts/auto_merge_ready_prs.py", "scripts/check_vendored_sync.py", "scripts/chem_formula.py",
+              "scripts/deep_research_contract.py", "scripts/record_review.py",
+              "scripts/validate_id_label_correspondence.py", "scripts/verify_merge_integrity.py",
+              "tests/test_id_label_empty_adapter.py", "tests/test_id_label_plausibility.py",
+              "tests/test_id_label_unknown_prefix.py"}
+    assert set(lint) == shared
+    updates = load(REPO_ROOT / ".github/dependabot.yml")["updates"]
+    skipped = {p for u in updates if u["package-ecosystem"] == "github-actions" for p in u["exclude-paths"]}
+    assert skipped == {".github/workflows/merge-queue-admission.yaml", ".github/workflows/pr-shepherd.yml",
+                       ".github/workflows/verify-merge-integrity.yaml"}
+    for path in shared | skipped:
+        assert (REPO_ROOT / path).is_file()
 
 
 def test_proposed_template_defers_installation_and_names_native_evidence():

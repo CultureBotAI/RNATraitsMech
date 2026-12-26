@@ -278,6 +278,10 @@ qc-full:
 verify-protein-lead checkout:
     uv run python -m scripts.adhoc.verify_protein_lead "$1"
 
+# Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
+check-vendored-sync:
+    bash scripts/check_vendored_sync.sh --candidate
+
 # Read an isolated CLAW source checkout with its own Python environment.
 verify-preparation checkout interpreter:
     PYTHONPATH="$1/src:$1:$PWD/src" "$2" -B scripts/adhoc/verify_preparation.py
