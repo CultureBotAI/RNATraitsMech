@@ -14,3 +14,10 @@
 
 A source is `ADOPTED` when code or a documented procedure that uses it is
 merged, not when the row is edited. The `source-queue` skill triages the list.
+
+Read the [first source survey](../research/rna-trait-sources-round1.md)
+for sample records, terms and the reason for each priority. A rank orders
+curation work. A license applies to the named data product. Neither field
+establishes permission to republish a linked article or third-party file.
+Rfam motifs and families have separate rows because they answer different
+questions about a trait.

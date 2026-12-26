@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: rna-trait-sources-round1
+  path: research/rna-trait-sources-round1.md
+session:
+  id: 2026-12-26T074026Z-codex-7c1b3b
+  timestamp: '2026-12-26T07:40:26Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+events:
+- type: CREATE
+  outcome: changed
+  summary: Rank RNA trait sources and test a GNRA example across public records
+  details: Compared the ProteinTraitsMech source surveys and grounding plan with public provider documentation.
+    Agy Gemini Neon xhigh supplied an independent ranking, chose four searches and reviewed the results
+    returned by Codex. Checked five Rfam motif entries, traced one Atlas loop to PDB 2R8S and rejected
+    an RMDB join by name. Verified GO:0004526 and its ancestry. Updated the queue without importing records
+    or approving release files. Asset checks and human review remain open.
