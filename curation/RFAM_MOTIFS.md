@@ -11,10 +11,14 @@ lookup uses the motif table and column definitions only. Exclude imported
 Wikipedia text, seed alignments and full papers from the lookup.
 Check article rights separately and keep the reference cache private.
 
-| EMBL-EBI file | Retrieved UTC | Bytes | SHA-256 |
-|---|---|---:|---|
-| [motif.txt.gz](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/motif.txt.gz) | 2026-12-26T09:29:31Z | 3000 | `5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686` |
-| [motif.sql](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/motif.sql) | 2026-12-26T09:34:09Z | 2663 | `6fc7bfe48922ba0373d4e26d9fa4bc64ecc10e38392f58a21401a456b8fa57c5` |
+| EMBL-EBI file | Retrieved UTC | File media type | Bytes | SHA-256 |
+|---|---|---|---:|---|
+| [motif.txt.gz](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/motif.txt.gz) | 2026-12-26T09:29:31Z | `application/gzip` | 3000 | `5964cfe0717179d7e9d7dc6bbaacba5dd91f58cadbf6e8c4c3ad8ea218b2b686` |
+| [motif.sql](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/motif.sql) | 2026-12-26T09:34:09Z | `text/plain` | 2663 | `6fc7bfe48922ba0373d4e26d9fa4bc64ecc10e38392f58a21401a456b8fa57c5` |
+
+The media types describe the saved bytes. Local inspection agreed with
+the library metadata for both files. The pilot did not retain the HTTP
+Content-Type headers.
 
 From the repository root, place verified copies of these two files at
 the paths below in the ignored staging directory. Use the shared library
@@ -24,6 +28,7 @@ decompression error, changed column order or unexpected row count.
 Read the SQL as text.
 
 ```sh
+file --mime-type .temp/rfam-pilot/motif-15.2.txt.gz .temp/rfam-pilot/motif-15.2.sql
 wc -c .temp/rfam-pilot/motif-15.2.txt.gz .temp/rfam-pilot/motif-15.2.sql
 shasum -a 256 .temp/rfam-pilot/motif-15.2.txt.gz .temp/rfam-pilot/motif-15.2.sql
 grep -A3 'CREATE TABLE' .temp/rfam-pilot/motif-15.2.sql
@@ -41,6 +46,21 @@ row per selected accession.
 |---|---|---|---|
 | [RM00008](https://rfam.org/motif/RM00008) | GNRA | GNRA tetraloop | Retain the [existing proposal](../data/traits/gnra_tetraloop.yaml). Its [definition](https://pubmed.ncbi.nlm.nih.gov/28965269/) already covers a four-base hairpin loop with G first, a purine third and A last. |
 | [RM00029](https://rfam.org/motif/RM00029) | UNCG | UNCG tetraloop | Propose [one distinct class](../data/traits/uncg_tetraloop.yaml). [Stancik and Brauns](https://pubmed.ncbi.nlm.nih.gov/24079463/) specify the hairpin context and all four choices for the second nucleotide. |
+
+## Test the inputs before scaling
+
+Run each check separately against disposable copies or streams. Stop
+before writing if a required check fails. The manual pilot on 2026-12-26
+detected all three errors while preserving the original archive.
+
+| Test | Observed result |
+|---|---|
+| Verify the archive digest with `shasum -a 256 -c` using a missing path. | The check exited 1. The real path passed. |
+| Pipe only the first 2999 bytes of the 3000-byte file into `shasum -a 256`. | The digest began with `d52c8602`, different from the expected `5964cfe0`. |
+| Supply the RM00008 row when checking for the complete RM00029 row above. | The exact, tab-separated match failed. The RM00029 row passed. |
+
+Repeat these tests through any future importer before increasing the batch
+size. The pilot exercised only the manual procedure.
 
 ## Decide whether to write
 

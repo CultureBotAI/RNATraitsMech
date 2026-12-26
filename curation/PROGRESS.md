@@ -38,8 +38,13 @@ Each proposed class needs its own scientific review.
 
 For each file, [verify the source and reuse terms](https://github.com/CultureBotAI/RNATraitsMech/issues/4)
 for the intended use. Record the release, resolved URL, retrieval time,
-size, SHA-256 and extraction rule. Stop if rights are unclear, a file is
-missing, its bytes change or an identifier differs from the one expected.
+file media type, size, SHA-256 and extraction rule. Capture the HTTP
+Content-Type separately when available. Stop if reuse terms are unclear.
+
+Before a larger download, test a missing file, changed bytes and an
+unexpected record ID. Verify that each failure stops the import before
+any record is written. Record the outcomes with the source version, as
+in the [Rfam pilot](RFAM_MOTIFS.md#test-the-inputs-before-scaling).
 
 Before importing individual examples, test the
 [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2)

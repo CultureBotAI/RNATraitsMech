@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-integration
+  path: curation/RFAM_MOTIFS.md
+session:
+  id: 2026-12-26T190119Z-codex-084798
+  timestamp: '2026-12-26T19:01:19Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/46
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/47
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/39
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify the Rfam file types and document failure checks
+  details: Matched both file media types to the library catalog and linked the before-scaling checklist.
+    The manual checks rejected a missing file, a one-byte truncation and an unexpected accession. Verified
+    the original digest afterward. Batch enforcement remains untested.
