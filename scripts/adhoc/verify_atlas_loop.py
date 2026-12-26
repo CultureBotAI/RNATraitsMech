@@ -11,6 +11,7 @@ import io
 import json
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
 
@@ -148,16 +149,23 @@ def observation(directory: Path) -> dict:
     }
 
 
+def save_once(path: Path, payload: bytes) -> None:
+    # A same-filesystem hard link publishes complete bytes without replacing a competing writer.
+    with TemporaryDirectory(dir=path.parent, prefix=".atlas-") as staging:
+        candidate = Path(staging) / path.name
+        candidate.write_bytes(payload)
+        candidate.chmod(0o600)
+        try:
+            path.hardlink_to(candidate)
+        except FileExistsError:
+            if path.read_bytes() != payload:
+                raise ValueError(f"conflicting observation at {path}") from None
+
+
 def run(directory: Path, *, apply: bool = False) -> str:
     payload = json.dumps(observation(directory), indent=2, sort_keys=True) + "\n"
-    path = directory / "observation.json"
     if apply:
-        try:
-            with path.open("xb") as out:
-                out.write(payload.encode())
-        except FileExistsError:
-            if path.read_bytes() != payload.encode():
-                raise ValueError(f"conflicting observation at {path}") from None
+        save_once(directory / "observation.json", payload.encode())
     return payload
 
 

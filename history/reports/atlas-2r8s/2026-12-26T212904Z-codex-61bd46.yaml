@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: atlas-2r8s
+  path: curation/ATLAS_2R8S.md
+session:
+  id: 2026-12-26T212904Z-codex-61bd46
+  timestamp: '2026-12-26T21:29:04Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/53
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/52
+events:
+- type: EDIT
+  outcome: changed
+  summary: Protect the single private observation from incomplete writes
+  details: Addressed the independent review by staging bytes in the destination directory and publishing
+    a complete observation without replacing an existing one. Exercised an interrupted write, a successful
+    retry and a competing writer. The original M5 result is unchanged.

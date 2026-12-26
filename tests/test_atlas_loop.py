@@ -6,6 +6,7 @@ Generate minimal synthetic JSON and mmCIF in pytest staging. No downloads.
 import gzip
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -195,3 +196,36 @@ def test_bad_input_cannot_change_an_existing_result(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="HL_2R8S_001"):
         pilot.run(tmp_path, apply=True)
     assert (tmp_path / "observation.json").read_text() == accepted
+
+
+def test_interrupted_staging_can_be_retried(tmp_path, monkeypatch):
+    stage(tmp_path, monkeypatch)
+    result = tmp_path / "observation.json"
+    original = Path.write_bytes
+
+    def partial_write(path, data):
+        original(path, data[:8])
+        assert not result.exists()
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_bytes", partial_write)
+        with pytest.raises(OSError, match="disk full"):
+            pilot.run(tmp_path, apply=True)
+    assert set(tmp_path.iterdir()) == {tmp_path / pilot.ATLAS, tmp_path / pilot.CIF}
+    assert pilot.run(tmp_path, apply=True) == result.read_text()
+
+
+def test_competing_writer_wins_without_overwrite(tmp_path, monkeypatch):
+    path = tmp_path / "observation.json"
+    link = Path.hardlink_to
+
+    def publish_first(destination, staged):
+        destination.write_bytes(b"other result")
+        link(destination, staged)
+
+    monkeypatch.setattr(Path, "hardlink_to", publish_first)
+    with pytest.raises(ValueError, match="conflicting observation"):
+        pilot.save_once(path, b"our result")
+    assert path.read_bytes() == b"other result"
+    assert list(tmp_path.iterdir()) == [path]

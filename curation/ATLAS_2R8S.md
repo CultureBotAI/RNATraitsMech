@@ -109,7 +109,10 @@ The second application preserved the same file, modification time and
 digest. The observation key is `2R8S/1.3/model-1/entity-1/A/48-53`.
 Check `shasum -a 256 .temp/atlas42/observation.json` against
 `53e12cc7bd8df0ac855b1a9c7a62c1c7c9232f5678d56376ca20d9eade559163`.
-If a different observation exists, the writer refuses to replace it.
+The writer stages a complete file and uses a hard link to publish it.
+Use a filesystem that supports hard links. An interrupted staging write
+leaves the destination free for a retry. If a different observation
+already exists, the writer refuses to replace it.
 
 The six identifiers agree. The Atlas supplies the hairpin annotation.
 The check confirms the deposited identities and positions without
