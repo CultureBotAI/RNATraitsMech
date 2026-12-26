@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-integration
+  path: curation/RFAM_MOTIFS.md
+session:
+  id: 2026-12-26T093912Z-codex-3688bc
+  timestamp: '2026-12-26T09:39:12Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/40
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/41
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/39
+events:
+- type: EDIT
+  outcome: changed
+  summary: Tighten duplicate and export checks after review
+  details: Added literal GNRA variants to the search and listed dataset accessions by parent index. Checked
+    GAAA and UUCG matches, one RM00029 under the UNCG UUID and synthetic duplicate, wrong-parent and prose-only
+    examples. The pilot record is unchanged.

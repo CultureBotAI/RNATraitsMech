@@ -1,0 +1,58 @@
+id: rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0
+name: UNCG tetraloop
+description: An RNA hairpin with a four-nucleotide loop whose sequence is UNCG, where N is U, A, C or G.
+description_evidence:
+  - reference: PMID:24079463
+    reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
+    supports: SUPPORT
+    evidence_source: IN_VITRO
+    snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
+    explanation: The authors identify UNCG as a hairpin tetraloop class and specify all four alternatives for its second nucleotide.
+status: PROPOSED
+trait_axis: SEQUENCE_STRUCTURE
+trait_category: MIXED_MOTIF
+sequence_features:
+  - preferred_term: UNCG tetraloop
+    term:
+      id: SO:0001008
+      label: tetraloop
+    notes: The SO term covers the four-residue hairpin loop. Membership also requires the UNCG pattern within that loop.
+    evidence:
+      - reference: PMID:24079463
+        reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
+        supports: SUPPORT
+        evidence_source: IN_VITRO
+        snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
+        explanation: The hairpin tetraloop supplies the structural context for the SO term. UNCG specifies the sequence of its four loop residues.
+datasets:
+  - accession: RM00029
+    title: UNCG tetraloop
+    url: https://rfam.org/motif/RM00029
+    description: The Rfam 15.2 motif table supplied this candidate. The model accession identifies the source, without asserting an exact mapping or any observed occurrences.
+creation_date: '2026-12-26'
+updated_date: '2026-12-26'
+curation_history:
+  - timestamp: '2026-12-26T09:32:16+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-26T09:32:40+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:24079463 to description.
+  - timestamp: '2026-12-26T09:33:03+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:24079463 to sequence_features[0].
+  - timestamp: '2026-12-26T09:33:12+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Recorded RM00029 as source provenance and proposed the class after validating the SO descriptor and both uses of the abstract.
