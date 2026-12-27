@@ -294,6 +294,10 @@ verify-atlas-loop *args:
 verify-family-interval *args:
     uv run python -m scripts.adhoc.verify_family_interval "$@"
 
+# Check one GO activity against pinned private primary evidence. Dry-run unless --apply.
+verify-go-activity *args:
+    uv run python -m scripts.adhoc.verify_go_activity "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh --candidate
