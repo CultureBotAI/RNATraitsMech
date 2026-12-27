@@ -28,6 +28,7 @@ def ontology():
         ("name: molecular_function\nnamespace", "is_obsolete: true\nnamespace"),
         ("namespace: molecular_function", "namespace: biological_process"),
         ("is_a:", "relationship: part_of"),
+        ("id: GO:0004526", "GO:0004526"),
         ("id: GO:0004526", "id: GO:1111111\nalt_id: GO:0004526"),
         ("id: GO:0003674", "id: GO:1111111"),
     ],

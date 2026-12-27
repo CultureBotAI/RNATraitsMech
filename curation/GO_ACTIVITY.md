@@ -30,7 +30,8 @@ which isolated RNA was active. It does not describe all buffers.
 The GO definition specifies endonucleolytic removal of a pre-tRNA 5′
 extension. To check that detail, use a second primary study by
 [Ema Kikovska, Mathias Brännvall, Joanna Kufel and Leif A. Kirsebom](https://doi.org/10.1093/nar/gki344),
-*Nucleic Acids Research* 33(6), 2012–2021 (2005), Oxford University Press.
+*Nucleic Acids Research* 33(6), 2012–2021 (2005), Oxford University Press
+([PMID:15817565](https://pubmed.ncbi.nlm.nih.gov/15817565/)).
 Read the [Results paragraph citing Figure 2A](https://pmc.ncbi.nlm.nih.gov/articles/PMC1074746/#fig2)
 with the panel caption and the authors’ numbering convention.
 
@@ -98,8 +99,10 @@ just verify-go-activity --apply
 ```
 
 The [offline check](../scripts/adhoc/verify_go_activity.py) verifies the
-three input digests, the active primary IDs, label, namespace and each
-parent edge. The assay table encodes the readings above. A missing
+three input digests, the active primary IDs, label, namespace and the six
+edges on the path through GO:0004549 shown above. The live parent lookup
+also checks the second direct parent, GO:0016891.
+The assay table encodes the readings above. A missing
 match means **unsupported here**, even when no negative experiment was
 performed. No text parser decides what an experiment proves.
 

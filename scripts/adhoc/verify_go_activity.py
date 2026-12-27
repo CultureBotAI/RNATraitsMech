@@ -39,6 +39,8 @@ def check_lineage(obo: str) -> None:
         if not block.startswith("[Term]\n"):
             continue
         lines = block.splitlines()
+        if len(lines) < 2 or not lines[1].startswith("id: "):
+            raise ValueError("Missing primary id tag in GO Term stanza")
         term = lines[1].removeprefix("id: ")
         if term not in LINEAGE:
             continue

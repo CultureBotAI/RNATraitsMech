@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: go-activity
+  path: curation/GO_ACTIVITY.md
+session:
+  id: 2026-12-27T162415Z-codex-baaa09
+  timestamp: '2026-12-27T16:24:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/85
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/86
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/81
+events:
+- type: REVIEW
+  outcome: changed
+  summary: Clarify the GO evidence citation and ancestry check after Neon xhigh review.
+  details: Linked PMID:15817565, distinguished the single verified is_a path from the live parent lookup
+    and rejected malformed primary ID lines. The private assessment remains byte-identical.
