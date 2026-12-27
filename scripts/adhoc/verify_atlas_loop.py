@@ -11,12 +11,12 @@ import io
 import json
 import re
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
 
 from rnatraitsmech.paths import RECORDS_DIR, REPO_ROOT
 from rnatraitsmech.validate import load
+from scripts.adhoc.pilot_io import save_once
 
 PILOT = REPO_ROOT / ".temp/atlas42"
 ATLAS = "HL-4.17.json"
@@ -147,19 +147,6 @@ def observation(directory: Path) -> dict:
         "interior": interior,
         "rejected_name_join": control,
     }
-
-
-def save_once(path: Path, payload: bytes) -> None:
-    # A same-filesystem hard link publishes complete bytes without replacing a competing writer.
-    with TemporaryDirectory(dir=path.parent, prefix=".atlas-") as staging:
-        candidate = Path(staging) / path.name
-        candidate.write_bytes(payload)
-        candidate.chmod(0o600)
-        try:
-            path.hardlink_to(candidate)
-        except FileExistsError:
-            if path.read_bytes() != payload:
-                raise ValueError(f"conflicting observation at {path}") from None
 
 
 def run(directory: Path, *, apply: bool = False) -> str:
