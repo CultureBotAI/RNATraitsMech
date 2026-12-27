@@ -1,0 +1,32 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-rights
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-27T080415Z-codex-99c112
+  timestamp: '2026-12-27T08:04:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/71
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/72
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/73
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/74
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/75
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/67
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check displayed licenses, generated paths and supplementary replay failures
+  details: Adversarial reviews by Agy Neon xhigh and Codex identified five issues. Reject mismatched license
+    labels, destinations and product overrides, redirected output paths before QC and cache badges on
+    checked pages. Declare the HTML parser directly. Verified 58 targeted tests and replayed the synthetic
+    fixture on M5 with a matching forged quote, missing extraction, merged cells and a nested table. The
+    original catalog hash is unchanged. Real source adoption and publication remain on hold.

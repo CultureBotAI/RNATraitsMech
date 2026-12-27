@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-rights
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-27T073035Z-codex-bc13a5
+  timestamp: '2026-12-27T07:30:35Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/68
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/69
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/67
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify the registry count and the trait behind each browser link
+  details: Reproduced the zero count with the pinned MechRegistry counter at 1ee23d9. Matching YAML basenames
+    selected all four records on the same tree. The release check now invokes that counter at the requested
+    commit and compares each browser link with its visible name. Added regression checks for both review
+    findings.

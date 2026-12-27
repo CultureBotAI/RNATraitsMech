@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: source-rights
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-27T072226Z-codex-6036f7
+  timestamp: '2026-12-27T07:22:26Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+events:
+- type: CREATE
+  outcome: changed
+  summary: Qualify a synthetic supplementary cell and define local release checks
+  details: Reviewed source credits and reuse questions for the four proposed traits and two private pilots.
+    Tested one synthetic DOCX selection and its failure controls on M5 using an isolated pinned validator.
+    Kept real locators blocked. Corrected the draft registry and added revision, page and export checks.
+    GPT-6.3 Astra drafted the reviewer checklist. Publication and real catalog approval remain separate
+    decisions.

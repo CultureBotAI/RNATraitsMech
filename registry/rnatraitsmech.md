@@ -22,10 +22,11 @@ domains:
   - biomedical
   - genomics
 record_type: a reusable RNA trait class
-record_count: 3
-record_count_date: 2026-12-25
+record_count: 4
+record_count_date: 2026-12-26
 record_count_source:
   path: data/traits
+  # MechRegistry traverses recursively and matches only the basename.
   pattern: "*.yaml"
 record_identifier_policy: >-
   Each class has a stable rnatraitsmech UUID. External identifiers
@@ -42,6 +43,10 @@ data_sources:
     url: https://www.sequenceontology.org/
     relation_type: prov:hadPrimarySource
     description: Sequence feature descriptors bind terms checked through OLS.
+  - name: Rfam
+    url: https://rfam.org/motif/RM00029
+    relation_type: prov:used
+    description: Rfam 15.2 supplied a candidate motif. The UNCG definition cites the primary paper.
 license:
   id: https://creativecommons.org/licenses/by/4.0/
   label: CC BY 4.0
@@ -71,7 +76,8 @@ features:
 disclaimer: >-
   RNATraitsMech is AI-curated. Automated validation checks that citations
   exist, quoted snippets are exact, and ontology terms are real. It does not
-  check scientific correctness.
+  check scientific correctness. CC BY 4.0 covers original curation.
+  Quotations, imported terms and shared schemas retain their own terms.
 contacts:
   - category: Organization
     label: CultureBotAI
@@ -100,8 +106,8 @@ cross_references:
     relation: sibling_of
     description: The two projects use the same five representation axes for trait classes.
 creation_date: 2026-12-25
-last_modified_date: 2026-12-25
+last_modified_date: 2026-12-26
 ---
-The December 2026 pilot separates loop topology, a sequence pattern in
-that context and a three-dimensional conformation. All three records await
-human review.
+The December 2026 pilot distinguishes a four-nucleotide hairpin loop,
+two sequence patterns within that loop (GNRA and UNCG) and the observed
+three-dimensional RNA Z-turn. These proposals await human review.
