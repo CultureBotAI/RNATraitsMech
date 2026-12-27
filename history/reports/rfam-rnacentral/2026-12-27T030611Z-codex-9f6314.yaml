@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: rfam-rnacentral
+  path: curation/RFAM_RNACENTRAL.md
+session:
+  id: 2026-12-27T030611Z-codex-9f6314
+  timestamp: '2026-12-27T03:06:11Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/51
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/62
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+events:
+- type: CREATE
+  outcome: changed
+  summary: Distinguish an Rfam family interval from the corresponding RNAcentral entry
+  details: Compared Rfam 15.2 RF00017 and RNAcentral 28.0 URS00000478B7_9606 with ENA X01037.1 on M5.
+    Confirmed the 288-base hit covers positions 1 through 288 of a 299-base entry. Preserved the source
+    type labels for review and the private report across repeated writes. GPT-6.3 Astra drafted the source
+    guide. Advanced the queue and linked the next evidence check.
