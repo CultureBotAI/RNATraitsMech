@@ -464,6 +464,7 @@ def public_record(data: dict) -> dict:
     result = keep(data, ("id", "name", "description", "trait_axis", "trait_category", "status",
                          "synonyms", "creation_date", "updated_date"))
     result["description_evidence"] = citations(data.get("description_evidence"))
+    result["evidence"] = citations(data.get("evidence"))
     for key in ("sequence_features", "molecular_functions"):
         for item in data.get(key) or []:
             feature = keep(item, ("preferred_term", "notes"))
@@ -515,7 +516,7 @@ def build(*, public: bool = False) -> dict[Path, str]:
             raise ValueError(f"Duplicate record path or ID at {path.name}")
         names.add(path.stem.casefold())
         identifiers.add(data.get("id"))
-        summary = public_record(data)
+        summary = public_record(data) if public else data
         refs = set(references(summary))
         all_refs.update(refs)
         flags = (summary.get("sequence_features"), len(refs) > 1, summary.get("datasets"))
@@ -523,7 +524,7 @@ def build(*, public: bool = False) -> dict[Path, str]:
         search = [data.get("id"), data.get("name"), data.get("description"), data.get("trait_axis"),
                   data.get("trait_category"), data.get("status"), *(data.get("synonyms") or []),
                   *sorted(refs)]
-        records.append({"stem": path.stem, "data": summary if public else data, "references": len(refs),
+        records.append({"stem": path.stem, "data": summary, "references": len(refs),
                         "search": " ".join(str(s) for s in search if s), "vector": vector,
                         "strip": Markup(facets.strip(vector))})
     records.sort(key=lambda r: str(r["data"].get("name", r["stem"])).lower())

@@ -43,12 +43,29 @@ links to the cited publications and shows the curators' explanations.
 Source excerpts, pilot observations and data bundles stay outside the
 published site while [source review](https://github.com/CultureBotAI/RNATraitsMech/issues/4) continues.
 
+## Source credits
+
+The [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
+provides the term [tetraloop (SO:0001008)](https://bioregistry.io/SO:0001008)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+RNATraitsMech curators chose how that term applies to these traits.
+
+[Rfam 15.2](https://rfam.org/downloads) supplied the candidate motif
+[RM00029](https://rfam.org/motif/RM00029) under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+The [UNCG definition](records/records/uncg_tetraloop.html) cites the
+primary paper. The accession identifies the candidate without claiming
+an observed occurrence.
+
+The [source credits and release checks](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/SOURCE_RIGHTS.md)
+list the authors and publications behind the proposed definitions.
+
 ## Contribute and cite
 
 Issues and reviews are welcome on
 [GitHub](https://github.com/CultureBotAI/RNATraitsMech). See
 [CONTRIBUTING.md](https://github.com/CultureBotAI/RNATraitsMech/blob/main/CONTRIBUTING.md).
 
-Original records use CC BY 4.0 and project code uses BSD-3-Clause.
-Quoted passages and third-party material retain their own terms.
+Original curation uses CC BY 4.0 and project code uses BSD-3-Clause.
+Quoted passages, imported terms and shared modules retain their own terms.
 See the [data license](https://github.com/CultureBotAI/RNATraitsMech/blob/main/LICENSE-data.md).

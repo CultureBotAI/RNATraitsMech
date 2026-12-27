@@ -26,7 +26,9 @@ tracks the procedures tested so far and the next sources to check.
   at the revision recorded in `scripts/.vendored_canon_ref`. Tests check the
   SHA-256 digests offline. On template updates, compare those digests with
   the approved upstream revision before accepting regenerated files.
-- The project has local checks and a draft registry entry. Fleet admission,
-  a registry submission, public Pages deployment and automatic curation
-  remain separate decisions. The first export contains descriptor links.
+- [GitHub Pages](https://culturebotai.github.io/RNATraitsMech/) publishes
+  trait summaries, citation links, guides and schemas. Source excerpts,
+  pilot observations and data bundles stay outside the site.
+- Fleet admission, submission of the draft registry entry and automatic
+  curation remain separate decisions. The first export contains descriptor links.
   The SSSOM file stays empty until curators have evidence for a mapping.

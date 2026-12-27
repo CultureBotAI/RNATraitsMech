@@ -36,6 +36,27 @@ def test_public_citations_keep_credit_without_source_text_or_review_notes(monkey
         assert 'data-content-filter="datasets"' in catalogue
 
 
+def test_record_wide_citations_are_searchable_and_counted_once(monkeypatch):
+    evidence = {"reference": "PMID:123", "snippet": "REVIEW ONLY"}
+    other = {**evidence, "reference": "PMID:456", "explanation": "Also relevant."}
+    data = {"name": "Loop", "id": "rnatraitsmech:test", "trait_axis": "STRUCTURE",
+            "status": "PROPOSED", "description": "Curated definition",
+            "description_evidence": [evidence], "evidence": [evidence, other]}
+    monkeypatch.setattr(render, "iter_records", lambda: [Path("loop.yaml")])
+    monkeypatch.setattr(render, "load", lambda _: data)
+    monkeypatch.setattr(render, "cached_meta", lambda _: None)
+    for public in (True, False):
+        pages = render.build(public=public)
+        detail = pages[PAGES_DIR / "records/loop.html"]
+        assert "https://pubmed.ncbi.nlm.nih.gov/456" in detail
+        assert "Also relevant." in detail
+        assert ("REVIEW ONLY" in detail) == (not public)
+        for name in (("index.html", "home.html") if public else ("index.html",)):
+            catalogue = pages[PAGES_DIR / name]
+            assert "PMID:456" in catalogue and "2 publications" in catalogue
+            assert 'data-content="-+-"' in catalogue
+
+
 def test_catalogue_covers_all_native_records_and_pinned_assets():
     pages = render.build(public=True)
     records = render.iter_records()
@@ -46,6 +67,7 @@ def test_catalogue_covers_all_native_records_and_pinned_assets():
         assert f'href="records/{slug}.html"' in pages[PAGES_DIR / "index.html"]
         record = pages[PAGES_DIR / f"records/{slug}.html"]
         assert render.load(path)["id"] in record
+        assert 'href="../../guide/#source-credits"' in record
         assert "<blockquote" not in record
     for name in ("record-facets.css", "record-facets.js"):
         assert pages[PAGES_DIR / name].encode() == (PACKAGE_DIR / "claw_facets" / name).read_bytes()

@@ -108,6 +108,6 @@
 </section>
 {%- endfor %}
 </main>
-<footer><p>{{ site.footer }}</p><p><a href="{{ repo_url }}">Repository</a></p></footer>
+<footer><p>{{ site.footer }}</p><p>{% if public %}<a href="../../guide/#source-credits">Source credits</a> · {% endif %}<a href="{{ repo_url }}">Repository</a></p></footer>
 </body>
 </html>
