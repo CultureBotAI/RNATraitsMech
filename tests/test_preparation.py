@@ -71,7 +71,7 @@ def test_canonical_files_come_only_from_the_pinned_commit(monkeypatch):
     assert len(calls) == 1
 
 
-def test_pin_must_be_merged(tmp_path):
+def test_pin_must_be_merged_or_sealed(tmp_path):
     def git(*args):
         identity = ["-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false"]
         return prep.git(tmp_path, *identity, *args).decode().strip()
@@ -80,22 +80,45 @@ def test_pin_must_be_merged(tmp_path):
     git("commit", "-q", "--allow-empty", "-m", "merged")
     merged = git("rev-parse", "HEAD")
     with pytest.raises(ValueError, match="needs a fetch"):
-        prep.check_merged(tmp_path, merged)
+        prep.check_accepted(tmp_path, merged)
     git("update-ref", "refs/remotes/origin/main", merged)
-    prep.check_merged(tmp_path, merged)
-    git("commit", "-q", "--allow-empty", "-m", "unmerged")
-    with pytest.raises(ValueError, match="not on CLAW's main"):
-        prep.check_merged(tmp_path, git("rev-parse", "HEAD"))
+    prep.check_accepted(tmp_path, merged)
+
+    def commit(path, text):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+        git("add", path)
+        git("commit", "-q", "-m", path)
+        return git("rev-parse", "HEAD")
+
+    admission = commit(f"{prep.CLAW_GOVERNANCE}/vendored_artifacts.json", "{}")
+    with pytest.raises(ValueError, match="neither contains nor seals"):
+        prep.check_accepted(tmp_path, admission)
+
+    good = {"consumer": {"key": "rnatraitsmech"}, "source_ref": admission,
+            "source_manifest_sha256": hashlib.sha256(b"{}").hexdigest()}
+    for change, accepted in [({}, True), ({"source_ref": merged}, False),
+                             ({"source_manifest_sha256": "0" * 64}, False),
+                             ({"consumer": {"key": "dnatraitsmech"}}, False)]:
+        git("checkout", "-q", "--detach", merged)  # CLAW's main never contains the admission commit itself
+        sealed = commit(prep.DECLARATION, json.dumps(good | change))
+        git("update-ref", "refs/remotes/origin/main", sealed)
+        if accepted:
+            prep.check_accepted(tmp_path, admission)
+        else:
+            with pytest.raises(ValueError, match="another commit or manifest"):
+                prep.check_accepted(tmp_path, admission)
 
 
-def test_candidate_entry_must_name_existing_files(tmp_path):
-    item = {"schema_paths": ["src/rnatraitsmech/schema/rnatraitsmech.yaml"],
-            "record_globs": ["data/traits/*.yaml"]}
-    prep.check_native_paths(REPO_ROOT, item)
+def test_fleet_entry_must_name_existing_files(tmp_path):
+    mech = SimpleNamespace(schema_paths=["src/rnatraitsmech/schema/rnatraitsmech.yaml"],
+                           record_globs=["data/traits/*.yaml"])
+    prep.check_native_paths(REPO_ROOT, mech)
     with pytest.raises(ValueError, match="missing schema"):
-        prep.check_native_paths(tmp_path, item)
+        prep.check_native_paths(tmp_path, mech)
+    mech.record_globs = ["data/none/*.yaml"]
     with pytest.raises(ValueError, match="No record matches"):
-        prep.check_native_paths(REPO_ROOT, {**item, "record_globs": ["data/none/*.yaml"]})
+        prep.check_native_paths(REPO_ROOT, mech)
 
 
 def test_shared_files_are_exempt_from_local_edits():
@@ -104,8 +127,9 @@ def test_shared_files_are_exempt_from_local_edits():
     shared = {"scripts/auto_merge_ready_prs.py", "scripts/check_vendored_sync.py", "scripts/chem_formula.py",
               "scripts/deep_research_contract.py", "scripts/record_review.py",
               "scripts/validate_id_label_correspondence.py", "scripts/verify_merge_integrity.py",
-              "tests/test_id_label_empty_adapter.py", "tests/test_id_label_plausibility.py",
-              "tests/test_id_label_unknown_prefix.py"}
+              "tests/test_curation_timestamp_schema.py", "tests/test_id_label_empty_adapter.py",
+              "tests/test_id_label_plausibility.py", "tests/test_id_label_unknown_prefix.py",
+              "tests/test_record_review_contract.py", "tests/test_skill_frontmatter.py"}
     assert set(lint) == shared
     updates = load(REPO_ROOT / ".github/dependabot.yml")["updates"]
     skipped = {p for u in updates if u["package-ecosystem"] == "github-actions" for p in u["exclude-paths"]}

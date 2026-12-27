@@ -35,7 +35,7 @@ jobs:
           set -uo pipefail
           for attempt in 1 2 3; do
             status=0
-            bash scripts/check_vendored_sync.sh --candidate || status=$?
+            bash scripts/check_vendored_sync.sh || status=$?
             [ "$status" -eq 1 ] || exit "$status"
             [ "$attempt" -eq 3 ] || sleep 10
           done

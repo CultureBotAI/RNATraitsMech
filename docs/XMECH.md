@@ -1,19 +1,21 @@
 # X-Mech preparation
 
-CLAW, the coordinator of the X-Mech fleet, lists RNATraitsMech as a
-[preparation candidate](https://github.com/CultureBotAI/culturebotai-claw/blob/1e99937d17560ce5e750aa01514573373af578d6/src/kg_microbe_governance/candidates.json).
-RNATraitsMech remains outside the fleet. The entry names the repository by ID
-1511142660 and keeps all 29 shared capabilities inactive, with a reason for
-each. [Issue 1](https://github.com/CultureBotAI/RNATraitsMech/issues/1) and
+CLAW coordinates the X-Mech fleet. Its
+[pull request 1529](https://github.com/CultureBotAI/culturebotai-claw/pull/1529)
+admits RNATraitsMech for the shared files below and nothing else. The
+[fleet entry](https://github.com/CultureBotAI/culturebotai-claw/blob/60734fd06a2e83d7d362b580685ebc9031e1615b/src/kg_microbe_fleet/fleet.yaml)
+enables one capability, `vendored_sync`, and gives a reason for keeping each of
+the other 28 off. [Issue 1](https://github.com/CultureBotAI/RNATraitsMech/issues/1) and
 [CLAW's tracker](https://github.com/CultureBotAI/culturebotai-claw/issues/1512)
 follow the remaining decisions.
 
 ## Shared files
 
-CLAW owns 19 files in this repository: two schemas, the ID and label
+CLAW owns 22 files in this repository: two schemas, the ID and label
 validator with its tests, the record review tools, the research contract, the
-backlog prompt, three workflows with their scripts, and the checker itself.
-Each is byte-identical to CLAW at the commit in
+backlog prompt, three workflows with their scripts, the checker itself, and
+three tests that only fleet members carry. Those tests cover skill front
+matter, curation timestamps and record reviews. Each is byte-identical to CLAW at the commit in
 `scripts/.vendored_canon_ref`. To change one, change it in CLAW and move the
 pin in a reviewed pull request.
 
@@ -34,20 +36,24 @@ the shared workflows.
 The [template proposal](https://github.com/CultureBotAI/RNATraitsMech/blob/main/registry/preparation/mech-template.json)
 defers 15 of CLAW's template components and marks one inapplicable. To check
 it, use an isolated, trusted checkout of
-[CLAW at the pinned commit](https://github.com/CultureBotAI/culturebotai-claw/tree/1e99937d17560ce5e750aa01514573373af578d6)
+[CLAW at the pinned commit](https://github.com/CultureBotAI/culturebotai-claw/tree/60734fd06a2e83d7d362b580685ebc9031e1615b)
 and its Python environment. The checkout also needs CLAW's baseline source
 commit, which a plain clone lacks:
 
 ```sh
-git -C "$CLAW" fetch origin refs/pull/1513/head
+git -C "$CLAW" fetch origin main refs/pull/1529/head
 just verify-preparation "$CLAW" "$CLAW/.venv/bin/python"
 ```
 
-This confirms that the pin is on CLAW's main branch, runs CLAW's baseline
-verifier, checks the template proposal, confirms that CLAW registers the
-candidate and that the paths it names exist here, and compares the shared
-files with the checkout's Git objects. Run it whenever the pin moves: the
-hosted check cannot tell whether a pinned commit was merged. It uses the RNA checkout selected by
+This confirms that CLAW's main branch contains the pin or seals it in the
+[admission declaration](https://github.com/CultureBotAI/culturebotai-claw/blob/main/src/kg_microbe_governance/releases/rnatraitsmech-infrastructure-admission-v1.json).
+The admission commit is on CLAW's pull request branch, so only the declaration
+vouches for it, and the check fails until that pull request merges. It then
+runs CLAW's baseline verifier, checks the template proposal, confirms that the
+fleet entry enables only the shared files and that the paths it names exist
+here, and compares the shared files with the checkout's Git objects. Run it
+whenever the pin moves: the hosted check cannot tell whether CLAW accepted a
+pinned commit. It uses the RNA checkout selected by
 `RNATRAITSMECH_ROOT` when set, as `just verify-protein-lead` does. Clear it to
 check the current worktree. The Git lookups ignore inherited repository
 settings such as `GIT_DIR`.
@@ -88,8 +94,6 @@ trait record or an export.
 
 ## Next decision
 
-Fleet admission is a separate decision in
-[CLAW's tracker](https://github.com/CultureBotAI/culturebotai-claw/issues/1512).
-It replaces the candidate entry with a fleet entry and enables a capability
-only where the native check supports it. MechRegistry submission and
-deployment each need their own decision.
+Turning on another capability needs its native check verified and a reviewed
+change to CLAW's admission gate, which refuses everything except the shared
+files. MechRegistry submission needs its own decision.

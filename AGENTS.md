@@ -138,12 +138,11 @@ Project skills live in `.claude/skills/`. Use them.
 This Mech targets the CultureBotAI fleet, governed by
 [culturebotai-claw](https://github.com/CultureBotAI/culturebotai-claw) and
 its [Mech standard](https://github.com/CultureBotAI/culturebotai-claw/blob/main/docs/guides/MECH_STANDARD.md).
-It is a registered preparation candidate: the shared files are installed and
-the `vendored-sync` workflow checks them (`docs/XMECH.md`). It is not a fleet
-member. Until it is in claw's `fleet.yaml` and registered as a consumer in
-`vendored_artifacts.json`, fleet audits skip it without a word. Admission goes
-through claw's `onboard-mech` skill and re-pins the whole fleet, so coordinate
-it with claw's maintainers.
+It carries claw's 22 shared files, and the `vendored-sync` workflow checks them
+(`docs/XMECH.md`). [Claw pull request 1529](https://github.com/CultureBotAI/culturebotai-claw/pull/1529)
+admits it to the fleet for those files only. Until that merges, fleet audits
+skip this repository without a word. Every other fleet capability stays off
+until its native check is verified and claw's admission gate changes.
 
 
 ## Workflows
