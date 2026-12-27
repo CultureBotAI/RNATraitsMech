@@ -3323,6 +3323,7 @@ source = { editable = "." }
 dependencies = [
     { name = "biolink-model", version = "4.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11.5'" },
     { name = "biolink-model", version = "4.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
+    { name = "biopython" },
     { name = "jinja2" },
     { name = "linkml" },
     { name = "linkml-reference-validator" },
@@ -3346,6 +3347,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "biolink-model", specifier = ">=4.4.5" },
+    { name = "biopython", specifier = ">=1.85" },
     { name = "jinja2", specifier = ">=3.1" },
     { name = "linkml", specifier = ">=1.11.1" },
     { name = "linkml-reference-validator", specifier = ">=0.3.0" },
