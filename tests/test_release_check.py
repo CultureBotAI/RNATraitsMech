@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from unittest.mock import patch
 from zipfile import ZipFile
 
 import pytest
@@ -44,9 +45,43 @@ def test_registry_drift():
     entry["products"][0]["product_url"] += "/missing"
     with pytest.raises(ValueError, match="products"):
         release.check_registry(entry, count)
-    entry["license"]["spdx_id"] = "CC0-1.0"
-    with pytest.raises(ValueError, match="license"):
-        release.check_registry(entry, count)
+
+
+@pytest.mark.parametrize("field", ["license", "code_license"])
+@pytest.mark.parametrize("key", ["id", "label", "spdx_id"])
+def test_registry_license_fields(field, key):
+    entry = croissant.registry_entry()
+    entry[field][key] = "https://opensource.org/license/mit" if key == "id" else "MIT"
+    with pytest.raises(ValueError, match="license differs"):
+        release.check_registry(entry, entry["record_count"])
+
+
+def test_registry_product_license():
+    entry = croissant.registry_entry()
+    entry["products"][0]["license"] = entry["code_license"]
+    with pytest.raises(ValueError, match="product license"):
+        release.check_registry(entry, entry["record_count"])
+
+
+@pytest.mark.parametrize("name", [
+    "build", "build/export", "build/doc-examples", "docs", "site", "docs/records",
+    "docs/structure.md", "docs/corpus.md", "docs/downloads.md", ".mkdocs.site.yml",
+])
+def test_rebuild_rejects_redirected_output_before_qc(tmp_path, name):
+    checkout = tmp_path / "candidate"
+    destination = checkout / name
+    destination.parent.mkdir(parents=True)
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    keep = shared / "original.txt"
+    keep.write_text("retain me")
+    directory = not destination.suffix
+    destination.symlink_to(shared if directory else keep, target_is_directory=directory)
+    with patch.object(release.subprocess, "run") as run:
+        with pytest.raises(ValueError, match="Symlink"):
+            release.rebuild(checkout)
+        run.assert_not_called()
+    assert keep.read_text() == "retain me"
 
 
 @pytest.fixture
@@ -67,6 +102,16 @@ def test_record_pages(tmp_path, example):
     page = '<h1>Control</h1><span class="id">fixture</span><span class="badge status">proposed</span>'
     card.write_text(page)
     release.check_pages(tmp_path, example)
+    badge = '<details><span class="badge access">abstract only</span></details>'
+    card.write_text(page + badge)
+    with pytest.raises(ValueError, match="Private cache metadata"):
+        release.check_pages(tmp_path, example)
+    card.write_text(page)
+    original = index.read_text()
+    index.write_text(original + badge)
+    with pytest.raises(ValueError, match="Private cache metadata"):
+        release.check_pages(tmp_path, example)
+    index.write_text(original)
     for old in ("Control", "fixture", "proposed"):
         card.write_text(page.replace(old, "wrong"))
         with pytest.raises(ValueError, match="differs"):

@@ -52,10 +52,11 @@ dependency or enable `source_locator` in a trait.
    the committed bytes before validation. A change needs independent
    review. Never refresh hashes merely to make a failure disappear.
 3. The test counts header rows. Table 1, row 2, cell 2 must match. The
-   header must fail even with a matching article. A missing cell or file,
-   wrong version, altered asset and edited extraction must fail. The
-   validator also rejects an edited projection with its own updated hash
-   after replaying the DOCX. Restoring the original bytes must pass.
+   header must fail even with a matching article. Missing cells, missing
+   documents or extractions, a wrong version, merged cells and nested
+   tables must fail. After editing and rehashing the projection, the test
+   searches for the forged text itself. Replay from the original DOCX
+   must reject it. Restoring the original bytes must pass.
 
 **Before the first real locator**, retain the publisher asset and its
 `docx-table-cells-v2` projection in the private library. Prepare a version 1
@@ -82,11 +83,18 @@ just qualify-supplement
 just check-release "$(git rev-parse HEAD)" .temp/mechregistry
 ```
 
-The check requires clean, pinned revisions, runs `just qc`, compares the
-index names, their links and the detail pages with each record, and checks the Downloads table
-against the local files in `build/export/`. It compares ZIP members and
+The check requires clean, pinned revisions. It rejects symlinks at build
+and documentation destinations before running `just qc`. Use a dedicated
+worktree because QC replaces generated files. The check compares each
+index name, link and detail page with its record and checks the Downloads
+table against the local files in `build/export/`. Local preview badges
+showing cached reference availability cause the release check to fail.
+Use a clean worktree for release checks and retain caches in the review
+checkout. The check compares ZIP members and
 JSON with the original YAML, prints file digests, checks the registry
-counts, licenses and product URLs, and validates a staged copy of the draft
+count and product URLs, and verifies the displayed license names, links
+and SPDX identifiers. A product license override requires review.
+The check validates a staged copy of the draft
 entry with MechRegistry. Its counter reads the same local commit and
 matches `*.yaml` against basenames anywhere under `data/traits/`.
 It checks local products. Live URLs, registry-wide

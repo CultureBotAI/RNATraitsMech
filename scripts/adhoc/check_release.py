@@ -47,13 +47,33 @@ def check_inputs(root: Path) -> None:
                 f"Record outside revision: {path}")
 
 
+def rebuild(root: Path) -> None:
+    """Reject redirected destinations before QC cleans or regenerates them."""
+    outputs = (
+        "build", "build/export", "build/doc-examples", "site", ".mkdocs.site.yml",
+        "docs", "docs/elements", "docs/records", "docs/schema", "docs/index.html",
+        "docs/structure.md", "docs/corpus.md", "docs/downloads.md",
+    )
+    for name in outputs:
+        require(not (root / name).is_symlink(), f"Symlink in generated output path: {name}")
+    subprocess.run(["just", "qc"], cwd=root, check=True)
+
+
 def check_registry(entry: dict, count: int) -> None:
     require(entry["record_count"] == count, "Registry record count differs")
     require(entry["record_count_source"] == {"path": "data/traits", "pattern": "*.yaml"},
             "Registry record selection differs")
-    require(entry["license"]["spdx_id"] == "CC-BY-4.0"
-            and entry["license"]["id"] == "https://creativecommons.org/licenses/by/4.0/"
-            and entry["code_license"]["spdx_id"] == "BSD-3-Clause", "Registry license differs")
+    # MechRegistry displays the label and destination independently of the SPDX identifier.
+    require(entry.get("license") == {
+        "id": "https://creativecommons.org/licenses/by/4.0/",
+        "label": "CC BY 4.0", "spdx_id": "CC-BY-4.0",
+    }, "Registry data license differs")
+    require(entry.get("code_license") == {
+        "id": "https://opensource.org/license/bsd-3-clause",
+        "label": "BSD-3-Clause", "spdx_id": "BSD-3-Clause",
+    }, "Registry code license differs")
+    require(all("license" not in item for item in entry["products"]),
+            "Review product license overrides before release")
     require(entry["repository"] == REPO_URL and entry["schema_url"] == SCHEMA, "Wrong repository or schema")
     products = {product["id"]: product["product_url"] for product in entry["products"]}
     expected = {f"{SLUG}.records": f"{REPO_URL}/tree/main/data/traits", f"{SLUG}.schema": SCHEMA}
@@ -71,8 +91,9 @@ def html(path: Path) -> BeautifulSoup:
 
 def check_pages(site: Path, records: dict[Path, dict]) -> None:
     browser = site / "records"
-    links = [(a["href"], a.get_text(strip=True))
-             for a in html(browser / "index.html").select('a[href^="records/"]')]
+    index = html(browser / "index.html")
+    require(index.select_one(".badge.access") is None, "Private cache metadata in record index")
+    links = [(a["href"], a.get_text(strip=True)) for a in index.select('a[href^="records/"]')]
     expected = {f"records/{path.stem}.html": data["name"] for path, data in records.items()}
     require(sorted(links) == sorted(expected.items()) and len(records) == len(expected),
             "Record index names or links differ")
@@ -80,6 +101,7 @@ def check_pages(site: Path, records: dict[Path, dict]) -> None:
             "Record page inventory differs")
     for path, record in records.items():
         page = html(browser / "records" / f"{path.stem}.html")
+        require(page.select_one(".badge.access") is None, f"Private cache metadata in {path.name}")
         for selector, value in [("h1", record["name"]), (".id", record["id"]),
                                 (".badge.status", record["status"].lower())]:
             node = page.select_one(selector)
@@ -131,7 +153,7 @@ def main() -> None:
     check_checkout(args.registry, REGISTRY_REV)
     check_inputs(REPO_ROOT)
     require(not export.publishes_releases(), "Reassess attached products before enabling releases")
-    subprocess.run(["just", "qc"], cwd=REPO_ROOT, check=True)
+    rebuild(REPO_ROOT)
     records = {p: validate.load(p) for p in validate.iter_records()}
     require(bool(records), "Empty corpus")
     check_registry(croissant.registry_entry(), len(records))

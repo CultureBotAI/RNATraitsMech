@@ -32,7 +32,7 @@ def encode(value: dict) -> bytes:
     return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
 
 
-def document(value: str) -> bytes:
+def document(value: str, *, extra: str = "") -> bytes:
     """A minimal OOXML table. Fix ZIP metadata across machines and runs."""
     rows = [("Label", "Value"), ("Control", value)]
     xml = '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
@@ -40,6 +40,10 @@ def document(value: str) -> bytes:
     for row in rows:
         xml += "<w:tr>" + "".join(f"<w:tc><w:p><w:r><w:t>{v}</w:t></w:r></w:p></w:tc>" for v in row)
         xml += "</w:tr>"
+    if extra:
+        # Put unsupported structure in the selected cell, preserving its text.
+        start = xml.rindex("<w:tc>") + len("<w:tc>")
+        xml = xml[:start] + extra + xml[start:]
     buf = BytesIO()
     with ZipFile(buf, "w") as package:
         member = ZipInfo("word/document.xml")
@@ -85,8 +89,8 @@ def qualify(root: Path, asset: bytes, extraction: bytes, pinned: bytes) -> None:
         }
         require(result.source_identity == expected, "source identity drift")
 
-    def refuse(reason: str, **change) -> None:
-        result = validator.validate(CELL, PARENT, source_locator={**LOCATOR, **change})
+    def refuse(reason: str, *, quote: str = CELL, **change) -> None:
+        result = validator.validate(quote, PARENT, source_locator={**LOCATOR, **change})
         require(not result.is_valid and reason in result.message, f"expected {reason}, got {result.message}")
 
     positive()
@@ -95,20 +99,42 @@ def qualify(root: Path, asset: bytes, extraction: bytes, pinned: bytes) -> None:
     require(not wrong.is_valid and bool(wrong.source_identity), "wrong cell or article fallback")
     refuse("does not exist", cell=3)
     refuse("not catalogued", version="v2")
-    doc.unlink()
-    refuse("missing")
+    for retained, raw in ((doc, asset), (cells, extraction)):
+        retained.unlink()
+        refuse("missing")
+        retained.write_bytes(raw)
+        positive()
+
     doc.write_bytes(document("different value"))
     refuse("asset hash mismatch")
     doc.write_bytes(asset)
-    altered = extraction.replace(CELL.encode(), b"edited excerpt")
+    positive()
+    forged = "edited excerpt"
+    altered = extraction.replace(CELL.encode(), forged.encode())
     cells.write_bytes(altered)
-    refuse("extraction hash mismatch")
-    # Even rehashing the edited projection cannot make it replay from the asset.
+    refuse("extraction hash mismatch", quote=forged)
+    # A match in the forged projection must still require replay from the DOCX.
     index.write_bytes(catalog(asset, altered))
-    refuse("does not replay")
+    refuse("does not replay", quote=forged)
     cells.write_bytes(extraction)
     index.write_bytes(pinned)
     positive()
+
+    for extra, reason in (
+        ('<w:tcPr><w:gridSpan w:val="2"/></w:tcPr>', "merged cells"),
+        ("<w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>", "nested or non-body"),
+    ):
+        variant = document(CELL, extra=extra)
+        # Bind the new hashes so the validator must inspect the document structure.
+        projection = encode({**json.loads(extraction), "asset_sha256": sha256(variant).hexdigest()})
+        doc.write_bytes(variant)
+        cells.write_bytes(projection)
+        index.write_bytes(catalog(variant, projection))
+        refuse(reason)
+        doc.write_bytes(asset)
+        cells.write_bytes(extraction)
+        index.write_bytes(pinned)
+        positive()
 
 
 def main() -> None:
