@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "asset_id": "fixture",
+      "asset_path": "table.docx",
+      "asset_sha256": "e180c650ab0e7409a34b5dc3d997fe44a8fbf0eb41113b748280b1440eee792a",
+      "extraction_path": "cells.json",
+      "extraction_sha256": "4e3e6d4baaa9a98f7438713c0fcb950da0ef32787050845007fe877353bdbf71",
+      "reference": "PMID:00000000",
+      "version": "v1"
+    }
+  ],
+  "version": 1
+}
