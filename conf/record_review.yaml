@@ -1,0 +1,7 @@
+version: 1
+repository: CultureBotAI/RNATraitsMech
+skills:
+  - .claude/skills/review-record/SKILL.md
+rubrics:
+  - docs/DOMAIN.md
+  - docs/CURATION.md

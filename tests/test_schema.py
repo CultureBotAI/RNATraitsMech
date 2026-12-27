@@ -79,6 +79,16 @@ def test_no_blank_curator(example):
     assert schema_errors(example)
 
 
+def test_curation_event_requires_a_timestamp_in_the_supported_century(example):
+    event = example["curation_history"][0]
+    event["timestamp"] = "2026-08-22T12:00:00Z"
+    assert not schema_errors(example)
+    event["timestamp"] = "2206-08-22T12:00:00Z"
+    assert schema_errors(example)
+    del event["timestamp"]
+    assert schema_errors(example)
+
+
 @pytest.mark.parametrize("slot", [
     "status", "description", "curation_history", "trait_axis", "trait_category",
 ])
