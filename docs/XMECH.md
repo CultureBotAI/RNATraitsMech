@@ -24,9 +24,10 @@ just check-vendored-sync
 This compares the files over the network. The `vendored-sync` workflow runs
 the same check on every pull request. Lint and Dependabot skip these files.
 
-Having a file here does not switch on what it serves. The record review
-helper, for example, still needs a local profile. [Workflows](WORKFLOWS.md#shared-with-the-fleet)
-says what the shared workflows can do.
+The [local review profile](record-review-profile.md) connects the native
+review skill and its rubrics to the shared review format. Fleet execution
+remains disabled. [Workflows](WORKFLOWS.md#shared-with-the-fleet) describes
+the shared workflows.
 
 ## Check against a local CLAW checkout
 
@@ -58,7 +59,7 @@ capability:
 |---|---|
 | Writers and history | Exercise `new-record`, `add-evidence`, `fill-titles` and `new-history` through the coordinator's writer audit. Preserve the dry runs, record events and session files. |
 | Terms and evidence | `just qc` checks cached bindings. `just qc-full` also checks terms, excerpts and cached titles. Preserve the distinction between the broad SO label and the more specific GNRA name. |
-| Review | Only a named human can approve a record. The three examples remain proposed. |
+| Review | Only a named human can approve a record. Saving a structured review leaves each proposal's status unchanged. |
 | Licensing | Keep the code under BSD-3-Clause and original data under CC BY 4.0. Shared schemas retain their own licenses. [Issue 4](https://github.com/CultureBotAI/RNATraitsMech/issues/4) covers reuse decisions for other sources. |
 | Exports | The local KGX projection carries proposal status. Test SSSOM with an evidenced mapping before activating fleet exports. |
 
