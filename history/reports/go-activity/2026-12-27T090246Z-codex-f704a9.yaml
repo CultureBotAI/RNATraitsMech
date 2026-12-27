@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: go-activity
+  path: curation/GO_ACTIVITY.md
+session:
+  id: 2026-12-27T090246Z-codex-f704a9
+  timestamp: '2026-12-27T09:02:46Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/82
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/81
+events:
+- type: REVIEW
+  outcome: changed
+  summary: Locate the private Results paragraph through Figure 2A.
+  details: Replaced the prose selector with the figure cross-reference. The selected XML matched the pinned
+    2299 bytes on M5 and the assessment stayed unchanged.

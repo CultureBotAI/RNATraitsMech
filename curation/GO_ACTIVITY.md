@@ -87,10 +87,12 @@ The library keys are `source:go:2026-08-05-go-basic-obo` (artifact),
 (local excerpt, artifact). The original XML stayed on M5. The validator
 cache came from `just fetch-reference PMID:6197186` with extractor version 1.
 To recreate the XML excerpt, verify the original digest first, then
-select exactly one Results paragraph with libxml 2.15.4 in a fresh directory.
+select the single paragraph with the Figure 2A cross-reference using
+libxml 2.15.4. Skip extraction if you already have the verified excerpt.
 
 ```bash
-xmllint --nonet --xpath '//body//p[contains(.,"pSu3 derivatives were cleaved")]' .temp/go63/PMC1074746.xml > .temp/go63/PMC1074746-sites.xml
+(set -C && xmllint --nonet --xpath '//body//p[xref[@rid="fig2" and .="Figure 2A"]]' .temp/go63/PMC1074746.xml \
+  > .temp/go63/PMC1074746-sites.xml)
 just verify-go-activity
 just verify-go-activity --apply
 ```
