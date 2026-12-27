@@ -11,10 +11,6 @@ site_url: https://culturebotai.github.io/RNATraitsMech/
 repo_url: https://github.com/CultureBotAI/RNATraitsMech
 edit_uri: edit/main/docs/
 
-# CLAW's guide to a review helper this repository has not set up yet.
-exclude_docs: |
-  record-reviews.md
-
 theme:
   name: material
   icon:
@@ -65,6 +61,9 @@ nav:
   - Roadmap: ROADMAP.md
   - X-Mech preparation: XMECH.md
   - Curation: CURATION.md
+  - Review:
+      - RNA trait review: record-review-profile.md
+      - Structured reviews: record-reviews.md
   - Records: records/index.html
   - Corpus: corpus.md
   - Downloads: downloads.md

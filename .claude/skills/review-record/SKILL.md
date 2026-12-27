@@ -3,8 +3,7 @@ name: review-record
 description: >-
   Audit one RNATraitsMech record, or a pull request that changes records,
   without editing anything. Use when asked to review, check, audit or assess
-  a RNA trait record or a curation pull request. Produces findings;
-  changes nothing.
+  an RNA trait record or a curation pull request. Return findings to the requester.
 ---
 
 # Review a record
@@ -36,8 +35,11 @@ reason. Fixes belong to `curate-record`, in a separate step, when asked.
 
 ## Output
 
-A table: location (section and item), finding, severity (`error`, `warning`,
-`note`), and the evidence for the finding. End with a verdict: approve,
-approve with notes, or changes needed. If you were asked to record the
-review, add a history record with `--event REVIEW`, and `--outcome no_change`
-when you changed nothing.
+Report the location, finding, severity (`error`, `warning`, `note`) and evidence
+in a table. Give a recommendation and identify any checks you could not run.
+Only a human can accept a record as `REVIEWED`.
+
+If explicitly asked to retain the review, use `docs/record-review-profile.md`
+and `docs/record-reviews.md` in a separate save step. Capture the inputs
+before assessing them. Do not append a curation event or change the record
+merely because a review was saved.

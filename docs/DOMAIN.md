@@ -18,6 +18,13 @@ until the occurrence and release model in the [roadmap](ROADMAP.md) is ready.
 Protein traits belong in [ProteinTraitsMech](https://github.com/CultureBotAI/proteintraitsmech).
 A disease mechanism involving an RNA belongs in [DisMech](https://github.com/monarch-initiative/dismech).
 
+## Curation dates
+
+Each record-level curation event needs an ISO-8601 timestamp. The year must
+be between 2000 and 2099 so that a typo such as 2206 fails validation.
+The limit applies to the time of curation. It leaves publication dates and
+the shared session history schema unchanged.
+
 ## Identity and representation
 
 Use one file per class under `data/traits/`. The template writer derives
