@@ -7,7 +7,7 @@ rank	source	url	kind	license	status	notes
 6	Rfam families and clans	https://rfam.org/families	database	CC0-1.0 for Rfam data	ADOPTED	RFAM_RNACENTRAL.md verifies one RF00017 family interval and a separate CL00003 membership in 15.2. No functional inference or imported Wikipedia text.
 7	RNAcentral	https://rnacentral.org/	database	CC0-1.0 from release 20	ADOPTED	RFAM_RNACENTRAL.md compares one 28.0 SRPDB link with ENA. Keep URS, taxon and exact boundaries separate. The type label remains unresolved.
 8	Gene Ontology	https://geneontology.org/	ontology	CC-BY-4.0	ADOPTED	GO_ACTIVITY.md checks GO:0004526 against two primary studies. Keep RNA, protein and complex evidence separate. No family-based inference.
-9	RNA Mapping Database	https://rmdb.stanford.edu/about/	database	CC0-1.0 for data	EVALUATING	Use TRP4P6_R1J_0000 as a control against merging constructs by name. Pin the RDAT asset and the numbering offset.
+9	RNA Mapping Database	https://rmdb.stanford.edu/about/	database	CC0-1.0 for data	ADOPTED	RMDB_MEASUREMENT.md verifies one TRP4P6_R1J_0000 v2 profile and rejects transfer to 2R8S. Paper attribution remains unresolved in #87.
 10	NAKB RNA Basepair Catalog	https://www.nakb.org/ndbmodule/bp-catalog/	database	UNKNOWN	CANDIDATE	Test geometry families as structural definitions. Distinguish predicted pairs and date the representative set behind the counts.
 11	Ribocentre	https://www.ribocentre.org/ribozyme/	knowledge_base	UNKNOWN	CANDIDATE	Locate primary papers on catalysis. Check whether an RNA or an entire complex was tested.
 12	Ribocentre-switch	https://riboswitch.ribocentre.org/sequences/	knowledge_base	UNKNOWN	CANDIDATE	Trace named aptamer classes to specific Rfam accessions. Check ligand recognition independently of the family label.

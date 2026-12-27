@@ -83,7 +83,9 @@ reports a 240-nucleotide construct, offset 71 and a `GGAA` loop for
 Both loops fit GNRA. Neither the shared domain name nor the offset
 establishes residue correspondence between constructs. Use this metadata
 only as a negative control. Reject the join, assume no alignment and
-import no RDAT data.
+import no RDAT data into the Atlas observation. The separate
+[RMDB check](RMDB_MEASUREMENT.md) verifies the deposited sequence,
+the positions and a discrepancy in the paper's accession table.
 
 ## Run the single example
 
