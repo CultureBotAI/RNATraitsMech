@@ -84,7 +84,10 @@ def test_review_applies_only_to_the_current_revision():
 
 
 @pytest.mark.parametrize("field", ["discussions", "datasets"])
-@pytest.mark.parametrize("locator", [None, "", "Table S1"])
+@pytest.mark.parametrize("locator", [
+    None, "", "Table S1",
+    {"kind": "supplement", "asset_id": "fixture", "version": "v1", "table": 1, "row": 2, "cell": 2},
+])
 def test_source_locator_is_rejected_by_presence(field, locator):
     ref = {"reference": "test:source"}
     record = {"status": "DRAFT", field: [{"evidence": [ref]}]}

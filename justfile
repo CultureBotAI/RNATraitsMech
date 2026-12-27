@@ -274,6 +274,14 @@ qc:
 qc-full:
     uv run python -m {{slug}}.qc --network
 
+# Rebuild and inspect one clean commit locally. Never publishes.
+check-release revision registry:
+    uv run python -m scripts.adhoc.check_release "$1" "$2"
+
+# Exercise only the pinned, isolated supplement candidate on synthetic bytes.
+qualify-supplement *args:
+    UV_NO_SYNC=false uv run --script scripts/adhoc/qualify_supplement.py "$@"
+
 # Verify a test-only curation lead against an immutable ProteinTraitsMech Git object.
 verify-protein-lead checkout:
     uv run python -m scripts.adhoc.verify_protein_lead "$1"

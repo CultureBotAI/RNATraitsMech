@@ -47,6 +47,15 @@ evidence:
 - Only the abstract is cached, and the claim needs the paper? Add a
   `full_text_request` to the item (see below) for someone with the full text.
 
+### Supplementary material and reuse
+
+Keep publication files, extracted tables and caches outside Git. The
+[qualification procedure](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/SOURCE_RIGHTS.md)
+uses synthetic cells. A real `source_locator` remains blocked, including
+on discussion and dataset references. If a claim requires a table, request
+the full text and identify the table in the request. An article match
+cannot validate a quotation from a specific cell.
+
 ### Full-text requests
 
 ```yaml

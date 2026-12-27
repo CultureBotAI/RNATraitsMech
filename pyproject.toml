@@ -38,6 +38,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    # Parse the generated pages in the local release checks.
+    "beautifulsoup4>=4.12",
     "ruff>=0.6",
     # The documentation site. MkDocs 2 drops the plugin and theme system
     # Material relies on, so stay on 1.x.

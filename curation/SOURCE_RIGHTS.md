@@ -1,0 +1,111 @@
+# Source credits and release checks
+
+**Hold public release of the data bundles and quotation-bearing pages.**
+A public Git checkout already contains short evidence excerpts. Repackaging
+them in a database, website or archive requires a separate decision for that
+output. Keep source documents, caches, extracts and pilot results private.
+The checks below run locally. They grant no publication permission.
+
+## Current attribution review
+
+Reviewed 2026-12-27 UTC for [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
+Recheck this inventory against the candidate revision. The four proposed
+traits use eight evidence items from four articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
+do not settle reuse of individual articles. Retain the title, authors,
+identifier and source link for each quotation.
+
+| Evidence in the records | Source and credit | Decision for a new distribution |
+|---|---|---|
+| GNRA definition, PMID:28965269 | [Mukherjee and Bhattacharyya (2017)](https://doi.org/10.1007/s00894-017-3470-1) | No redistribution grant verified for the excerpt. Hold it. |
+| Tetraloop definition and descriptors, PMID:28673616 | [Bottaro and Lindorff-Larsen (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/) | [Publisher terms](https://www.sciencedirect.com/science/article/pii/S0006349517306331) need review for this use. Hold excerpts and supporting PDFs. |
+| RNA Z-turn, PMID:27999116 | [D’Ascenzo, Leonarski, Vicens and Auffinger (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/) | Article marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Include credit, source, license and a note of omissions or edits. Check each separate asset. |
+| UNCG definition and descriptor, PMID:24079463 | [Stancik and Brauns (2013)](https://doi.org/10.1021/jp408496z) | [American Chemical Society copyright notice](https://pubmed.ncbi.nlm.nih.gov/24079463/). Hold excerpts pending clearance. |
+
+Credit the [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
+for SO:0001008 and its label under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The local classification and broader descriptor choice are our own.
+[Rfam 15.2](https://rfam.org/downloads) supplied the [RM00029](https://rfam.org/motif/RM00029)
+candidate accession under CC0. Exclude imported Wikipedia text. Cite the
+paper for the class definition. [Project licensing](../LICENSE-data.md)
+covers original contributions. Preserve the licenses of the shared modules.
+
+The following checks produced private observations only. Exclude their
+inputs and outputs from both the browser and the downloads.
+
+| Pilot | Credit and scope |
+|---|---|
+| [Hairpin](ATLAS_2R8S.md) | Credit the [BGSU RNA group](https://rna.bgsu.edu/rna3dhub/motifs), Atlas HL 4.17, CC BY 4.0. Record the six-position selection and chain mapping as changes. Cite 2R8S revision 1.3 separately under the [wwPDB archive policy](https://www.wwpdb.org/about/usage-policies). CC0 covers the coordinate file. |
+| [Family interval](RFAM_RNACENTRAL.md) | Credit Rfam 15.2 and [RNAcentral 28.0](https://docs.rnacentral.org/license.html) for their CC0 data. Keep the SRPDB source link and [ENA X01037.1](https://www.ebi.ac.uk/ena/browser/view/X01037.1) attribution under the [INSDC policy](https://www.insdc.org/nucleotide-sequence-database-policies-2002/). The RNA type remains unresolved in #62. |
+
+## Supplementary citations
+
+The locked article validator stays in place. Only the following isolated
+test uses the [locator-aware validator](https://github.com/realmarcin/linkml-reference-validator/commit/6b71e7f4b353b5b36000fda03da78b61734e3fc8).
+It predates the installed article validator. Do not replace the project
+dependency or enable `source_locator` in a trait.
+
+1. Review [the synthetic catalog](../tests/data/synthetic-supplement.json)
+   and [its generator](../scripts/adhoc/qualify_supplement.py). The all-zero
+   parent is a fixture. No paper or publisher asset is represented.
+2. Run `just qualify-supplement --preview-catalog` to inspect the generated
+   catalog, then `just qualify-supplement`. The script compares it with
+   the committed bytes before validation. A change needs independent
+   review. Never refresh hashes merely to make a failure disappear.
+3. The test counts header rows. Table 1, row 2, cell 2 must match. The
+   header must fail even with a matching article. Missing cells, missing
+   documents or extractions, a wrong version, merged cells and nested
+   tables must fail. After editing and rehashing the projection, the test
+   searches for the forged text itself. Replay from the original DOCX
+   must reject it. Restoring the original bytes must pass.
+
+**Before the first real locator**, retain the publisher asset and its
+`docx-table-cells-v2` projection in the private library. Prepare a version 1
+catalog beside them using contained relative paths. Bind the parent
+PMID or DOI, publisher asset ID and immutable version to both SHA-256
+digests. Record URL, retrieval time, media type, size, license, attribution
+and extraction revision. A second reviewer must independently recover the
+same files, replay the extraction and verify the exact selected cell and
+claim. Record that review and pin the catalog digest separately in Git.
+A revision needs a new version and review. Keep merged, nested, ambiguous
+or unavailable cells blocked. Never substitute article text. A separate
+adoption PR must enforce those pins in the record writer, validator and CI.
+
+## Check a candidate revision
+
+Start from a clean RNATraitsMech worktree on the exact commit to be
+considered. Use a separate MechRegistry source checkout so its CLI can
+locate the schema. Run the clone and checkout once.
+
+```sh
+git clone https://github.com/monarch-initiative/mechregistry.git .temp/mechregistry
+git -C .temp/mechregistry checkout --detach e4b34c404f7c22e12f23ed10d6aa604e012f4109
+just qualify-supplement
+just check-release "$(git rev-parse HEAD)" .temp/mechregistry
+```
+
+The check requires clean, pinned revisions. It rejects symlinks at build
+and documentation destinations before running `just qc`. Use a dedicated
+worktree because QC replaces generated files. The check compares each
+index name, link and detail page with its record and checks the Downloads
+table against the local files in `build/export/`. Local preview badges
+showing cached reference availability cause the release check to fail.
+Use a clean worktree for release checks and retain caches in the review
+checkout. The check compares ZIP members and
+JSON with the original YAML, prints file digests, checks the registry
+count and product URLs, and verifies the displayed license names, links
+and SPDX identifiers. A product license override requires review.
+The check validates a staged copy of the draft
+entry with MechRegistry. Its counter reads the same local commit and
+matches `*.yaml` against basenames anywhere under `data/traits/`.
+It checks local products. Live URLs, registry-wide
+cross-references and reuse rights need separate review.
+
+For each proposed output, record the commit, reviewer, date, digest,
+included sources, credit location and decision to publish or hold in
+[issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4). Check
+the actual rendered pages for quotes, nested evidence and cache metadata.
+A citation-only site needs its own artifact inspection under
+[#65](https://github.com/CultureBotAI/RNATraitsMech/issues/65).
+Keep bundles containing unresolved text on hold. Review scientific status
+separately under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
+Repeat the checks at the final release SHA after any change or merge.

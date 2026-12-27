@@ -3338,6 +3338,7 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
+    { name = "beautifulsoup4" },
     { name = "mkdocs" },
     { name = "mkdocs-material" },
     { name = "pytest" },
@@ -3346,6 +3347,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "beautifulsoup4", marker = "extra == 'dev'", specifier = ">=4.12" },
     { name = "biolink-model", specifier = ">=4.4.5" },
     { name = "biopython", specifier = ">=1.85" },
     { name = "jinja2", specifier = ">=3.1" },
