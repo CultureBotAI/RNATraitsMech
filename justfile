@@ -282,6 +282,10 @@ verify-protein-lead checkout:
 verify-atlas-loop *args:
     uv run python -m scripts.adhoc.verify_atlas_loop "$@"
 
+# Compare one Rfam interval to its ENA record and RNAcentral entry. Dry-run unless --apply.
+verify-family-interval *args:
+    uv run python -m scripts.adhoc.verify_family_interval "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh --candidate
