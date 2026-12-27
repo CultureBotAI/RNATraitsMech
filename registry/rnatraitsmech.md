@@ -26,7 +26,8 @@ record_count: 4
 record_count_date: 2026-12-26
 record_count_source:
   path: data/traits
-  pattern: "**/*.yaml"
+  # MechRegistry traverses recursively and matches only the basename.
+  pattern: "*.yaml"
 record_identifier_policy: >-
   Each class has a stable rnatraitsmech UUID. External identifiers
   belong to descriptive terms or evidenced mappings.

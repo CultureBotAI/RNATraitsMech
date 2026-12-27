@@ -49,7 +49,7 @@ def check_inputs(root: Path) -> None:
 
 def check_registry(entry: dict, count: int) -> None:
     require(entry["record_count"] == count, "Registry record count differs")
-    require(entry["record_count_source"] == {"path": "data/traits", "pattern": "**/*.yaml"},
+    require(entry["record_count_source"] == {"path": "data/traits", "pattern": "*.yaml"},
             "Registry record selection differs")
     require(entry["license"]["spdx_id"] == "CC-BY-4.0"
             and entry["license"]["id"] == "https://creativecommons.org/licenses/by/4.0/"
@@ -71,9 +71,11 @@ def html(path: Path) -> BeautifulSoup:
 
 def check_pages(site: Path, records: dict[Path, dict]) -> None:
     browser = site / "records"
-    links = [a["href"] for a in html(browser / "index.html").select('a[href^="records/"]')]
-    expected = {f"records/{path.stem}.html" for path in records}
-    require(sorted(links) == sorted(expected) and len(records) == len(expected), "Record index differs")
+    links = [(a["href"], a.get_text(strip=True))
+             for a in html(browser / "index.html").select('a[href^="records/"]')]
+    expected = {f"records/{path.stem}.html": data["name"] for path, data in records.items()}
+    require(sorted(links) == sorted(expected.items()) and len(records) == len(expected),
+            "Record index names or links differ")
     require({p.name for p in (browser / "records").glob("*.html")} == {Path(p).name for p in expected},
             "Record page inventory differs")
     for path, record in records.items():
@@ -106,7 +108,7 @@ def check_exports(root: Path, records: dict[Path, dict], files: set[str]) -> Non
     require(payload == list(records.values()), "JSON differs from the record corpus")
 
 
-def validate_draft(checkout: Path) -> None:
+def validate_draft(checkout: Path, revision: str) -> None:
     # MechRegistry checks that both the directory and filename match the Mech id.
     env = os.environ.copy()
     for name in ("UV_PROJECT_ENVIRONMENT", "UV_NO_SYNC", "VIRTUAL_ENV", "PYTHONPATH"):
@@ -115,8 +117,9 @@ def validate_draft(checkout: Path) -> None:
         folder = Path(tmp) / SLUG
         folder.mkdir()
         draft = shutil.copyfile(croissant.REGISTRY, folder / f"{SLUG}.md")
-        subprocess.run(["uv", "run", "--frozen", "mechregistry", "validate", str(draft)],
-                       cwd=checkout, env=env, check=True)
+        checker = REPO_ROOT / "scripts/adhoc/check_registry_count.py"
+        args = [str(checker), str(draft), str(REPO_ROOT), revision]
+        subprocess.run(["uv", "run", "--frozen", "python", *args], cwd=checkout, env=env, check=True)
 
 
 def main() -> None:
@@ -132,7 +135,7 @@ def main() -> None:
     records = {p: validate.load(p) for p in validate.iter_records()}
     require(bool(records), "Empty corpus")
     check_registry(croissant.registry_entry(), len(records))
-    validate_draft(args.registry)
+    validate_draft(args.registry, args.revision)
     check_pages(REPO_ROOT / "site", records)
     files = {item["file"] for item in export.downloads(export.settings())}
     check_exports(REPO_ROOT, records, files)

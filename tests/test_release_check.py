@@ -37,6 +37,10 @@ def test_registry_drift():
     release.check_registry(entry, count)
     with pytest.raises(ValueError, match="record count"):
         release.check_registry(entry, count + 1)
+    entry["record_count_source"]["pattern"] = "**/*.yaml"
+    with pytest.raises(ValueError, match="record selection"):
+        release.check_registry(entry, count)
+    entry["record_count_source"]["pattern"] = "*.yaml"
     entry["products"][0]["product_url"] += "/missing"
     with pytest.raises(ValueError, match="products"):
         release.check_registry(entry, count)
@@ -70,6 +74,18 @@ def test_record_pages(tmp_path, example):
     card.write_text(page)
     index.write_text("")
     with pytest.raises(ValueError, match="index"):
+        release.check_pages(tmp_path, example)
+
+
+def test_index_swapped_links(tmp_path, example):
+    second = tmp_path / "data/traits/second.yaml"
+    example[second] = {"name": "Second", "id": "other", "status": "PROPOSED"}
+    browser = tmp_path / "records"
+    browser.mkdir()
+    (browser / "index.html").write_text(
+        '<a href="records/second.html">Control</a><a href="records/control.html">Second</a>'
+    )
+    with pytest.raises(ValueError, match="index names"):
         release.check_pages(tmp_path, example)
 
 

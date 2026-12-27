@@ -83,11 +83,13 @@ just check-release "$(git rev-parse HEAD)" .temp/mechregistry
 ```
 
 The check requires clean, pinned revisions, runs `just qc`, compares the
-index and detail pages with each record, and checks the Downloads table
+index names, their links and the detail pages with each record, and checks the Downloads table
 against the local files in `build/export/`. It compares ZIP members and
 JSON with the original YAML, prints file digests, checks the registry
 counts, licenses and product URLs, and validates a staged copy of the draft
-entry with MechRegistry. It checks local products. Live URLs, registry-wide
+entry with MechRegistry. Its counter reads the same local commit and
+matches `*.yaml` against basenames anywhere under `data/traits/`.
+It checks local products. Live URLs, registry-wide
 cross-references and reuse rights need separate review.
 
 For each proposed output, record the commit, reviewer, date, digest,
