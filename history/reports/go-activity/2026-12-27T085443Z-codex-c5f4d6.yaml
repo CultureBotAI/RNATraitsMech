@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: go-activity
+  path: curation/GO_ACTIVITY.md
+session:
+  id: 2026-12-27T085443Z-codex-c5f4d6
+  timestamp: '2026-12-27T08:54:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/63
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+events:
+- type: CREATE
+  outcome: changed
+  summary: Qualify ribonuclease P activity against primary RNA evidence.
+  details: 'Checked GO:0004526 in the 2026-08-05 archive. PMID:6197186 separates RNA and complex activity.
+    PMID:15817565 reports canonical and alternative cuts. Repeated the private check on M5. Class review
+    remains in #3 and RMDB follows in #80.'

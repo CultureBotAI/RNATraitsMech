@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — [Check one Gene Ontology activity against primary RNA evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/63).
+**Next step** — [Verify one RMDB measurement against the exact RNA construct](https://github.com/CultureBotAI/RNATraitsMech/issues/80).
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
 Review the proposed UNCG class before adding more Rfam motifs.
 
@@ -18,7 +18,8 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 3 | Rfam motifs | [Manual lookup](RFAM_MOTIFS.md) for candidate classes. One proposal awaits human review. |
 | 4–5 | RNA 3D Motif Atlas, wwPDB archive | [One loop cross-check](ATLAS_2R8S.md) maps all six units between the two numbering systems. Count the observation once. |
 | 6–7 | Rfam families and clans, RNAcentral | [SRP family comparison](RFAM_RNACENTRAL.md) verified a 288-base family interval within a 299-base RNAcentral entry. The type field needs review. |
-| 8–9 | Gene Ontology, RNA Mapping Database | Check which RNA was assayed. Reject joins based on a shared construct name alone. |
+| 8 | Gene Ontology | [Ribonuclease P](GO_ACTIVITY.md) qualifies a descriptor using separate evidence for RNA catalysis and cleavage position. |
+| 9 | RNA Mapping Database | Check the RDAT version, construct and numbering. Reject joins based on a shared construct name alone. |
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | Check reuse terms and trace geometry, catalysis and ligand recognition to direct evidence. |
 | 13–15 | ATtRACT, oRNAment, MirGeneDB | Distinguish binding preferences, predicted sites and mature RNA products. Resolve transcript or locus identity. |
 | 16–19 | bpRNA-1m, RNA3DB, MODOMICS, GENCODE human | Trace reused observations, settle how to represent modifications and verify transcript coordinates. |
@@ -31,6 +32,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-26 | [Rfam 15.2 pilot #38](https://github.com/CultureBotAI/RNATraitsMech/issues/38) · [PR #39](https://github.com/CultureBotAI/RNATraitsMech/pull/39) | Checked two of 34 motif accessions. Kept the existing [GNRA](../data/traits/gnra_tetraloop.yaml) UUID and proposed [UNCG](../data/traits/uncg_tetraloop.yaml). [Procedure and checks](RFAM_MOTIFS.md) | [Human review of class boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3). The other 32 models remain outside this pilot. |
 | 2026-12-26 | [Atlas HL 4.17 and 2R8S revision 1.3 #42](https://github.com/CultureBotAI/RNATraitsMech/issues/42) | [Verified six positions](ATLAS_2R8S.md) and one GNRA match. A repeat write left one private observation unchanged. Rejected the RMDB name-only join. | Review the representation in [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2) before extending it beyond this loop. |
 | 2026-12-27 | [Rfam 15.2 and RNAcentral 28.0 #51](https://github.com/CultureBotAI/RNATraitsMech/issues/51) | [Checked the boundaries](RFAM_RNACENTRAL.md) against ENA X01037.1. The interval covers RNAcentral positions 1–288. Repeating the lookup kept one private comparison. | [Trace the RNA type field](https://github.com/CultureBotAI/RNATraitsMech/issues/62). Family membership provides no activity evidence. |
+| 2026-12-27 | [GO release 2026-08-05 #63](https://github.com/CultureBotAI/RNATraitsMech/issues/63) | [Verified GO:0004526](GO_ACTIVITY.md) under GO:0003674. PMID:6197186 supports conditional RNA catalysis and rules out M1 alone for the 4.5S precursor. PMID:15817565 reports canonical and alternative cuts on pGln. Repeating the check preserved one private assessment. | [Class review](https://github.com/CultureBotAI/RNATraitsMech/issues/3) remains open. Keep [RMDB measurements](https://github.com/CultureBotAI/RNATraitsMech/issues/80) separate. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
