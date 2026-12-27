@@ -25,10 +25,10 @@ body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -appl
 header { background: var(--primary); color: var(--on-primary); padding: 14px 16px 18px; }
 header > * { max-width: 64rem; margin-left: auto; margin-right: auto; }
 header a, header h1, header p, header nav { color: var(--on-primary); }
-header nav { font-size: .9rem; opacity: .9; }
+header nav { font-size: .9rem; }
 header h1 { margin: 6px auto 4px; font-size: 1.9rem; line-height: 1.2; }
 header .meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
-header .id { font-family: ui-monospace, monospace; font-size: .9rem; }
+header .id { font-family: ui-monospace, monospace; font-size: .9rem; overflow-wrap: anywhere; }
 header .term code { color: var(--on-primary); opacity: .8; }
 main, footer { max-width: 64rem; margin: 0 auto; padding: 0 16px; }
 main { padding-top: 1.25rem; }
@@ -84,11 +84,6 @@ table.data td { overflow-wrap: anywhere; }
 table.data thead th { background: var(--plain-bg); font-size: .85rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
 table.data tbody tr:last-child td { border-bottom: 0; }
 table.data tbody tr:hover { background: var(--plain-bg); }
-#records th button { all: unset; cursor: pointer; }
-#records th button::after { content: " ↕"; opacity: .4; }
-#records th button[data-dir=up]::after { content: " ↑"; opacity: 1; }
-#records th button[data-dir=down]::after { content: " ↓"; opacity: 1; }
-#records th button:focus-visible { outline: 2px solid var(--accent); }
 .quotes { display: grid; gap: .5rem; margin-top: .6rem; }
 .quote { border-left: 3px solid var(--accent); padding: .1rem 0 .1rem .7rem; }
 .quote-head { font-size: .88rem; display: flex; flex-wrap: wrap; gap: .3rem .45rem; align-items: baseline; }
@@ -135,5 +130,4 @@ footer { color: var(--muted); font-size: .85rem; margin: 2.5rem auto 2rem; }
   table.data td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem;
     color: var(--muted); font-weight: 600; }
   table.data td:empty { display: none; }
-  #records th button { display: none; }
 }

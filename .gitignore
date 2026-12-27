@@ -17,6 +17,7 @@ site/
 docs/elements/
 docs/schema/
 docs/records/
+docs/index.html
 .mkdocs.site.yml
 docs/structure.md
 docs/corpus.md

@@ -45,7 +45,7 @@ sections on agents and safety below describe the template's workflows only.
 | Key | State | File | What it does | Needs |
 |---|---|---|---|---|
 | `sweep` | off | `sweep.yaml` | Weekly `just qc-full`: every term and quote against the live services. Finds upstream drift. | nothing |
-| `docs` | off | `docs.yaml` | Builds the documentation site (LinkML schema pages, guides, corpus counts, and the record browser at `/records/`) and publishes it to GitHub Pages on every push to main. | Settings > Pages > Source: GitHub Actions |
+| `docs` | **on** | `docs.yaml` | Builds the documentation site (LinkML schema pages, guides, corpus counts, and the record browser at `/records/`) and publishes it to GitHub Pages on every push to main. | Settings > Pages > Source: GitHub Actions |
 | `comment-guard` | off | `comment-guard.yaml` | Hides comments from people without write access that carry attachments, installers or agent triggers. | nothing |
 | `close-fork-prs` | off | `close-fork-prs.yaml` | Closes PRs from forks with a note pointing to CONTRIBUTING.md. Turn it on once agents act on PRs. | nothing |
 | `release-records` | off | `release-records.yaml` | Attaches the exports `just export` writes, in the formats `conf/export.yaml` names, to each release. | nothing |

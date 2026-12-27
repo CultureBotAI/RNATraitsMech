@@ -2,8 +2,8 @@
 
     python -m <slug>.render           # write pages/, to look at locally
 
-pages/ is not committed. `just docs-build` renders the same pages into the
-site under /records/, so the published browser always matches the records.
+pages/ is not committed. `just docs-build` renders a limited public view into
+the site under /records/ with citations in place of the original excerpts.
 Edit the templates in src/<slug>/templates/ or the layout rules below, never
 the files in pages/. Colors, title, columns and hidden sections come from
 conf/site.yaml.
@@ -50,6 +50,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
 from . import shapes, site
+from .claw_facets.facets import Facets, verify
 from .fulltext import availability
 from .paths import MECH_NAME, PACKAGE_DIR, PAGES_DIR, RECORD_NOUN, REPO_ROOT, REPO_URL, SCHEMA_PATH, SLUG
 from .validate import cached_meta, is_evidence, iter_records, load
@@ -191,7 +192,7 @@ def evidence_list(items_: list) -> Markup:
         tags = [badge(e["supports"], "support")] if e.get("supports") else []
         if e.get("evidence_source"):
             tags.append(badge(e["evidence_source"], "source"))
-        access = availability(cached_meta(ref))
+        access = availability(cached_meta(ref)) if e.get("snippet") else None
         if access:
             tags.append(Markup('<span class="badge access" title="{}">{}</span>').format(
                 "What references_cache/ holds of this source", access))
@@ -289,7 +290,7 @@ def table(key: str, rows: list, cols: list[str]) -> Markup:
         if has_ev:
             ev = r.get("evidence") or []
             cells += Markup('<td data-label="Evidence">{}</td>').format(Markup(
-                '<details><summary>{} quote{}</summary>{}</details>').format(
+                '<details><summary>{} citation{}</summary>{}</details>').format(
                 len(ev), "" if len(ev) == 1 else "s", evidence_list(ev)) if ev else "")
         body.append(Markup("<tr>{}</tr>").format(cells))
     return Markup('<div class="table-wrap"><table class="data"><thead><tr>{}</tr></thead>'
@@ -444,7 +445,55 @@ def query_config() -> tuple[list[str], list[dict], Markup]:
     return cfg["languages"], queries, Markup(json.dumps(found, ensure_ascii=False).replace("</", "<\\/"))
 
 
-def build() -> dict[Path, str]:
+PROFILE = {"version": 1, "features": [
+    {"key": "terms", "short": "Feature", "label": "Sequence feature"},
+    {"key": "papers", "short": "2+ refs", "label": "Multiple publications"},
+    {"key": "datasets", "short": "Data", "label": "Dataset reference"},
+]}
+
+
+def public_record(data: dict) -> dict:
+    """Scope the Pages release to trait summaries and attributed references (#4, #65)."""
+    def keep(row, fields):
+        return {k: row[k] for k in fields if k in row}
+
+    def citations(rows):
+        fields = ("reference", "reference_title", "supports", "evidence_source", "explanation")
+        return [keep(e, fields) for e in rows or []]
+
+    result = keep(data, ("id", "name", "description", "trait_axis", "trait_category", "status",
+                         "synonyms", "creation_date", "updated_date"))
+    result["description_evidence"] = citations(data.get("description_evidence"))
+    result["evidence"] = citations(data.get("evidence"))
+    for key in ("sequence_features", "molecular_functions"):
+        for item in data.get(key) or []:
+            feature = keep(item, ("preferred_term", "notes"))
+            if item.get("term"):
+                feature["term"] = keep(item["term"], ("id", "label"))
+            feature["evidence"] = citations(item.get("evidence"))
+            result.setdefault(key, []).append(feature)
+    for dataset in data.get("datasets") or []:
+        entry = keep(dataset, ("accession", "title", "url"))
+        entry["evidence"] = citations(dataset.get("evidence"))
+        result.setdefault("datasets", []).append(entry)
+    return result
+
+
+def references(value):
+    if isinstance(value, dict):
+        if value.get("reference"):
+            yield str(value["reference"])
+        for child in value.values():
+            yield from references(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from references(child)
+
+
+def build(*, public: bool = False) -> dict[Path, str]:
+    assets = PACKAGE_DIR / "claw_facets"
+    verify(assets)
+    facets = Facets(PROFILE)
     settings = site.load()
     errors = site.problems(settings)
     if errors:
@@ -456,11 +505,28 @@ def build() -> dict[Path, str]:
     )
     env.filters.update(curie_url=curie_url, cell=cell, label=label, scalar=scalar, badge=badge, term=term)
     records = []
+    all_refs = set()
+    names = set()
+    identifiers = set()
     for path in iter_records():
         data = load(path) or {}
         if not isinstance(data, dict):  # not a record; just validate reports it
             continue
-        records.append({"stem": path.stem, "data": data})
+        if path.stem.casefold() in names or data.get("id") in identifiers:
+            raise ValueError(f"Duplicate record path or ID at {path.name}")
+        names.add(path.stem.casefold())
+        identifiers.add(data.get("id"))
+        summary = public_record(data) if public else data
+        refs = set(references(summary))
+        all_refs.update(refs)
+        flags = (summary.get("sequence_features"), len(refs) > 1, summary.get("datasets"))
+        vector = "".join("+" if flag else "-" for flag in flags)
+        search = [data.get("id"), data.get("name"), data.get("description"), data.get("trait_axis"),
+                  data.get("trait_category"), data.get("status"), *(data.get("synonyms") or []),
+                  *sorted(refs)]
+        records.append({"stem": path.stem, "data": summary, "references": len(refs),
+                        "search": " ".join(str(s) for s in search if s), "vector": vector,
+                        "strip": Markup(facets.strip(vector))})
     records.sort(key=lambda r: str(r["data"].get("name", r["stem"])).lower())
     statuses: dict[str, int] = {}
     for r in records:
@@ -468,9 +534,18 @@ def build() -> dict[Path, str]:
         if s:
             statuses[s] = statuses.get(s, 0) + 1
     ctx = {"mech_name": MECH_NAME, "record_noun": RECORD_NOUN, "repo_url": REPO_URL, "site": settings,
-           "has_query": has_query_page()}
-    out = {PAGES_DIR / "index.html": env.get_template("index.html").render(
-        records=records, statuses=sorted(statuses.items()), **ctx)}
+           "has_query": not public and has_query_page(), "public": public}
+    totals = facets.counts(r["vector"] for r in records)
+    catalogue = env.get_template("index.html")
+    catalog_data = dict(records=records, statuses=sorted(statuses.items()), references=len(all_refs),
+                        axes=sorted({r["data"]["trait_axis"] for r in records}), profile=PROFILE,
+                        controls=Markup(facets.controls(totals)), legend=Markup(facets.legend()), **ctx)
+    out = {PAGES_DIR / "index.html": catalogue.render(home=False, **catalog_data)}
+    if public:
+        out[PAGES_DIR / "home.html"] = catalogue.render(home=True, **catalog_data)
+    for name in ("record-facets.css", "record-facets.js"):
+        out[PAGES_DIR / name] = (assets / name).read_text(encoding="utf-8")
+    out[PAGES_DIR / "catalogue.css"] = (PACKAGE_DIR / "templates/catalogue.css").read_text(encoding="utf-8")
     tmpl = env.get_template("record.html")
     for r in records:
         body = record_body(r["data"], settings["hidden_sections"], settings["map"])

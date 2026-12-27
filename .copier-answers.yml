@@ -56,4 +56,5 @@ site_theme: auto
 tabular_layout: per_class
 taxon_scope: ''
 term_backend: ols
-workflows: []
+workflows:
+- docs

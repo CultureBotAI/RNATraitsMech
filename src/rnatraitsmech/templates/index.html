@@ -1,58 +1,137 @@
 <!doctype html>
+{% set assets = 'records/' if home else '' -%}
+{% set root = '' if home else '../' -%}
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ site.title }}</title>
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Explore RNA sequence patterns, structures and their supporting publications in RNATraitsMech.">
+<title>{{ 'RNATraitsMech · RNA trait catalogue' if home else site.title }}</title>
+<link rel="stylesheet" href="{{ assets }}style.css">
+<link rel="stylesheet" href="{{ assets }}record-facets.css">
+<link rel="stylesheet" href="{{ assets }}catalogue.css">
 </head>
 <body>
+<a class="skip" href="#catalogue">Skip to traits</a>
 <header>
-<nav><a href="../index.html">Documentation</a> · <a href="{{ repo_url }}">Repository</a>{% if has_query %} · <a href="query.html">Query the records</a>{% endif %}</nav>
-<h1>{{ site.title }}</h1>
-<p class="meta">{{ records | length }} {{ record_noun }} record{{ "" if records | length == 1 else "s" }}
-{%- for s, n in statuses %} · {{ s | badge("status") }} {{ n }}{% endfor %}</p>
-</header>
-<main>
-<input id="filter" type="search" placeholder="Filter {{ record_noun }} records" aria-label="Filter">
-<div class="table-wrap">
-<table id="records" class="data">
-<thead><tr>{% for col in site.index_columns %}<th><button type="button" data-col="{{ loop.index0 }}">{{ col | label }}</button></th>{% endfor %}</tr></thead>
-<tbody>
-{%- for r in records %}
-<tr>{% for col in site.index_columns %}<td data-label="{{ col | label }}">
-{%- if loop.first %}<a href="records/{{ r.stem }}.html">{{ r.data.get(col) | cell or r.stem }}</a>
-{%- elif col == "status" and r.data.get(col) %}{{ r.data.get(col) | badge("status") }}
-{%- else %}{{ r.data.get(col) | cell }}{% endif %}</td>{% endfor %}</tr>
-{%- endfor %}
-</tbody>
-</table>
+<nav aria-label="Main">
+  <a class="brand" href="{{ root if public else '' }}index.html">
+    <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M11 29V18a9 9 0 1 1 10 0v11M11 22h10m-10 5h10"/>
+      <path d="M13 10h6" stroke="#82efda" stroke-width="5"/>
+    </svg>RNATraitsMech
+  </a>
+  {% if public %}<a href="{{ root }}guide/">Guide</a><a href="{{ root }}elements/">Schema</a>{% endif %}
+  <a href="https://culturebotai.github.io/mechs/">X-Mech</a>
+  <a href="{{ repo_url }}">GitHub ↗</a>
+  {% if has_query %}<a href="query.html">Query</a>{% endif %}
+</nav>
+{% if home %}
+<div class="hero">
+  <div>
+    <div class="eyebrow">RNA trait catalogue</div>
+    <h1>From sequence to structure</h1>
+    <p>Explore what defines an RNA trait, how to recognize it and which studies support the definition.</p>
+    <div class="actions"><a class="cta" href="records/">Browse the RNA traits <span aria-hidden="true">→</span></a>
+    <a href="guide/">How to read a record</a></div>
+  </div>
+  <svg class="hairpin" viewBox="0 0 355 210" role="img" aria-label="Schematic of a tetraloop. Four unpaired nucleotides form a loop above a paired stem.">
+    <g fill="none" stroke-linecap="round">
+      <path d="M116 181V109Q73 95 75 67T114 27Q143 17 172 27Q209 36 211 67T170 109V181" stroke="#bfd2ff" stroke-width="4"/>
+      <path d="M116 115h54m-54 31h54m-54 31h54" stroke="#93baff" stroke-width="3" stroke-dasharray="3 6"/>
+      <path d="M225 66h28l12 -13h70M190 146h44l12 12h74" stroke="#bed1ff" stroke-width="1.4"/>
+    </g>
+    <g fill="#82efda" stroke="#27447b" stroke-width="2.5">
+      <circle cx="75" cy="67" r="16"/><circle cx="114" cy="27" r="16"/>
+      <circle cx="172" cy="27" r="16"/><circle cx="211" cy="67" r="16"/>
+    </g>
+    <g fill="#fff" font-size="15" font-weight="600">
+      <text x="266" y="45">Loop · 4</text><text x="248" y="149">Stem</text>
+      <text x="88" y="200">5′</text><text x="185" y="200">3′</text>
+      {% for y in [115,146,177] %}<circle cx="116" cy="{{ y }}" r="9"/><circle cx="170" cy="{{ y }}" r="9"/>{% endfor %}
+    </g>
+  </svg>
 </div>
-<p id="none" class="muted" hidden>No record matches.</p>
+{% endif %}
+</header>
+<main id="catalogue">
+<div class="overview-line">
+  {% if home %}<h2>Trait catalogue</h2>{% else %}<h1>RNA traits</h1>{% endif %}
+  <p>{{ records|length }} traits · {{ references }} publications{% for s, n in statuses %} · {{ n }} {{ s|lower }}{% endfor %}</p>
+</div>
+<form id="filters" hidden role="search" aria-label="Search RNA traits">
+  <div class="tools">
+    <label class="search">Find a trait<input type="search" id="filter" placeholder="Name, description, ID or PMID" autocomplete="off"></label>
+    <label>Trait axis<select id="axis"><option value="">All axes</option>
+    {% for axis in axes %}<option value="{{ axis }}">{{ axis|cell|capitalize }}</option>{% endfor %}</select></label>
+    <label>Sort by<select id="order"><option value="name">Name (A–Z)</option><option value="axis">Trait axis</option><option value="category">Category</option><option value="status">Status</option></select></label>
+    <button type="reset">Reset</button>
+  </div>
+  <details id="content"><summary>Filter by record content</summary>{{ controls }}{{ legend }}</details>
+</form>
+<div class="result-line">
+  <strong id="matches" role="status" aria-live="polite">{{ records|length }} of {{ records|length }} traits</strong>
+  <span>+ Recorded &nbsp; − Not recorded</span>
+</div>
+<div id="records">
+{% for r in records %}
+  <article data-axis="{{ r.data.trait_axis }}" data-category="{{ r.data.trait_category }}" data-status="{{ r.data.status }}"
+           data-name="{{ r.data.name }}" data-content="{{ r.vector }}" data-search="{{ r.search }}">
+    <div class="labels"><span>{{ r.data.trait_axis|cell }}</span>{{ r.data.status|badge("status") }}</div>
+    <h2><a href="{{ assets }}records/{{ r.stem|urlencode }}.html">{{ r.data.name }}</a></h2>
+    {% for col in site.index_columns if col not in ("name", "trait_axis", "status") and r.data.get(col) %}
+    <span class="category">{{ col|label }} · {{ r.data.get(col)|cell }}</span>
+    {% endfor %}
+    <p>{{ r.data.description }}</p>
+    <div class="record-foot">{{ r.strip }}<span>{{ r.references }} ref{{ "" if r.references == 1 else "s" }}</span></div>
+  </article>
+{% endfor %}
+</div>
+<p id="none" hidden>No traits match these filters. Try a different term or reset the filters.</p>
+<p class="note">{{ site.footer }} {% if public %}<a href="{{ root }}corpus/">See corpus statistics</a>{% endif %}</p>
 </main>
-<footer><p>{{ site.footer }}</p></footer>
+<footer>{% if public %}<a href="{{ root }}CURATION/">Curation</a><a href="{{ root }}downloads/">Export formats</a><a href="{{ root }}ROADMAP/">Roadmap</a>{% endif %}
+<a href="{{ repo_url }}/issues">Report an issue</a></footer>
+<script src="{{ assets }}record-facets.js"></script>
 <script>
-const rows = [...document.querySelectorAll("#records tbody tr")];
-document.getElementById("filter").addEventListener("input", e => {
-  const q = e.target.value.toLowerCase();
-  let shown = 0;
-  for (const row of rows) {
-    row.hidden = !row.textContent.toLowerCase().includes(q);
-    if (!row.hidden) shown++;
+const facets = MechContentFacets.create({{ profile|tojson }});
+const form = document.getElementById('filters');
+const list = document.getElementById('records');
+const records = Array.from(list.children);
+const search = document.getElementById('filter');
+const axis = document.getElementById('axis');
+const order = document.getElementById('order');
+const fields = Array.from(form.querySelectorAll('[data-content-filter]'));
+const summary = document.querySelector('#content summary');
+function update() {
+  const query = search.value.toLowerCase().trim();
+  const selection = Object.fromEntries(fields.map(s => [s.dataset.contentFilter, s.value]));
+  const matches = facets.matching(selection);
+  const active = fields.filter(s => s.value).length;
+  summary.textContent = 'Filter by record content' + (active ? ' (' + active + ' active)' : '');
+  let visible = 0;
+  for (const card of records) {
+    card.hidden = !(matches(card.dataset.content) && (!axis.value || card.dataset.axis === axis.value)
+                    && card.dataset.search.toLowerCase().includes(query));
+    if (!card.hidden) visible++;
   }
-  document.getElementById("none").hidden = shown > 0;
-});
-for (const b of document.querySelectorAll("#records th button")) {
-  b.addEventListener("click", () => {
-    const i = +b.dataset.col, up = b.dataset.dir !== "up";
-    for (const o of document.querySelectorAll("#records th button")) delete o.dataset.dir;
-    b.dataset.dir = up ? "up" : "down";
-    const key = r => r.cells[i].textContent.trim().toLowerCase();
-    rows.sort((a, c) => key(a).localeCompare(key(c), undefined, {numeric: true}) * (up ? 1 : -1));
-    const body = document.querySelector("#records tbody");
-    for (const r of rows) body.appendChild(r);
-  });
+  document.getElementById('matches').textContent = visible + ' of ' + records.length + ' traits';
+  document.getElementById('none').hidden = visible !== 0;
 }
+function sortCards() {
+  const key = order.value;
+  const sorted = records.slice().sort((a, b) =>
+    a.dataset[key].localeCompare(b.dataset[key]) || a.dataset.name.localeCompare(b.dataset.name));
+  if (sorted.some((card, i) => list.children[i] !== card)) list.replaceChildren(...sorted);
+  update();
+}
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('input', update);
+order.addEventListener('change', sortCards);
+form.addEventListener('reset', () => requestAnimationFrame(() => { sortCards(); search.focus(); }));
+window.addEventListener('pageshow', sortCards);
+form.hidden = false;
+update();
 </script>
 </body>
 </html>

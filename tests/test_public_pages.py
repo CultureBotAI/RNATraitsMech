@@ -1,0 +1,98 @@
+"""Release checks for the Pages catalogue, its evidence boundary and the shared facets."""
+
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+from rnatraitsmech import docs, render
+from rnatraitsmech.paths import PACKAGE_DIR, PAGES_DIR
+
+
+def test_public_citations_keep_credit_without_source_text_or_review_notes(monkeypatch):
+    item = {"reference": "PMID:123", "reference_title": "A credited study",
+            "snippet": "VERBATIM SOURCE", "explanation": "The curator explains the scope.",
+            "full_text_request": {"reason": "PRIVATE REQUEST"}}
+    data = {"name": "RNA <example>", "id": "rnatraitsmech:test", "trait_axis": "STRUCTURE",
+            "status": "PROPOSED", "description": "Curated definition", "description_evidence": [item],
+            "sequence_features": [{"preferred_term": "loop", "evidence": [item]}],
+            "datasets": [{"title": "Example", "url": "https://example.org", "evidence": [item],
+                          "files": ["PRIVATE DATA"]}], "curation_history": [{"description": "INTERNAL"}]}
+    before = deepcopy(data)
+    monkeypatch.setattr(render, "iter_records", lambda: [Path("example.yaml")])
+    monkeypatch.setattr(render, "load", lambda _: data)
+    monkeypatch.setattr(render, "cached_meta", lambda _: pytest.fail("public build consulted local cache"))
+    pages = render.build(public=True)
+    assert data == before
+    html = pages[PAGES_DIR / "records/example.html"]
+    for private in ("VERBATIM SOURCE", "PRIVATE REQUEST", "PRIVATE DATA", "INTERNAL", "<blockquote"):
+        assert private not in "".join(pages.values())
+    assert "A credited study" in html and "The curator explains the scope." in html
+    assert "https://pubmed.ncbi.nlm.nih.gov/123" in html
+    for name in ("home.html", "index.html"):
+        catalogue = pages[PAGES_DIR / name]
+        assert "RNA &lt;example&gt;" in catalogue and "RNA <example>" not in catalogue
+        assert 'data-content="+-+"' in catalogue
+        assert 'data-content-filter="datasets"' in catalogue
+
+
+def test_record_wide_citations_are_searchable_and_counted_once(monkeypatch):
+    evidence = {"reference": "PMID:123", "snippet": "REVIEW ONLY"}
+    other = {**evidence, "reference": "PMID:456", "explanation": "Also relevant."}
+    data = {"name": "Loop", "id": "rnatraitsmech:test", "trait_axis": "STRUCTURE",
+            "status": "PROPOSED", "description": "Curated definition",
+            "description_evidence": [evidence], "evidence": [evidence, other]}
+    monkeypatch.setattr(render, "iter_records", lambda: [Path("loop.yaml")])
+    monkeypatch.setattr(render, "load", lambda _: data)
+    monkeypatch.setattr(render, "cached_meta", lambda _: None)
+    for public in (True, False):
+        pages = render.build(public=public)
+        detail = pages[PAGES_DIR / "records/loop.html"]
+        assert "https://pubmed.ncbi.nlm.nih.gov/456" in detail
+        assert "Also relevant." in detail
+        assert ("REVIEW ONLY" in detail) == (not public)
+        for name in (("index.html", "home.html") if public else ("index.html",)):
+            catalogue = pages[PAGES_DIR / name]
+            assert "PMID:456" in catalogue and "2 publications" in catalogue
+            assert 'data-content="-+-"' in catalogue
+
+
+def test_catalogue_covers_all_native_records_and_pinned_assets():
+    pages = render.build(public=True)
+    records = render.iter_records()
+    assert records
+    for path in records:
+        slug = path.stem
+        assert f'href="records/records/{slug}.html"' in pages[PAGES_DIR / "home.html"]
+        assert f'href="records/{slug}.html"' in pages[PAGES_DIR / "index.html"]
+        record = pages[PAGES_DIR / f"records/{slug}.html"]
+        assert render.load(path)["id"] in record
+        assert 'href="../../guide/#source-credits"' in record
+        assert "<blockquote" not in record
+    for name in ("record-facets.css", "record-facets.js"):
+        assert pages[PAGES_DIR / name].encode() == (PACKAGE_DIR / "claw_facets" / name).read_bytes()
+
+
+def test_local_review_keeps_original_evidence():
+    pages = render.build()
+    assert PAGES_DIR / "home.html" not in pages
+    assert "<blockquote>" in pages[PAGES_DIR / "records/gnra_tetraloop.html"]
+
+
+def test_duplicate_stems_cannot_silently_overwrite_detail_pages(monkeypatch):
+    monkeypatch.setattr(render, "iter_records", lambda: [Path("one/a.yaml"), Path("two/A.yaml")])
+    monkeypatch.setattr(render, "load", lambda path: {"id": str(path), "trait_axis": "STRUCTURE"})
+    with pytest.raises(ValueError, match="Duplicate record"):
+        render.build(public=True)
+
+
+@pytest.mark.parametrize("file", [
+    "observations.json", "records/export.zip", "assets/private.tsv", "data/traits/sample.yaml",
+    "references_cache/ref.pdf", "records/records/test.html",
+])
+def test_unexpected_public_files_or_excerpts_block_upload(tmp_path, file):
+    dest = tmp_path / file
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text("<blockquote>PRIVATE QUOTATION</blockquote>", encoding="utf-8")
+    with pytest.raises(ValueError, match="Pages"):
+        docs.check_public_files(tmp_path)

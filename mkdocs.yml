@@ -32,7 +32,6 @@ theme:
         name: Light mode
   features:
     - content.code.copy
-    - navigation.instant
     - navigation.tracking
     - navigation.top
     - search.suggest
@@ -56,7 +55,8 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
 
 nav:
-  - Home: index.md
+  - Home: index.html
+  - Guide: guide.md
   - The domain: DOMAIN.md
   - Roadmap: ROADMAP.md
   - X-Mech preparation: XMECH.md
