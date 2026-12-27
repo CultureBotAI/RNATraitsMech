@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: xmech-preparation
+  path: scripts/.vendored_canon_ref
+session:
+  id: 2026-12-27T091016Z-claude-code-2bf7fd
+  timestamp: '2026-12-27T09:10:16Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5-6
+    agent_tool: claude-code
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/1
+events:
+- type: EDIT
+  outcome: changed
+  summary: Install the 22 governed files at CLAW's admission commit
+  details: Moved the pin to 60734fd06a2e83d7d362b580685ebc9031e1615b, the commit that CLAW pull request
+    1529 seals. CLAW's synchronizer updated the checker, which now retries temporary server errors, and
+    added the three tests that only fleet members carry. raw.githubusercontent.com kept answering 503,
+    so scripts/adhoc/install_governed_files.py answered the same URLs from Git objects; every file matched
+    its digest in the manifest and a second run planned no changes. The hosted check no longer uses the
+    candidate route. verify-preparation accepts a pin that CLAW's main contains or seals. It refused this
+    pin against CLAW's main of today and accepted it against a scratch copy with pull request 1529 squashed
+    onto main. Only vendored_sync is enabled; no trait record changed.

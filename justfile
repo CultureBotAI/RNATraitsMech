@@ -296,7 +296,7 @@ verify-family-interval *args:
 
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
-    bash scripts/check_vendored_sync.sh --candidate
+    bash scripts/check_vendored_sync.sh
 
 # Read an isolated CLAW source checkout with its own Python environment.
 verify-preparation checkout interpreter:

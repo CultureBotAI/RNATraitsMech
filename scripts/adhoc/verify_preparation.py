@@ -6,6 +6,7 @@ from the checkout's Git objects at the pin. Print the inventory. Never
 install or register anything.
 """
 
+import hashlib
 import json
 import os
 import subprocess
@@ -16,6 +17,8 @@ from rnatraitsmech.paths import repo_root
 
 KEY = "rnatraitsmech"
 TEMPLATE = Path("registry/preparation/mech-template.json")
+CLAW_GOVERNANCE = "src/kg_microbe_governance"
+DECLARATION = f"{CLAW_GOVERNANCE}/releases/rnatraitsmech-infrastructure-admission-v1.json"
 
 
 def read_proposal(path: Path, version_key: str) -> dict:
@@ -39,20 +42,37 @@ def git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30)
 
 
-def check_merged(claw: Path, pin: str) -> None:
-    """GitHub also serves files from unmerged pull requests, so ask Git."""
+def check_accepted(claw: Path, pin: str) -> None:
+    """GitHub also serves files from unmerged pull requests, so ask Git.
+
+    A later pin is a commit on CLAW's main. The admission commit is not, so main
+    must seal it together with the digest of its file manifest.
+    """
+    main = "refs/remotes/origin/main"
     try:
-        git(claw, "merge-base", "--is-ancestor", pin, "refs/remotes/origin/main")
+        git(claw, "merge-base", "--is-ancestor", pin, main)
+        return
     except subprocess.CalledProcessError:
-        raise ValueError(f"{pin} is not on CLAW's main branch, or the checkout needs a fetch") from None
+        pass
+    try:
+        sealed = json.loads(git(claw, "show", f"{main}:{DECLARATION}"))
+        manifest = git(claw, "show", f"{pin}:{CLAW_GOVERNANCE}/vendored_artifacts.json")
+    except subprocess.CalledProcessError:
+        raise ValueError(
+            f"CLAW's main neither contains nor seals {pin}, or the checkout needs a fetch"
+        ) from None
+    digest = hashlib.sha256(manifest).hexdigest()
+    found = sealed["consumer"]["key"], sealed["source_ref"], sealed["source_manifest_sha256"]
+    if found != (KEY, pin, digest):
+        raise ValueError(f"CLAW's main seals another commit or manifest for {KEY}, not {pin}")
 
 
-def check_native_paths(root: Path, item: dict) -> None:
-    """The candidate entry must describe files that exist here."""
-    for path in item["schema_paths"]:
+def check_native_paths(root: Path, mech) -> None:
+    """The fleet entry must describe files that exist here."""
+    for path in mech.schema_paths:
         if not (root / path).is_file():
             raise ValueError(f"CLAW names a missing schema: {path}")
-    for pattern in item["record_globs"]:
+    for pattern in mech.record_globs:
         if not any(root.glob(pattern)):
             raise ValueError(f"No record matches CLAW's pattern: {pattern}")
 
@@ -70,7 +90,7 @@ def pinned_source(claw: Path, pin: str, raw_url):
 
 
 def verify(root: Path, pin: str) -> None:
-    from kg_microbe_governance import candidates
+    from kg_microbe_fleet import load_fleet_manifest
     from kg_microbe_governance.artifacts.scripts import check_vendored_sync as governance
     from kg_microbe_skills import template
 
@@ -79,7 +99,7 @@ def verify(root: Path, pin: str) -> None:
         raise ValueError("Run with the coordinator checkout at scripts/.vendored_canon_ref")
     if git(claw, "status", "--porcelain", "--", "src", "plugins"):
         raise ValueError("Use a clean coordinator checkout")
-    check_merged(claw, pin)
+    check_accepted(claw, pin)
     baseline = template.check_baseline(claw)
     config = read_proposal(root / TEMPLATE, "schema_version")
     names = template.component_names(baseline)
@@ -87,17 +107,18 @@ def verify(root: Path, pin: str) -> None:
     if config["source_ref"] != pin or config["repository"] != KEY or "native_identity" in config:
         raise ValueError("Wrong template identity or source pin")
 
-    item = candidates.load_candidates().get(KEY)
-    if item is None:
-        raise ValueError(f"CLAW {pin} does not register {KEY} as a candidate")
-    check_native_paths(root, item)
+    mech = load_fleet_manifest().get(KEY)
+    enabled = {name for name, capability in mech.capabilities.items() if capability.is_enabled}
+    if enabled != {"vendored_sync"}:
+        raise ValueError(f"CLAW {pin} enables more than the shared files: {sorted(enabled)}")
+    check_native_paths(root, mech)
     fetch = pinned_source(claw, pin, governance.raw_url)
-    count, problems = governance.check_repository(root, KEY, fetch=fetch, candidate=True)
+    count, problems = governance.check_repository(root, KEY, fetch=fetch)
     if problems:
         raise ValueError("Shared files differ from CLAW:\n" + "\n".join(problems))
 
     print(f"CLAW {pin}, baseline {baseline['baseline_version']}, {len(baseline['sources'])} sources")
-    print(f"{len(item['capabilities'])} inactive capabilities, {len(names)} template decisions")
+    print(f"{len(mech.capabilities) - 1} inactive capabilities, {len(names)} template decisions")
     print(f"{count} shared files match")
 
 

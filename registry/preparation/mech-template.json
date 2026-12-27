@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "rnatraitsmech",
-  "source_ref": "1e99937d17560ce5e750aa01514573373af578d6",
+  "source_ref": "60734fd06a2e83d7d362b580685ebc9031e1615b",
   "components": {
     "skill:curate-yaml-record": {
       "action": "defer",
