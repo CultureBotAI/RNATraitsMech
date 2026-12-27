@@ -37,6 +37,21 @@ The validators compare ontology identifiers, labels and quoted text with
 their sources. A person still needs to assess whether the evidence supports
 the claim. Reference files stay in the ignored local cache.
 
+### Build the site
+
+`just docs-build` renders the public catalogue, record summaries, guides and
+schemas under `site/`. Serve that directory locally with
+`python3 -m http.server --bind 127.0.0.1 --directory site`.
+The public build links to publications and includes curator explanations.
+The local `just render` preview retains source quotations for review.
+Keep pilot observations, publication files and data bundles outside Pages.
+
+The cards and filters use the [CLAW record content component](https://github.com/CultureBotAI/culturebotai-claw/blob/1e99937d17560ce5e750aa01514573373af578d6/docs/guides/RECORD_CONTENT_FACETS.md).
+Its five pinned files live under `src/rnatraitsmech/claw_facets/`.
+The build checks their release hashes. Run
+`node scripts/adhoc/check_pages_browser.cjs` with Node 22, Playwright and
+Chrome installed to exercise the built pages under the project URL prefix.
+
 ## How it fits X-Mech
 
 [MechMaker](https://github.com/monarch-initiative/mechmaker) supplies the

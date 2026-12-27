@@ -22,11 +22,11 @@ domains:
   - biomedical
   - genomics
 record_type: a reusable RNA trait class
-record_count: 3
-record_count_date: 2026-12-25
+record_count: 4
+record_count_date: 2026-12-26
 record_count_source:
   path: data/traits
-  pattern: "*.yaml"
+  pattern: "**/*.yaml"
 record_identifier_policy: >-
   Each class has a stable rnatraitsmech UUID. External identifiers
   belong to descriptive terms or evidenced mappings.
