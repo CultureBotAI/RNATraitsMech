@@ -1,10 +1,10 @@
-# RNATraitsMech
+# A guide to RNA traits
 
 RNATraitsMech describes reusable RNA sequence, structure and function traits. Each record explains how to recognize the trait and cites evidence for its definition.
 
 [Browse the RNA traits](records/index.html) · [See current counts and review status](corpus.md)
 
-**These records are proposals awaiting human review.** Follow the
+**Proposed records await human review.** Follow the
 [scientific review](https://github.com/CultureBotAI/RNATraitsMech/issues/3)
 or [read the publication roadmap](ROADMAP.md).
 
@@ -35,10 +35,13 @@ The repository contains the [original YAML records](https://github.com/CultureBo
 Run `just export` in a checkout to generate the [other formats](downloads.md).
 Download the [merged LinkML schema](schema/rnatraitsmech.yaml) or [JSON Schema](schema/rnatraitsmech.schema.json) directly.
 
-## What the checks do not check
+## Evidence and review
 
 The validators check identifiers, citations and quoted passages.
-People assess whether the evidence supports each definition.
+People assess whether the evidence supports each definition. This site
+links to the cited publications and shows the curators' explanations.
+Source excerpts, pilot observations and data bundles stay outside the
+published site while [source review](https://github.com/CultureBotAI/RNATraitsMech/issues/4) continues.
 
 ## Contribute and cite
 

@@ -1,4 +1,4 @@
-// 2026-12-26, #54. Check the local Pages build under its project prefix.
+// 2026-12-26, #54, #65, #66. Check the local Pages build under its project prefix.
 // Run after just docs-build with Node 22, Playwright and installed Chrome.
 // node scripts/adhoc/check_pages_browser.cjs prints observed catalogue
 // sizes and fails on missing evidence, broken navigation or horizontal overflow.
@@ -15,6 +15,7 @@ assert(records.includes("uncg_tetraloop"));
 
 async function check(browser, width, colorScheme, javaScriptEnabled) {
   const page = await browser.newPage({ viewport: { width, height: 840 }, colorScheme, javaScriptEnabled });
+  page.setDefaultTimeout(7000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
@@ -47,11 +48,28 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     });
     // White on indigo has a 6.9:1 contrast ratio per just site-check.
     assert.deepEqual(colors, ["rgb(64, 81, 181)", "rgb(255, 255, 255)"]);
+    for (const href of await page.locator("a[href]").evaluateAll(links => links.map(a => a.href))) {
+      const url = new URL(href);
+      if (url.origin !== new URL(base).origin) continue;
+      assert(href.startsWith(base), "Link leaves project path: " + href);
+      const rel = decodeURIComponent(url.pathname.slice(new URL(base).pathname.length));
+      assert(fs.statSync(path.resolve(root, rel, rel.endsWith("/") || !rel ? "index.html" : "")).isFile(), href);
+    }
   }
   await page.goto(base);
   await fits();
+  const rows = page.locator("#records article");
+  assert.equal(await rows.count(), records.length);
+  assert.equal(await page.locator(".mech-content-strip").count(), records.length);
+  if (javaScriptEnabled) {
+    await page.locator("#filter").fill("PMID:24079463");
+    assert.equal(await page.locator("#records article:visible").count(), 1);
+    await page.locator("#filter").fill("");
+  }
+  if (process.env.RNA_PREVIEW) {
+    await page.screenshot({path: path.join(process.env.RNA_PREVIEW, 'rna-' + width + '.png'), fullPage: true});
+  }
   await page.getByRole("link", {name: "Browse the RNA traits"}).click();
-  const rows = page.locator("#records tbody tr");
   await rows.first().waitFor();
   assert.equal(await rows.count(), records.length);
   await fits();
@@ -59,11 +77,29 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     const filter = page.locator("#filter");
     await filter.fill("<b>UNCG</b>");
     assert(await page.locator("#none").isVisible());
-    assert.equal(await page.locator("#records tbody tr:visible").count(), 0);
-    await filter.fill("uncg");
-    assert.equal(await page.locator("#records tbody tr:visible").count(), 1);
+    const visible = page.locator("#records article:visible");
+    assert.equal(await visible.count(), 0);
+    await filter.fill("uncg tetraloop");
+    assert.equal(await visible.count(), 1);
     await filter.press("Escape");
-    assert.equal(await page.locator("#records tbody tr:visible").count(), records.length);
+    assert.equal(await visible.count(), records.length);
+    await filter.fill("rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0");
+    assert.match(await visible.locator("h2").innerText(), /UNCG tetraloop/);
+    await filter.fill("");
+    await page.locator("#content summary").press("Enter");
+    await page.locator('[data-content-filter="datasets"]').selectOption("present");
+    await page.locator("#axis").selectOption("STRUCTURE");
+    assert.equal(await visible.count(), 0);
+    await page.locator("#axis").selectOption("SEQUENCE_STRUCTURE");
+    assert(await visible.locator('a[href$="/uncg_tetraloop.html"]').isVisible());
+    await fits();
+    await page.locator('button[type="reset"]').click();
+    await page.waitForFunction(n => document.querySelectorAll("article:not([hidden])").length === n,
+                               records.length);
+    await page.locator("#order").selectOption("category");
+    assert.equal(await visible.count(), records.length);
+  } else {
+    assert.equal(await page.locator("#filters").isVisible(), false);
   }
   for (const slug of records) {
     const link = page.locator('#records a[href="records/' + slug + '.html"]');
@@ -72,12 +108,18 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     await page.locator("header .id").waitFor();
     assert.equal(await page.locator("header h1").innerText(), name);
     assert.match(await page.locator("header .id").innerText(), /^rnatraitsmech:/);
+    assert.equal(await page.locator("blockquote").count(), 0);
+    assert(await page.locator(".lead-quotes a").first().isVisible());
     await page.locator(".lead-quotes summary").press("Enter");
-    assert(await page.locator(".lead-quotes blockquote").first().isVisible());
+    assert.equal(await page.locator(".lead-quotes a").first().isVisible(), false);
+    await page.locator(".lead-quotes summary").press("Enter");
     const source = page.locator(".lead-quotes a").first();
     const pmid = (await source.innerText()).match(/^PMID:(\d+)$/);
     assert(pmid && (await source.getAttribute("href")).includes(pmid[1]));
     await fits();
+    if (process.env.RNA_PREVIEW && slug === "uncg_tetraloop") {
+      await page.screenshot({path: path.join(process.env.RNA_PREVIEW, 'record-' + width + '.png'), fullPage: true});
+    }
     await page.locator("header nav a").first().press("Enter");
     await rows.first().waitFor();
   }
@@ -90,7 +132,8 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
   const browser = await chromium.launch({channel: "chrome"});
   try {
     await check(browser, 320, "light", true);
-    await check(browser, 1280, "dark", true);
+    await check(browser, 1280, "light", true);
+    await check(browser, 768, "dark", true);
     await check(browser, 390, "light", false);
   } finally {
     await browser.close();

@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-<nav><a href="../index.html">{{ site.title }}</a></nav>
+<nav><a href="../index.html">← All RNA traits</a>{% if public %} · <a href="../../guide/">Guide</a> · <a href="https://culturebotai.github.io/mechs/">X-Mech</a>{% endif %}</nav>
 <h1>{{ record.data.name }}</h1>
 <p class="meta">
 {%- if record.data.id and record.data.id | curie_url %}<a class="id" href="{{ record.data.id | curie_url }}">{{ record.data.id }}</a>
@@ -25,7 +25,7 @@
 {%- if record.data.description %}
 <p class="lead">{{ record.data.description }}</p>
 {%- if body.description_evidence %}
-<details class="lead-quotes"><summary>Sources for this description: {{ body.description_quotes }} quote{{ "" if body.description_quotes == 1 else "s" }}</summary>{{ body.description_evidence }}</details>
+<details class="lead-quotes"{% if public %} open{% endif %}><summary>Evidence for this definition ({{ body.description_quotes }})</summary>{{ body.description_evidence }}</details>
 {%- endif %}
 {%- endif %}
 {%- if record.data.synonyms %}

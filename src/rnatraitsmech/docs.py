@@ -13,8 +13,8 @@ Generated, and not committed:
   docs/downloads.md  the files the export writes, in the formats conf/export.yaml
                      names, linked to the latest release when releases attach them
   docs/schema/       the schema with imports merged, and as JSON Schema
-  docs/records/      the record browser, rendered fresh, when the Mech has one,
-                     with its query page's data under docs/records/data/
+  docs/index.html    public catalogue landing page
+  docs/records/      attributed summaries and the searchable record browser
 
 Colors and light or dark mode come from conf/site.yaml: `build` and `serve`
 write .mkdocs.site.yml, which inherits mkdocs.yml and replaces its palette.
@@ -123,21 +123,16 @@ def generate() -> None:
     records = DOCS / "records"
     shutil.rmtree(records, ignore_errors=True)
     if (PACKAGE_DIR / "render.py").exists():
-        # pages/ is a local preview and not committed. Rendering here means the
-        # browser exists even before the first record, and always matches them.
+        # Build directly from the current records. The local preview can contain
+        # source quotations, cache details and other material outside Pages scope.
         from .render import build as render_browser
-        from .render import has_query_page
 
-        for path, text in render_browser().items():
+        pages = render_browser(public=True)
+        (DOCS / "index.html").write_text(pages.pop(PAGES_DIR / "home.html"), encoding="utf-8")
+        for path, text in pages.items():
             out = records / path.relative_to(PAGES_DIR)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(text, encoding="utf-8")
-        if has_query_page():  # the browser's own rule, so the data come only with the page
-            from . import query
-
-            _, problems = query.build(records / "data")
-            if problems:
-                raise SystemExit("query page: " + "; ".join(problems))
 
     stats = compute()
     rows = "\n".join(
@@ -190,8 +185,38 @@ def build() -> int:
     result = subprocess.run(cmd, cwd=REPO_ROOT)
     if result.returncode != 0:
         return result.returncode
+    check_public_files(SITE)
     print(f"Built the site in {SITE.relative_to(REPO_ROOT)}/.")
     return 0
+
+
+def check_public_files(root: Path) -> None:
+    """Check the actual Pages artifact before upload (#4, #65)."""
+    allowed = {
+        "schema/" + SLUG + ".yaml",
+        "schema/" + SLUG + ".schema.json",
+        "search/search_index.json",
+        "sitemap.xml",
+        "sitemap.xml.gz",
+    }
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"Pages contains a symbolic link: {path.name}")
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative in allowed:
+            continue
+        if relative.startswith("assets/") and path.suffix in {".js", ".css", ".map", ".png"}:
+            continue
+        if path.suffix == ".html":
+            if relative.startswith("records/") and "<blockquote" in path.read_text(encoding="utf-8"):
+                raise ValueError(f"Pages contains a record quotation: {relative}")
+            continue
+        if relative in {"records/style.css", "records/catalogue.css",
+                        "records/record-facets.js", "records/record-facets.css"}:
+            continue
+        raise ValueError(f"Unexpected file in Pages build: {relative}")
 
 
 def main(argv: list[str] | None = None) -> int:

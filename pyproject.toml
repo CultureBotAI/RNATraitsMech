@@ -91,3 +91,7 @@ extend-exclude = [
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Byte-identical CLAW component. Its vector length check runs before zip.
+"src/rnatraitsmech/claw_facets/facets.py" = ["B905"]

@@ -39,5 +39,5 @@ map: false
 
 # Footer text on every browser page.
 footer: >-
-  AI-curated. Validation checks that citations exist, quotes are exact and
-  ontology terms are real. It does not check that the science is right.
+  Curators check each definition against the cited sources.
+  A proposed record awaits human review.
