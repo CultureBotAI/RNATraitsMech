@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Verify the ATtRACT pilot against the authors' RNAcompete report.
+verify-attract *args:
+    uv run python -m scripts.adhoc.verify_attract "$@"
+
 # Cross-check three manual catalogue lookups against private primary sources.
 verify-catalogue-sources *args:
     uv run python -m scripts.adhoc.verify_catalogue_sources "$@"
