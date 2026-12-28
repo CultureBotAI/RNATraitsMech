@@ -19,19 +19,22 @@ experiment, expression measurement or evidence of a shared function.
    not estimate family size.
 2. Open the four catalogue entries below and check their precursor
    aliases against the linked miRBase hairpins. The P numbers and the
-   miRBase suffixes follow different naming systems.
+   miRBase suffixes follow different naming systems. Verify the
+   chromosome, strand and 5p alias on each MirGeneDB page. The
+   star designation follows MirGeneDB. “No alias” describes the
+   missing field in its GFF, even if miRBase lists a candidate.
 3. Follow the miRBase mature record to its hairpins. In this sample
    the same mature record links to two distinct hairpins within each
    species. Count those links separately while retaining one mature
    accession per species. Avoid assigning a read or a functional claim
    to a particular locus from that accession alone.
 
-| Assembly | MirGeneDB locus | miRBase hairpin | miRBase mature 3p |
-|---|---|---|---|
-| Human hg38 | [Hsa-Mir-1-P1](https://www.mirgenedb.org/show/hsa/Mir-1-P1) | [MI0000437](https://www.mirbase.org/hairpin/MI0000437) | [MIMAT0000416](https://mirbase.org/mature/MIMAT0000416?acc=MIMAT0000416) |
-| Human hg38 | [Hsa-Mir-1-P3](https://www.mirgenedb.org/show/hsa/Mir-1-P3) | [MI0000651](https://www.mirbase.org/hairpin/MI0000651) | [MIMAT0000416](https://mirbase.org/mature/MIMAT0000416?acc=MIMAT0000416) |
-| Mouse mm10 | [Mmu-Mir-1-P1](https://www.mirgenedb.org/show/mmu/Mir-1-P1) | [MI0000652](https://www.mirbase.org/hairpin/MI0000652) | [MIMAT0000123](https://mirbase.org/mature/MIMAT0000123?acc=MIMAT0000123) |
-| Mouse mm10 | [Mmu-Mir-1-P3](https://www.mirgenedb.org/show/mmu/Mir-1-P3) | [MI0000139](https://www.mirbase.org/hairpin/MI0000139) | [MIMAT0000123](https://mirbase.org/mature/MIMAT0000123?acc=MIMAT0000123) |
+| Assembly | MirGeneDB locus | Chromosome and strand | miRBase hairpin | MirGeneDB 5p star alias | miRBase mature 3p |
+|---|---|---|---|---|---|
+| Human hg38 | [Hsa-Mir-1-P1](https://www.mirgenedb.org/show/hsa/Mir-1-P1) | chr18 − | [MI0000437](https://www.mirbase.org/hairpin/MI0000437) | No alias | [MIMAT0000416](https://mirbase.org/mature/MIMAT0000416?acc=MIMAT0000416) |
+| Human hg38 | [Hsa-Mir-1-P3](https://www.mirgenedb.org/show/hsa/Mir-1-P3) | chr20 + | [MI0000651](https://www.mirbase.org/hairpin/MI0000651) | [MIMAT0031892](https://www.mirbase.org/mature/MIMAT0031892) | [MIMAT0000416](https://mirbase.org/mature/MIMAT0000416?acc=MIMAT0000416) |
+| Mouse mm10 | [Mmu-Mir-1-P1](https://www.mirgenedb.org/show/mmu/Mir-1-P1) | chr18 − | [MI0000652](https://www.mirbase.org/hairpin/MI0000652) | [MIMAT0017047](https://www.mirbase.org/mature/MIMAT0017047) | [MIMAT0000123](https://mirbase.org/mature/MIMAT0000123?acc=MIMAT0000123) |
+| Mouse mm10 | [Mmu-Mir-1-P3](https://www.mirgenedb.org/show/mmu/Mir-1-P3) | chr2 + | [MI0000139](https://www.mirbase.org/hairpin/MI0000139) | [MIMAT0016979](https://www.mirbase.org/mature/MIMAT0016979) | [MIMAT0000123](https://mirbase.org/mature/MIMAT0000123?acc=MIMAT0000123) |
 
 ### Keep the provider's arm and role labels
 

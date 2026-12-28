@@ -83,6 +83,13 @@ def test_duplicate_and_missing_rows(index):
         pilot.summarize("".join(rows), "hsa")
 
 
+@pytest.mark.parametrize("species", ["hsa", "mmu"])
+def test_unrelated_star_without_alias_is_not_an_accession_collision(species):
+    extra = f"chr1\t.\tmiRNA\t1\t20\t.\t+\t.\tID={species.capitalize()}-Mir-99999-P9_5p*\n"
+    source = snapshot(species)
+    assert pilot.summarize(source + extra, species) == pilot.summarize(source, species)
+
+
 @pytest.mark.parametrize("alias", ["MIMAT0000416", "MIMAT0000123", "MI0000437", "MIMAT0031892"])
 def test_reused_alias_outside_selection(alias):
     extra = "chr1\t.\tmiRNA\t1\t20\t.\t+\t.\tID=Hsa-Mir-1-P2_3p;Alias="
