@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: catalogue-sources
+  path: curation/CATALOGUE_SOURCES.md
+session:
+  id: 2026-12-28T195703Z-codex-fff495
+  timestamp: '2026-12-28T19:57:03Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/103
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/104
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/105
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/102
+events:
+- type: EDIT
+  outcome: changed
+  summary: Strengthen the three offline catalogue checks after adversarial review.
+  details: Neon xhigh recommended merge and raised three checks. Require distinct pinned flank distances,
+    a significant control and the three actual RNA and SAM chain pairs in 2QWY. M5 passed 82 focused tests
+    and reproduced the original assessment byte for byte.

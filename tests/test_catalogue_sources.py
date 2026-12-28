@@ -24,6 +24,9 @@ def test_family_lookup_does_not_assert_structure_assignment():
 
 @pytest.mark.parametrize("line", [
     REGION.replace("1xyz", "2qWy"),
+    REGION.replace("1xyz", "2qwy").replace("000000\t1", "000000\t0"),
+    REGION.replace("RF00162", "RF00521"),
+    REGION.replace("000000\t1", "000000\t2"),
     REGION.replace("RF00162", "RF00521").replace("000000\t1", "000000\t0"),
     REGION.replace("\tA", ""),
     REGION.replace("1xyz", "???"),
@@ -35,8 +38,12 @@ def test_recheck_even_insignificant_or_unexpected_mapping(line):
 
 
 def test_require_positive_control():
+    insignificant = REGION.replace("000000\t1", "000000\t0")
     with pytest.raises(ValueError, match="control"):
         pilot.rfam_check(SYMBOLS, REGION.replace("RF00162", "RF99999"))
+    with pytest.raises(ValueError, match="significant"):
+        pilot.rfam_check(SYMBOLS, insignificant)
+    assert pilot.rfam_check(SYMBOLS, REGION + insignificant)["RF00162_rows"] == 2
 
 
 def test_orientation_and_degenerate_geometry():
@@ -53,17 +60,34 @@ def test_orientation_and_degenerate_geometry():
 
 
 def test_flank_distances_and_rejected_controls(monkeypatch):
-    # Synthetic ring centers lie on the x axis. Glycosidic bonds point to one side.
+    # Distinct synthetic contact lengths expose swapped atom lookups.
     monkeypatch.setattr(pilot.atlas, "map_loop", lambda *_: ([{"base": "G"}, {"base": "C"}], 159))
+    contact_x = {
+        ("G", "O6"): 0.1, ("C", "N4"): 2.937,
+        ("G", "N1"): 0.2, ("C", "N3"): 2.948,
+        ("G", "N2"): 0.3, ("C", "O2"): 2.837,
+    }
     sites = []
     for base, label, x, extras in [("G", "48", 0, ["O6", "N2"]), ("C", "53", 3, ["N4", "O2"])]:
         for atom in [*pilot.RINGS[base].split(), *extras, "C1'"]:
             y = int(atom == "C1'")
-            sites.append(["1", "A", label, base, atom, "1", str(x), str(y), "0"])
+            coord = contact_x.get((base, atom), x)
+            sites.append(["1", "A", label, base, atom, "1", str(coord), str(y), "0"])
     monkeypatch.setattr(pilot.atlas, "rows", lambda *_: sites)
     units = ["first", "last"]
     result = pilot.flank_geometry({}, units)
-    assert result["heavy_atom_distances_angstrom"] == {"O6-N4": 3, "N1-N3": 3, "N2-O2": 3}
+    assert result["heavy_atom_distances_angstrom"] == {"O6-N4": 2.837, "N1-N3": 2.748, "N2-O2": 2.537}
+    for atom in ("N4", "N3", "O2"):
+        site = next(row for row in sites if row[3:5] == ["C", atom])
+        old = site[6]
+        site[6] = "30"
+        with pytest.raises(ValueError, match="contacts"):
+            pilot.flank_geometry({}, units)
+        site[6] = old
+    sites[-1][5] = "0"
+    with pytest.raises(ValueError, match="occupancy"):
+        pilot.flank_geometry({}, units)
+    sites[-1][5] = "1"
     sites[-1][7] = "-1"
     with pytest.raises(ValueError, match="cis"):
         pilot.flank_geometry({}, units)
@@ -99,7 +123,11 @@ def model():
         "label_seq_id auth_seq_id label_atom_id label_alt_id occupancy type_symbol Cartn_x Cartn_y Cartn_z"
     )
     sites = [f"1 A A 1 G {i} {i} N1 . 1 N {i} 0 0" for i in range(1, 53)]
-    sites.append("1 A H 5 SAM . 100 O1 . 1 O 1 2.58 0")
+    sites.extend([
+        "1 B B 1 A 1 1 N1 . 1 N 0 0 0", "1 C C 1 A 1 1 N1 . 1 N 0 0 0",
+        "1 B K 5 SAM . 300 O1 . 1 O 0 0 0", "1 C O 5 SAM . 500 O1 . 1 O 0 0 0",
+        "1 A H 5 SAM . 100 O1 . 1 O 1 2.58 0",
+    ])
     columns = zip(*(line.split() for line in sites), strict=True)
     for field, values in zip(fields.split(), columns, strict=True):
         cif["_atom_site." + field] = list(values)
@@ -111,6 +139,7 @@ def model():
     ("_pdbx_audit_revision_history.minor_revision", "1"),
     ("_citation.pdbx_database_id_PubMed", "6197186"),
     ("_citation.id", "secondary"),
+    ("_entity_poly.type", "polypeptide(L)"),
     ("_atom_site.label_comp_id", "SAH"),
     ("_atom_site.label_asym_id", "K"),
     ("_atom_site.auth_asym_id", "B"),
@@ -125,6 +154,37 @@ def test_structure_identity_and_contact(key, bad):
     cif[key][-1] = bad
     with pytest.raises(ValueError):
         pilot.sam_structure(cif)
+
+
+@pytest.mark.parametrize("column, bad", [
+    ("label_seq_id", "53"), ("label_seq_id", "2"), ("label_entity_id", "2"),
+    ("label_comp_id", "X"), ("auth_asym_id", "B"), ("label_alt_id", "A"),
+])
+def test_reject_changed_rna_site(column, bad):
+    cif = model()
+    cif["_atom_site." + column][0] = bad
+    with pytest.raises(ValueError):
+        pilot.sam_structure(cif)
+
+
+def test_unexpected_rna_or_ligand_chains():
+    for row in (52, 54):
+        cif = model()
+        cif["_atom_site.label_asym_id"][row] = "Z"
+        with pytest.raises(ValueError, match="inventory"):
+            pilot.sam_structure(cif)
+
+
+@pytest.mark.parametrize("element", ["H", "D"])
+def test_hydrogen_does_not_change_contact(element):
+    cif = model()
+    for key, values in cif.items():
+        if key.startswith("_atom_site."):
+            values.append(values[0])
+    cif["_atom_site.type_symbol"][-1] = element
+    cif["_atom_site.label_atom_id"][-1] = element
+    cif["_atom_site.Cartn_y"][-1] = "2.57"
+    assert pilot.sam_structure(cif)["minimum_heavy_atom_distance_angstrom"] == 2.58
 
 
 def test_new_protein_or_substrate_claim_stops_the_check(tmp_path, monkeypatch):

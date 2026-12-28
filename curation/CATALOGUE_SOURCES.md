@@ -34,6 +34,7 @@ NAKB selected this structure as an exemplar or included it in RNAEQ 1.59.
    48 and 53. Keep the Atlas observation key.
 2. Measure the G-to-C heavy-atom separations in the deposited coordinates.
    O6–N4 is 2.837 Å, N1–N3 is 2.748 Å and N2–O2 is 2.537 Å.
+   The checker requires these three rounded values for this model.
 3. Following the orientation test of [Yang et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC168936/),
    draw an axis from the G ring centroid to the C ring centroid.
    Cross that axis with each C1′-to-base vector (G N9, C N1).
@@ -63,15 +64,19 @@ The catalogue adds a way to find the study and zero additional studies.
 2. On the [SAM-II page](https://riboswitch.ribocentre.org/docs/SAM-II_clan/)
    follow the 2008 citation to [Gilbert et al.](https://pubmed.ncbi.nlm.nih.gov/18204466/)
    and [2QWY](https://www.rcsb.org/structure/2QWY). Verify the primary
-   DOI and PMID in revision 1.2. In model 1 the RNA (label A, entity 1)
-   and SAM (label H, entity 5) share author chain A. The smallest
+   DOI and PMID in revision 1.2. Check the three RNA and SAM label
+   chain pairs A/H, B/K and C/O against author chains A, B and C in
+   model 1. Measure just the A/H copy. The RNA (entity 1) and SAM
+   (entity 5) share author chain A. The smallest
    heavy-atom distance is 2.580 Å. This is a check on that copy of the
    published complex. The paper and structure count as one study.
    The distance alone supplies neither a binding threshold nor an affinity.
 3. Scan every row of Rfam 15.2 `pdb_full_region`, including insignificant
    hits. Use columns 1, 2 and 11 from the [table schema](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/pdb_full_region.sql).
    Match PDB IDs without case sensitivity. Of 21,219 rows, 29 match
-   the SAM-I control RF00162. Zero match RF00521 and zero match 2QWY.
+   the SAM-I control RF00162. All 29 have significance flag 1.
+   Require at least one significant control. Zero match RF00521 and
+   zero match 2QWY across both flags.
    One structure can contribute multiple rows. A missing row cannot
    exclude membership. [Issue #101](https://github.com/CultureBotAI/RNATraitsMech/issues/101)
    tracks the missing chain evidence. Leave the assignment unresolved

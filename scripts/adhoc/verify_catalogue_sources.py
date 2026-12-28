@@ -74,6 +74,9 @@ def flank_geometry(cif: dict, units: list[str]) -> dict:
         raise ValueError("Missing flank atom") from exc
     if not math.isfinite(score) or score <= 0:
         raise ValueError("Recheck the cis orientation")
+    # Rounded regression values for these coordinates, not a hydrogen-bond classifier.
+    if distances != {"O6-N4": 2.837, "N1-N3": 2.748, "N2-O2": 2.537}:
+        raise ValueError("Recheck the three flank contacts")
     return {
         "observation_key": "2R8S/1.3/model-1/entity-1/A/48-53",
         "flanks": [units[0], units[-1]],
@@ -115,6 +118,7 @@ def rfam_check(symbols: str, regions: str) -> dict:
     if symbols.splitlines() != ["RF00162\tSAM", "RF00521\tSAM_alpha"]:
         raise ValueError("Reassess Rfam symbols")
     control = 0
+    significant = 0
     records = regions.splitlines()
     for line in records:
         row = line.split("\t")
@@ -124,9 +128,11 @@ def rfam_check(symbols: str, regions: str) -> dict:
         # Include both significant and insignificant hits. Revisit #101 on any change.
         if row[0] == "RF00521" or row[1].upper() == "2QWY":
             raise ValueError("Reassess the RF00521 or 2QWY mapping")
-        control += row[0] == "RF00162"
-    if not control:
-        raise ValueError("Missing SAM-I positive control")
+        if row[0] == "RF00162":
+            control += 1
+            significant += row[10] == "1"
+    if not significant:
+        raise ValueError("Missing significant SAM-I positive control")
     return {
         "release": "15.2", "region_rows": len(records), "RF00162_rows": control,
         "RF00521_rows": 0, "2QWY_rows": 0, "assignment": "unresolved",
@@ -149,7 +155,12 @@ def sam_structure(cif: dict) -> dict:
     if list(atlas.rows(cif, "entity_poly", "entity_id type")) != [("1", "polyribonucleotide")]:
         raise ValueError("Unexpected RNA entity")
 
-    # One asymmetric-unit copy. Both label chains use author chain A.
+    # Check all three deposited copies. Measure only A/H, which share author chain A.
+    expected = {
+        ("1", "A", "A"), ("1", "B", "B"), ("1", "C", "C"),
+        ("5", "H", "A"), ("5", "K", "B"), ("5", "O", "C"),
+    }
+    copies = set()
     rna, ligand = {}, {}
     sites = atlas.rows(
         cif, "atom_site",
@@ -157,7 +168,11 @@ def sam_structure(cif: dict) -> dict:
         "label_seq_id auth_seq_id label_atom_id label_alt_id occupancy type_symbol Cartn_x Cartn_y Cartn_z",
     )
     for model, auth, chain, entity, base, seq, number, atom, alt, occ, symbol, x, y, z in sites:
-        if model != "1" or chain not in {"A", "H"} or symbol in {"H", "D"}:
+        if model != "1" or symbol in {"H", "D"}:
+            continue
+        if entity in {"1", "5"}:
+            copies.add((entity, chain, auth))
+        if chain not in {"A", "H"}:
             continue
         if auth != "A" or alt != "." or not 0 < float(occ) <= 1:
             raise ValueError("Unexpected chain, alternate or occupancy")
@@ -171,6 +186,8 @@ def sam_structure(cif: dict) -> dict:
         if (seq, atom) in group or not all(map(math.isfinite, coords)):
             raise ValueError("Duplicate atom or nonfinite coordinates")
         group[seq, atom] = coords
+    if copies != expected:
+        raise ValueError("Unexpected RNA or SAM chain inventory")
     if not ligand or {int(seq) for seq, _ in rna} != set(range(1, 53)):
         raise ValueError("Missing RNA or ligand coordinates")
     nearest = min(math.dist(a, b) for a in rna.values() for b in ligand.values())
