@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-measurement
+  path: curation/RMDB_MEASUREMENT.md
+session:
+  id: 2026-12-27T163531Z-codex-8a0478
+  timestamp: '2026-12-27T16:35:31Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/80
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/87
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/4
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check four positions from one RMDB entry against its deposited sequence.
+  details: 'On M5, verified the version 2 RDAT for TRP4P6_R1J_0000 and its four 1M7 measurements and errors.
+    Rejected transfer to the 2R8S loop. PMID:29806027 repeats a different construct label for this accession.
+    Kept the paper attribution unresolved in #87.'

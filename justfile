@@ -298,6 +298,10 @@ verify-family-interval *args:
 verify-go-activity *args:
     uv run python -m scripts.adhoc.verify_go_activity "$@"
 
+# Verify one RMDB measurement and reject a name-only join. Dry-run unless --apply.
+verify-rmdb-measurement *args:
+    uv run python -m scripts.adhoc.verify_rmdb_measurement "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh
