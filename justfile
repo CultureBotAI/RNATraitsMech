@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Cross-check three manual catalogue lookups against private primary sources.
+verify-catalogue-sources *args:
+    uv run python -m scripts.adhoc.verify_catalogue_sources "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh

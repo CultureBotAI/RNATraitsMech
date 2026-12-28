@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: catalogue-sources
+  path: curation/CATALOGUE_SOURCES.md
+session:
+  id: 2026-12-28T194634Z-codex-ca7756
+  timestamp: '2026-12-28T19:46:34Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/100
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/101
+events:
+- type: CREATE
+  outcome: changed
+  summary: Use three catalogues for manual discovery and verify the selected evidence offline.
+  details: Checked 2R8S flank geometry, reused the 1983 RNase P citation, distinguished the two Rfam accessions
+    and verified the primary SAM-II structure. The Rfam 15.2 PDB table supplies no direct 2QWY link. Retain
+    the private assessment and withhold a family-to-chain assignment.
