@@ -4,8 +4,8 @@
 covers rank 14. The [V1 tutorial](https://rnabiology.ircm.qc.ca/oRNAment/tutorial/)
 shows one predicted interval on two human TSPAN6 transcripts. The
 transcript positions differ because the spliced transcripts differ.
-Both positions fit two ways of numbering bases. Keep the coordinates
-unresolved under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
+With inclusive endpoints, both positions fit two ways of numbering
+bases. Keep the coordinates unresolved under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
 
 Use the tutorial for **manual discovery only**. The display supplies
 neither experimental evidence of binding nor two independent studies.
@@ -42,9 +42,16 @@ edge from this lookup.
 
 ## Why both interpretations fit
 
-Assume the figure gives inclusive genomic endpoints, a seven-base span
-and the first position of the span in transcript order. The checker
-tests both origins for each coordinate system independently. UCSC stores
+The [V1 tutorial](https://rnabiology.ircm.qc.ca/oRNAment/tutorial/)
+specifies seven bases for every motif, including the A1CF example.
+For these rows, counting both genomic endpoints gives seven bases.
+Reading the same numbers as a half-open interval would give six.
+That shorter span could fit two zero-based origins but would violate
+the V1 width requirement. This says nothing about the separate BED files.
+
+Assume also that the displayed transcript position identifies the
+first base in transcript order. The checker records those assumptions
+and tests both origins for each coordinate system independently. UCSC stores
 [zero-based, half-open intervals](https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/).
 Both transcripts are on the minus strand. The span lies in the exon
 with the lowest genomic coordinates, downstream of the coding sequence.
@@ -106,8 +113,9 @@ then excludes only `downloadTime` and `downloadTimeStamp` from the
 annotation digest. Sort JSON keys, use compact separators, retain array
 order and append LF. The expected SHA-256 is
 `cf7baa0c10eb2e785b372192c9a8578352756e6b2fdb0e7635d5645b91a4fb80`.
-The private result still records the full raw digests. A different raw
-receipt needs separate storage if a previous assessment exists.
+The private result still records the full raw digests. Both UCSC clock
+fields are required. The UTC timestamp uses zero-padded components in
+`YYYY:MM:DDThh:mm:ssZ` and the Unix timestamp is an integer.
 
 After `just install`, run the [offline checker](../scripts/adhoc/verify_ornament.py)
 from the repository root.
@@ -121,3 +129,33 @@ just test -q tests/test_ornament.py
 The first command prints only a summary. The second saves one private
 `assessment.json`. Repeating it preserved the original file and checksum.
 A conflict stops the run. The checks cover the two named isoforms only.
+
+### Check a new response without replacing a decision
+
+Before fetching a fresh response, move the whole private directory
+to an unused sibling in the same checkout. The following commands
+preserve the first assessment. Choose a new archive name each time.
+Run them from the repository root with the checker stopped.
+
+```bash
+(
+    set -eu
+    umask 077
+    test -s .temp/ornament111/assessment.json
+    test ! -e .temp/ornament111-initial-295b112
+    mv .temp/ornament111 .temp/ornament111-initial-295b112
+    mkdir -m 700 .temp/ornament111
+    cp -p .temp/ornament111-initial-295b112/Results_overview.png \
+          .temp/ornament111-initial-295b112/tutorial-pair.tsv .temp/ornament111/
+)
+```
+
+Save the new response under the original JSON filename in the new
+directory. Repeat the dry run and apply commands. Compare the annotation
+digest and coordinate decision. Leave the original archive intact.
+
+We tested this on M5 on 2026-12-28 UTC. The repeat query at 21:43:26
+returned 1273 bytes of application/json with raw SHA-256
+`c9f7d2ed64124416837d4453c04759c80e9aa02931c3396a339e699737a7da96`.
+The annotation digest and both origin pairs stayed the same. The
+earlier private assessment retained its original checksum.

@@ -134,6 +134,27 @@ def test_only_the_response_clock_can_vary(data, inputs):
         pilot.run(inputs)
 
 
+@pytest.mark.parametrize(("time", "epoch"), [
+    ("1970:01:01T00:00:00Z", False),
+    ("2026:01:01T00:00:00Z", 1767225600.0),
+    ("2026:1:1T0:0:0Z", 1767225600),
+    ("2026:01:01T00:00:00Z", "1767225600"),
+    (1767225600, 1767225600),
+    (None, 1767225600),
+    ("2026:01:01T00:00:00Z", None),
+])
+def test_reject_malformed_or_missing_clock_fields(data, inputs, time, epoch):
+    for key, value in (("downloadTime", time), ("downloadTimeStamp", epoch)):
+        if value is None:
+            del data[key]
+        else:
+            data[key] = value
+    (inputs / pilot.REFERENCE).write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        pilot.run(inputs, apply=True)
+    assert not (inputs / "assessment.json").exists()
+
+
 def test_save_only_private_summary_once(inputs):
     output = inputs / "assessment.json"
     result = pilot.run(inputs)
@@ -144,6 +165,11 @@ def test_save_only_private_summary_once(inputs):
         "matched_transcripts": 2,
         "version_source": "GENCODE 31 cross-check only",
         "distinct_displayed_intervals": 1,
+        "assumptions": {
+            "genomic_endpoints": "inclusive",
+            "span_nt": 7,
+            "transcript_position": "first base in transcript order",
+        },
         "compatible_origins_genomic_then_transcript": [[0, 1], [1, 0]],
         "coordinate_origin": "unresolved",
         "evidence": "prediction only",

@@ -136,8 +136,13 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         inputs[name] = raw
     reference = (directory / REFERENCE).read_bytes()
     data = json.loads(reference, object_pairs_hook=unique_keys)
-    stamp = datetime.strptime(data["downloadTime"], "%Y:%m:%dT%H:%M:%SZ").replace(tzinfo=UTC)
-    if stamp.timestamp() != data["downloadTimeStamp"]:
+    clock = data.get("downloadTime")
+    epoch = data.get("downloadTimeStamp")
+    if not isinstance(clock, str) or type(epoch) is not int:
+        raise ValueError("Missing or invalid UCSC retrieval timestamps")
+    pattern = "%Y:%m:%dT%H:%M:%SZ"
+    stamp = datetime.strptime(clock, pattern).replace(tzinfo=UTC)
+    if stamp.strftime(pattern) != clock or stamp.timestamp() != epoch:
         raise ValueError("Inconsistent UCSC retrieval timestamps")
     if annotation_digest(data) != ANNOTATION_SHA256:
         raise ValueError("Unexpected GENCODE annotation digest")
@@ -148,6 +153,11 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         "matched_transcripts": len(VERSIONS),
         "version_source": "GENCODE 31 cross-check only",
         "distinct_displayed_intervals": 1,
+        "assumptions": {
+            "genomic_endpoints": "inclusive",
+            "span_nt": 7,
+            "transcript_position": "first base in transcript order",
+        },
         "compatible_origins_genomic_then_transcript": origins,
         "coordinate_origin": "unresolved",
         "evidence": "prediction only",
