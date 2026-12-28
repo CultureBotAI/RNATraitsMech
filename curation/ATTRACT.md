@@ -15,7 +15,10 @@ This lookup adds no trait, binding site, interaction or class mapping.
    domain. The source code `C` identifies CISBP-RNA. Read both columns
    headed `Experiment_description` by position. Column 7 holds the
    description and column 10 the experiment type. Both say RNAcompete
-   here. Ignore the score and any suffix.
+   here. Ignore the score and any suffix. Check for another matrix
+   citing the same PMID under this gene ID or human RBFOX1 name,
+   including lists of citations and entries from other databases.
+   Stop for review if the attribution is ambiguous.
 2. Follow the four rows to the same entry in `pwm.txt`. Check seven
    positions and four finite values per position. Each row describes
    a different motif of length seven. Count the shared citation once.
@@ -67,8 +70,8 @@ just test -q tests/test_attract.py
 The [offline checker](../scripts/adhoc/verify_attract.py) verifies both
 digests before parsing. It reads the ZIP in memory, checks the file list,
 table layout, selected rows and matrix dimensions, and checks the report
-title and heading. The paper, CISBP-RNA cross-reference and interpretation
-are manual checks. Repeat them whenever the sources change.
+title and main heading as HTML elements. Review the paper, CISBP-RNA
+cross-reference and interpretation manually whenever the sources change.
 
 The first command prints a summary. Only `--apply` saves
 `.temp/attract106/assessment.json`. Repeating it preserved one private

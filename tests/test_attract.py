@@ -50,6 +50,23 @@ def test_table_shape_and_ambiguity(table):
         pilot.check_table(table)
 
 
+@pytest.mark.parametrize(("index", "value"), [
+    (1, "alternate-gene-id"), (7, "R"), (7, "C,S"),
+    (8, "23846655,999"), (8, "999;23846655"), (8, "PMID:23846655"),
+])
+def test_another_matrix_for_the_same_study_requires_review(index, value):
+    row = ROW.copy()
+    row[11] = "other-matrix"
+    row[index] = value
+    with pytest.raises(ValueError, match="attribution"):
+        pilot.check_table(TABLE + "\t".join(row))
+
+
+def test_an_unrelated_study_is_outside_the_check():
+    row = ROWS[0].replace("M159_0.6", "other-matrix").replace("23846655", "123846655")
+    assert pilot.check_table(TABLE + row) == 4
+
+
 def test_similar_numbers_do_not_identify_a_matrix():
     unrelated = ROWS[0].replace("M159_0.6", "M168_0.6").replace("RBFOX1", "SFPQ")
     unrelated = unrelated.replace("ENSG00000078328", "another")
@@ -74,11 +91,17 @@ def test_matrix_identity_and_dimensions(pwm):
 
 @pytest.mark.parametrize("html", [
     "", REPORT + REPORT, REPORT.replace("Hs", "Mm"), REPORT.replace("RBFOX1", "SFPQ", 1),
+    f"<!--{REPORT}-->", REPORT + "<TITLE>wrong</TITLE>", REPORT + '<h1 class="x">wrong</h1>',
+    REPORT.replace("</h1>", ""),
     REPORT.replace("RNCMPT00168", "RNCMPT00159"), REPORT.replace("RNAcompete", "other"),
 ])
 def test_experiment_identity(html):
     with pytest.raises(ValueError):
         pilot.check_report(html)
+
+
+def test_report_tag_attributes_and_case():
+    pilot.check_report(REPORT.replace("<h1>", '<H1 class="report">').replace("</h1>", "</H1>"))
 
 
 @pytest.fixture

@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: attract-preference
+  path: curation/ATTRACT.md
+session:
+  id: 2026-12-28T203926Z-codex-cc4924
+  timestamp: '2026-12-28T20:39:26Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/108
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/109
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/110
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/107
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check alternate RBFOX1 citations, report markup and report reuse rights.
+  details: Ten regression cases failed before the fixes. All 55 focused tests passed after checking citation
+    lists across providers and parsing report elements. On the original files the broader search found
+    the same four rows and preserved the assessment checksum. The authors’ report has separate, unresolved
+    redistribution rights.

@@ -10,6 +10,7 @@ import io
 import json
 import math
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -45,7 +46,9 @@ def check_table(table: str) -> int:
             raise ValueError("Unexpected ATtRACT row width")
         # Columns 7 and 10 have the same heading. A dict would drop the description.
         name, gene, mutant, species, motif, width, description, db, pmid, assay, domain, matrix, _ = fields
-        if matrix != MATRIX and (gene, pmid, db) != (GENE, PMID, "C"):
+        # An alternate ID, database or second PMID must not hide a competing attribution.
+        same_protein = gene == GENE or (name, species) == ("RBFOX1", "Homo_sapiens")
+        if matrix != MATRIX and not (same_protein and PMID in re.findall(r"[0-9]+", pmid)):
             continue
         if (
             (name, gene, mutant, species) != ("RBFOX1", GENE, "no", "Homo_sapiens")
@@ -78,13 +81,40 @@ def check_matrix(pwm: str) -> None:
             raise ValueError("Expected four finite values per position")
 
 
+class ReportLabels(HTMLParser):
+    """Read the title and main heading, rejecting duplicate or incomplete labels."""
+
+    def __init__(self):
+        super().__init__()
+        self.labels: dict[str, str] = {}
+        self.active: str | None = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"title", "h1"}:
+            if self.active or tag in self.labels:
+                raise ValueError("Ambiguous RNAcompete report label")
+            self.labels[tag] = ""
+            self.active = tag
+
+    def handle_data(self, data):
+        if self.active:
+            self.labels[self.active] += data
+
+    def handle_endtag(self, tag):
+        if tag in {"title", "h1"}:
+            if self.active != tag:
+                raise ValueError("Unexpected end of RNAcompete report label")
+            self.active = None
+
+
 def check_report(html: str) -> None:
     """Check the authors' experiment label for this snapshot only."""
+    parser = ReportLabels()
+    parser.feed(html)
+    parser.close()
     label = f"{EXPERIMENT} / RBFOX1 (Species:Hs)"
-    if (
-        re.findall(r"<title>(.*?)</title>", html, re.DOTALL) != [label]
-        or re.findall(r"<h1>(.*?)</h1>", html, re.DOTALL) != [f"RNAcompete results for {label}"]
-    ):
+    expected = {"title": label, "h1": f"RNAcompete results for {label}"}
+    if parser.active or parser.labels != expected:
         raise ValueError("Recheck the RNAcompete experiment, protein and species")
 
 
