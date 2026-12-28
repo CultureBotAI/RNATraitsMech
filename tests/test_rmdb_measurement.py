@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from scripts.adhoc import verify_rmdb_attribution as attribution
 from scripts.adhoc import verify_rmdb_measurement as pilot
 
 
@@ -174,3 +175,93 @@ def test_no_join_even_if_loop_matches(tmp_path, staged):
     with pytest.raises(ValueError, match="2R8S"):
         pilot.run(tmp_path, tmp_path, apply=True)
     assert not (tmp_path / "measurement.json").exists()
+
+
+# Five synthetic rows in article order. Only the repeated description is verbatim.
+ARTICLE_TABLE = b"""<table-wrap id="Ta"><table><tbody>
+<tr><td>TRP4P6_WT2_0000</td><td>control</td></tr>
+<tr><td>TRP4P6_C72_0000</td><td>DMS, CMCT, and 1M7 for GAAA/C7.2 receptor</td></tr>
+<tr><td>TRP4P6_C7X_0000</td><td>another control</td></tr>
+<tr><td>TRP4P6_R1J_0000</td><td>DMS, CMCT, and 1M7 for GAAA/C7.2 receptor</td></tr>
+<tr><td>TRP4P6_R1J_0001</td><td>mutants</td></tr>
+</tbody></table></table-wrap>"""
+ARTICLE = b"<article><body>" + ARTICLE_TABLE + b"</body><back/></article>"
+
+
+@pytest.fixture
+def comparison(tmp_path, staged, monkeypatch):
+    (tmp_path / pilot.TABLE).write_bytes(ARTICLE_TABLE)
+    monkeypatch.setitem(pilot.DIGESTS, pilot.TABLE, hashlib.sha256(ARTICLE_TABLE).hexdigest())
+    (tmp_path / attribution.ARTICLE).write_bytes(ARTICLE)
+    monkeypatch.setattr(attribution, "ARTICLE_SHA256", hashlib.sha256(ARTICLE).hexdigest())
+    # A second difference in the last, unmeasured base tests full sequence coverage.
+    data = rdat().replace("GGAA", "GAAA").replace("G151", "A151")
+    data = data.replace("CCC\nSTRUCTURE", "CCU\nSTRUCTURE").encode()
+    path = tmp_path / "comparison" / "TRP4P6_C72_0000.rdat"
+    path.parent.mkdir()
+    path.write_bytes(data)
+    monkeypatch.setattr(attribution, "C72_SHA256", hashlib.sha256(data).hexdigest())
+    return path
+
+
+def test_different_deposits_keep_duplicate_paper_label_unresolved(tmp_path, comparison):
+    assert attribution.compare(tmp_path, comparison.parent) == {
+        "loops_at_150_153": {"TRP4P6_R1J_0000": "GGAA", "TRP4P6_C72_0000": "GAAA"},
+        "sequence_differences": 2,
+        "citation": {
+            "pmid": "29806027", "table": "Ta",
+            "same_description_as": "TRP4P6_C72_0000", "identity": "unresolved",
+        },
+    }
+    assert not (tmp_path / "measurement.json").exists()
+
+
+def test_reject_swapped_or_missing_comparison(tmp_path, comparison):
+    (tmp_path / comparison.name).write_bytes(comparison.read_bytes())
+    comparison.write_bytes((tmp_path / pilot.RDAT).read_bytes())
+    with pytest.raises(ValueError, match="Changed C72"):
+        attribution.compare(tmp_path, comparison.parent)
+    comparison.unlink()
+    with pytest.raises(FileNotFoundError):
+        attribution.compare(tmp_path, comparison.parent)
+
+
+def test_reassess_if_only_loop_differs(tmp_path, comparison, monkeypatch):
+    data = comparison.read_bytes().replace(b"CCU\nSTRUCTURE", b"CCC\nSTRUCTURE")
+    comparison.write_bytes(data)
+    monkeypatch.setattr(attribution, "C72_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(ValueError, match="Reassess"):
+        attribution.compare(tmp_path, comparison.parent)
+
+
+@pytest.mark.parametrize("back", [
+    b"<back>trp<i>4P6</i>_R1J_0000</back>",
+    b'<back href="https://example.org/TRP4P6_C72_0000"/>',
+    b"<back><p>TRP4P6</p></back>",
+])
+def test_full_article_search(back):
+    with pytest.raises(ValueError, match="mentions"):
+        attribution.check_article(ARTICLE.replace(b"<back/>", back), ARTICLE_TABLE)
+
+
+def test_article_digest_and_excerpt(tmp_path, comparison):
+    (tmp_path / attribution.ARTICLE).write_bytes(ARTICLE + b"\n")
+    with pytest.raises(ValueError, match="Changed article"):
+        attribution.compare(tmp_path, comparison.parent)
+    with pytest.raises(ValueError, match="excerpt"):
+        attribution.check_article(ARTICLE, TABLE)
+
+
+@pytest.mark.parametrize("before, after", [(b"DMS, ", b""), (b"WT2", b"XXX")])
+def test_reassess_changed_reagents_or_other_accession(before, after):
+    with pytest.raises(ValueError, match="Reassess"):
+        attribution.check_article(
+            ARTICLE.replace(before, after), ARTICLE_TABLE.replace(before, after)
+        )
+
+
+def test_refuse_resolved_link(tmp_path, comparison, monkeypatch):
+    citation = {**pilot.paper_conflict(ARTICLE_TABLE), "identity": "resolved"}
+    monkeypatch.setattr(pilot, "paper_conflict", lambda _: citation)
+    with pytest.raises(ValueError, match="publication link"):
+        attribution.compare(tmp_path, comparison.parent)

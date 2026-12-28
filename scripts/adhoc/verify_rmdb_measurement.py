@@ -31,6 +31,7 @@ DIGESTS = {
 }
 MODIFIERS = {1: "DMS", 2: "CMCT", 3: "1M7"}
 SELECTED = 3
+LOOP_FIRST_LABEL = 150
 
 
 def pinned(directory: Path, name: str) -> bytes:
@@ -62,9 +63,8 @@ def fields(text: str) -> dict[str, list[str]]:
     return result
 
 
-def assay(text: str) -> dict:
-    rows = fields(text)
-    # Entry version 2 is from the catalogue. RDAT_VERSION denotes the format.
+def construct(rows: dict[str, list[str]]) -> tuple[str, str, int, str]:
+    """Read the shared coordinate layout of the two #87 deposits, without assigning an ID."""
     if rows["RDAT_VERSION"] != ["0.34"] or rows["NAME"] != ["P4P6 domain of Tetrahymena"]:
         raise ValueError("Unexpected file format or construct name")
     sequence, = rows["SEQUENCE"]
@@ -78,6 +78,21 @@ def assay(text: str) -> dict:
     expected = [f"{base}{i + offset}" for i, base in enumerate(sequence, start=1)]
     if positions != expected[:220]:
         raise ValueError("Unexpected SEQPOS coverage, order or base")
+
+    # The selected loop is bounded by a closing pair in the deposited structure.
+    start = LOOP_FIRST_LABEL - offset - 1
+    loop = sequence[start:start + 4]
+    if structure[start - 1:start + 5] != "(....)":
+        raise ValueError("Unexpected deposited loop")
+    return sequence, structure, offset, loop
+
+
+def assay(text: str) -> dict:
+    rows = fields(text)
+    sequence, structure, offset, loop = construct(rows)
+    if loop != "GGAA":
+        raise ValueError("Unexpected R1J loop")
+    positions = rows["SEQPOS"]
     tags = ("ANNOTATION_DATA", "REACTIVITY", "REACTIVITY_ERROR")
     if {key for key in rows if ":" in key} != {f"{tag}:{i}" for i in MODIFIERS for tag in tags}:
         raise ValueError("Missing or unexpected indexed row")
@@ -91,11 +106,7 @@ def assay(text: str) -> dict:
             if tag == "REACTIVITY_ERROR" and any(float(v) < 0 for v in values):
                 raise ValueError("Negative reported error")
 
-    # The selected loop is bounded by a closing pair in the deposited structure.
-    start = 150 - offset - 1
-    loop = sequence[start:start + 4]
-    if structure[start - 1:start + 5] != "(....)" or loop != "GGAA":
-        raise ValueError("Unexpected deposited loop")
+    start = LOOP_FIRST_LABEL - offset - 1
     measurements = []
     for index, label in enumerate(positions):
         position = int(label[1:]) - offset

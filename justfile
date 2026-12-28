@@ -302,6 +302,10 @@ verify-go-activity *args:
 verify-rmdb-measurement *args:
     uv run python -m scripts.adhoc.verify_rmdb_measurement "$@"
 
+# Compare two pinned deposits with the duplicated article description. Read-only.
+verify-rmdb-attribution:
+    uv run python -m scripts.adhoc.verify_rmdb_attribution
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh

@@ -1,0 +1,30 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-attribution
+  path: curation/RMDB_ATTRIBUTION.md
+session:
+  id: 2026-12-28T075225Z-codex-c055a6
+  timestamp: '2026-12-28T07:52:25Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/87
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/93
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/94
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/95
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/96
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/97
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/92
+events:
+- type: EDIT
+  outcome: changed
+  summary: Address the Neon xhigh and independent reviews of the attribution check.
+  details: Checked the full article, both supplements, five catalogue entries and dated correction replies.
+    Compared all 240 positions and kept the publication link unresolved. Added regression tests with separated
+    input directories and recorded the mirror version and validation results.
