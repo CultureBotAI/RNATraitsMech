@@ -6,7 +6,8 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check oRNAment reuse terms and trace one prediction to an assembly, transcript version, coordinate convention and score.
+**Next step** — Check MirGeneDB terms and distinguish one mature product from its precursor and genomic locus.
+Keep the [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved.
 Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
 Keep the [RMDB attribution conflict](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open pending independent sample evidence.
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
@@ -24,7 +25,8 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 9 | RNA Mapping Database | [One RMDB profile](RMDB_MEASUREMENT.md) pairs four measurements with their reported errors. The [C72 comparison](RMDB_ATTRIBUTION.md) leaves the publication sample unresolved. Keep 2R8S separate. |
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from a family assignment. |
 | 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. Limit use to manual lookup of an in vitro preference. |
-| 14–15 | oRNAment, MirGeneDB | Distinguish predicted sites and mature RNA products. Resolve transcript or locus identity. |
+| 14 | oRNAment | [One illustrated V1 prediction](ORNAMENT.md) appears on two isoforms. Both coordinate interpretations fit. Manual lookup only. |
+| 15 | MirGeneDB | Distinguish mature products, precursors and loci before comparing taxa. |
 | 16–19 | bpRNA-1m, RNA3DB, MODOMICS, GENCODE human | Trace reused observations, settle how to represent modifications and verify transcript coordinates. |
 | 20 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
@@ -40,6 +42,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-28 | [RMDB attribution #87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) | [Compared R1J v2 and C72 v1](RMDB_ATTRIBUTION.md) from [mirror revision 0a267ed](https://github.com/DasLab/rmdb.github.io/tree/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357). `just verify-rmdb-attribution` found 22 differences across 240 bases, including label 151. All 45 focused tests passed. | Keep the deposits separate. Reassess attribution if a correction or primary sample record explains the two rows. |
 | 2026-12-28 | [NAKB, Ribocentre and Ribocentre-switch #100](https://github.com/CultureBotAI/RNATraitsMech/issues/100) | [Manual lookups and offline checks](CATALOGUE_SOURCES.md) used 2R8S 1.3, PMID:6197186, Rfam 15.2 and 2QWY 1.2. The G–C flanks support cWW. Count the RNase P study once. Repeating the run preserved one private assessment. All 82 focused tests passed. | Keep the three catalogues limited to manual lookup. Resolve [the missing chain mapping](https://github.com/CultureBotAI/RNATraitsMech/issues/101) before linking 2QWY to RF00521. |
 | 2026-12-28 | [ATtRACT #106](https://github.com/CultureBotAI/RNATraitsMech/issues/106) | [Checked two unversioned snapshots by digest](ATTRACT.md). M159_0.6 cites PMID:23846655. The authors identify human RBFOX1 in RNCMPT00168. A repeat run preserved one private assessment. All 55 focused tests passed after [PR #107](https://github.com/CultureBotAI/RNATraitsMech/pull/107) review. | Reuse terms remain unknown. Require independent evidence for any transcript binding claim. Check oRNAment next. |
+| 2026-12-28 | [oRNAment #111](https://github.com/CultureBotAI/RNATraitsMech/issues/111) | [V1 with Ensembl 97 and GENCODE 31](ORNAMENT.md) matched two TSPAN6 transcript IDs. A new UCSC response preserved the annotation digest and both origin pairs. All 60 focused tests passed after [PR #113](https://github.com/CultureBotAI/RNATraitsMech/pull/113) review. | Verify [coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) before mapping. Check V2 separately. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
