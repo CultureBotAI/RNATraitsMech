@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: ornament-evidence
+  path: curation/ORNAMENT.md
+session:
+  id: 2026-12-28T213207Z-codex-b151b8
+  timestamp: '2026-12-28T21:32:07Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/111
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/112
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check the coordinate origins of a published oRNAment V1 prediction.
+  details: Matched two tutorial transcript IDs to GENCODE 31. Two origin pairs fit the same displayed
+    interval on both negative-strand isoforms. Kept coordinates and experimental binding unresolved. On
+    M5 the repeat run preserved one private assessment and 53 focused tests passed.

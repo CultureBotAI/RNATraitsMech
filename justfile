@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Check one published oRNAment interval across two transcript isoforms.
+verify-ornament *args:
+    uv run python -m scripts.adhoc.verify_ornament "$@"
+
 # Verify the ATtRACT pilot against the authors' RNAcompete report.
 verify-attract *args:
     uv run python -m scripts.adhoc.verify_attract "$@"
