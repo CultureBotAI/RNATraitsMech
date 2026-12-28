@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-attribution
+  path: curation/RMDB_ATTRIBUTION.md
+session:
+  id: 2026-12-28T075915Z-codex-f8b5d2
+  timestamp: '2026-12-28T07:59:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/98
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/99
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/92
+events:
+- type: EDIT
+  outcome: changed
+  summary: Pin the publisher selection and related catalogue entries.
+  details: The second Neon xhigh review accepted the five fixes. Verified the private selection digest
+    and the three related entry versions and citations at the reviewed commit.

@@ -49,9 +49,9 @@ The other three rows provide context for the disputed pair.
 
 | Other accession | Paper label or role | RMDB version |
 |---|---|---|
-| [TRP4P6_WT2_0000](https://rmdb.stanford.edu/detail/TRP4P6_WT2_0000/) | GAAA with the wild-type 11-nt receptor | 1 |
-| [TRP4P6_C7X_0000](https://rmdb.stanford.edu/detail/TRP4P6_C7X_0000/) | GAAA/C7.10 | 1 |
-| [TRP4P6_R1J_0001](https://rmdb.stanford.edu/detail/TRP4P6_R1J_0001/) | R(1) compensatory mutants | 3 |
+| [TRP4P6_WT2_0000](https://github.com/DasLab/rmdb.github.io/blob/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357/_entries/TRP4P6_WT2_0000.md) | GAAA with the wild-type 11-nt receptor | 1 |
+| [TRP4P6_C7X_0000](https://github.com/DasLab/rmdb.github.io/blob/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357/_entries/TRP4P6_C7X_0000.md) | GAAA/C7.10 | 1 |
+| [TRP4P6_R1J_0001](https://github.com/DasLab/rmdb.github.io/blob/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357/_entries/TRP4P6_R1J_0001.md) | R(1) compensatory mutants | 3 |
 
 The last entry also credits January 2017. That month cannot identify
 R1J_0000 uniquely. We checked both [article supplements](https://pmc.ncbi.nlm.nih.gov/articles/PMC5969821/)
@@ -70,9 +70,11 @@ privately on 2026-12-28 UTC under the article's CC BY-NC 4.0 terms.
 
 ## Correction checks
 
-The private review folder retains the following replies and the
-publisher table selection in `publisher-check.json`. Times are request
-starts on 2026-12-28 UTC. The live indexes can change.
+The private folder `.temp/rmdb87/` retains the three replies below and
+the publisher field selection `.temp/rmdb87/publisher-check.json`.
+The selection's SHA-256 is
+`e029b39f9a60a80424caeb498447b451b9f8003d0489e9b054820b71b0d8f2c9`.
+Times are request starts on 2026-12-28 UTC. The live indexes can change.
 
 | Index | UTC | Result | SHA-256 of private response |
 |---|---|---|---|
