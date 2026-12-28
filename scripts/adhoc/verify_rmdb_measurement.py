@@ -18,6 +18,11 @@ from scripts.adhoc.pilot_io import save_once
 
 PILOT = REPO_ROOT / ".temp/rmdb80"
 ACCESSION = "TRP4P6_R1J_0000"
+# Catalogue metadata was read manually at the pinned upstream revision.
+CATALOGUE_URL = (
+    "https://github.com/DasLab/rmdb.github.io/blob/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357/"
+    f"_entries/{ACCESSION}.md"
+)
 RDAT = ACCESSION + ".rdat"
 TABLE = "PMC5969821-Ta.xml"
 DIGESTS = {
@@ -42,11 +47,18 @@ def fields(text: str) -> dict[str, list[str]]:
         if not line.strip():
             continue
         key, *values = (part.strip() for part in line.split("\t"))
+        if not key or not values or not all(values):
+            raise ValueError(f"Empty field name or value for {key!r}")
         if key == "COMMENT":
-            continue
-        if key in result or not values or not all(values):
-            raise ValueError(f"Repeated or empty field {key}")
-        result[key] = values
+            if len(values) != 1:
+                raise ValueError("Expected one value per COMMENT line")
+            result.setdefault(key, []).append(values[0])
+        elif key in result:
+            raise ValueError(f"Repeated field {key}")
+        else:
+            result[key] = values
+    if "COMMENT" not in result:
+        raise ValueError("Missing deposit comments")
     return result
 
 
@@ -96,6 +108,7 @@ def assay(text: str) -> dict:
             })
     return {
         "accession": ACCESSION, "entry_version": 2, "asset_id": 421587686, "format": "0.34",
+        "catalogue_url": CATALOGUE_URL, "comments": rows["COMMENT"],
         "sequence": sequence, "structure": structure, "offset": offset, "interior": loop,
         "annotation": rows["ANNOTATION"], "modifier": MODIFIERS[SELECTED], "row": SELECTED,
         "measurements": measurements,
@@ -104,16 +117,24 @@ def assay(text: str) -> dict:
 
 def paper_conflict(data: bytes) -> dict:
     """Verify the duplicate description without deciding which sample was intended (#87)."""
-    table = ET.fromstring(data)
+    try:
+        table = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise ValueError("Invalid accession table XML") from exc
     if table.tag != "table-wrap" or table.get("id") != "Ta":
         raise ValueError("Wrong accession table")
     labels = {}
     for row in table.findall("./table/tbody/tr"):
-        key, description = (cell.text for cell in row.findall("td"))
+        cells = ["".join(cell.itertext()).strip() for cell in row.findall("td")]
+        if len(cells) != 2 or not all(cells):
+            raise ValueError("Expected two non-empty cells per accession row")
+        key, description = cells
         if key in labels:
             raise ValueError("Duplicate accession")
         labels[key] = description
     other = "TRP4P6_C72_0000"
+    if ACCESSION not in labels or other not in labels:
+        raise ValueError("Missing accession in the published table")
     if labels[ACCESSION] != labels[other] or "GAAA/C7.2" not in labels[ACCESSION]:
         raise ValueError("Reassess the published attribution")
     return {"pmid": "29806027", "table": "Ta", "same_description_as": other, "identity": "unresolved"}

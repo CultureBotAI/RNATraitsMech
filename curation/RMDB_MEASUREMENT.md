@@ -37,8 +37,12 @@ The [RDAT format](https://rmdb.stanford.edu/deposit/specs/) distinguishes
 the file format version (0.34 here) from the entry version. The file
 contains a name but no RMDB accession or entry version field. The
 [release](https://github.com/DasLab/rmdb.github.io/releases/tag/data-rna-structures),
-asset 421587686, filename and SHA-256 identify the bytes. The catalogue
-supplies the accession and version.
+[asset 421587686](https://api.github.com/repos/DasLab/rmdb.github.io/releases/assets/421587686),
+filename and SHA-256 identify the bytes. We manually checked the accession,
+version, credits and paper reference in the
+[archived catalogue entry](https://github.com/DasLab/rmdb.github.io/blob/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357/_entries/TRP4P6_R1J_0000.md).
+The offline check verifies the RDAT digest and preserves the deposit
+comments in order. It does not fetch or validate the catalogue or release API.
 
 1. Read the full 240-base sequence and deposited dot-bracket structure.
    Check all 220 `SEQPOS` labels in order. For this deposit the one-based
@@ -97,13 +101,18 @@ just test -q tests/test_rmdb_measurement.py
 ```
 
 The first command prints a summary. Only `--apply` saves the complete
-sequence, structure, annotations and selected measurements to
-`.temp/rmdb80/measurement.json`. Two runs on M5 preserved the original
-file and its digest. The [tests](../tests/test_rmdb_measurement.py) use
-synthetic inputs. They reject changed files, inconsistent positions,
-missing values, row swaps of modifier labels, invalid errors, a changed
-citation comparison and conflicting output. Recheck the evidence if
-any input changes. This checker is specific to this release.
+sequence, structure, ordered deposit comments, catalogue link, annotations
+and selected measurements to `.temp/rmdb80/measurement.json`. An existing
+file with different content stops the write. To retain a result from
+before the comments were included, archive it under a separate private
+filename before running the updated check.
+
+The [synthetic tests](../tests/test_rmdb_measurement.py) check all four
+value and error pairs, including a reported zero. The table comparison
+reads text inside and after inline tags and rejects empty cells, duplicate
+or missing accessions and changed descriptions. Tests also cover changed
+files, inconsistent positions, invalid modifiers and conflicting output.
+Recheck the evidence if any input changes. This checker is specific to this release.
 
 ## Credit and reuse
 

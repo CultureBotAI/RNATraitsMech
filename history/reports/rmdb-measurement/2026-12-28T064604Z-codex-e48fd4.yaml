@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-measurement
+  path: curation/RMDB_MEASUREMENT.md
+session:
+  id: 2026-12-28T064604Z-codex-e48fd4
+  timestamp: '2026-12-28T06:46:04Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/89
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/90
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/91
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/88
+events:
+- type: REVIEW
+  outcome: changed
+  summary: Read complete JATS cells and retain RMDB provenance after Neon xhigh review.
+  details: 'Reproduced the inline-text failure. The corrected reader verified the pinned table and retained
+    the unresolved attribution in #87. Preserved the original private report and verified every previous
+    field, all three ordered comments, the catalogue link and a repeat write. All 35 focused tests passed.'

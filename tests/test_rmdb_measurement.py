@@ -18,6 +18,8 @@ def rdat():
         f"SEQUENCE\t{sequence}",
         f"STRUCTURE\t{structure}",
         "OFFSET\t71",
+        "COMMENT\tsynthetic loop",
+        "COMMENT\tsecond observation",
         "ANNOTATION\ttemperature:synthetic\tnormalization:synthetic",
         "SEQPOS\t" + "\t".join(f"{base}{i}" for i, base in enumerate(sequence[:220], start=72)),
     ]
@@ -29,13 +31,18 @@ def rdat():
 
 
 def test_measurements_use_sequence_offset_and_matching_error_row():
-    result = pilot.assay(rdat())
+    result = pilot.assay(rdat().replace("3.078", "0.0000", 1))
     assert result["modifier"] == "1M7"
     values = result["measurements"]
     assert [item["seqpos"] for item in values] == ["G150", "G151", "A152", "A153"]
     assert [item["construct_position"] for item in values] == [79, 80, 81, 82]
-    assert values[0]["reactivity"] == "3.078"
-    assert values[-1]["reported_error"] == "0.3081"
+    assert [(item["reactivity"], item["reported_error"]) for item in values] == [
+        ("0.0000", "0.3078"),
+        ("3.079", "0.3079"),
+        ("3.080", "0.3080"),
+        ("3.081", "0.3081"),
+    ]
+    assert result["comments"] == ["synthetic loop", "second observation"]
 
 
 @pytest.mark.parametrize(
@@ -43,6 +50,10 @@ def test_measurements_use_sequence_offset_and_matching_error_row():
     [
         ("RDAT_VERSION\t0.34", "RDAT_VERSION\t2"),
         ("OFFSET\t71", "OFFSET\t70"),
+        ("COMMENT\tsynthetic loop", "\tvalue"),
+        ("COMMENT\tsynthetic loop", "   \tvalue"),
+        ("COMMENT\tsynthetic loop", "COMMENT\t "),
+        ("COMMENT\tsynthetic loop", "COMMENT\tfirst\tsecond"),
         ("G151", "A151"),
         ("G151\t", ""),
         ("G151", "G150"),
@@ -72,6 +83,47 @@ def test_recheck_if_table_changes():
         pilot.paper_conflict(TABLE.replace(b"GAAA/C7.2", b"GGAA/R1", 1))
 
 
+def test_missing_deposit_comments():
+    stripped = "\n".join(line for line in rdat().splitlines() if not line.startswith("COMMENT"))
+    with pytest.raises(ValueError, match="Missing deposit comments"):
+        pilot.assay(stripped)
+
+
+def test_inline_table_text_is_preserved():
+    marked = TABLE.replace(b"GAAA/C7.2", b"<italic>GAAA</italic>/C7.2")
+    assert pilot.paper_conflict(marked) == pilot.paper_conflict(TABLE)
+
+
+@pytest.mark.parametrize("suffix", [b"<italic>A</italic>", b"<italic/>tail"])
+def test_distinct_inline_text_or_tail_changes_attribution(suffix):
+    left = TABLE.replace(b"GAAA/C7.2", b"GAAA/C7.2 " + suffix, 1)
+    different = left.replace(b"GAAA/C7.2</td>", b"GAAA/C7.2 <italic>B</italic></td>")
+    with pytest.raises(ValueError, match="Reassess"):
+        pilot.paper_conflict(different)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (b"TRP4P6_R1J_0000", b"absent"),
+        (b"TRP4P6_C72_0000", b"absent"),
+        (b"TRP4P6_C72_0000", b" TRP4P6_R1J_0000 "),
+        (b"TRP4P6_R1J_0000", b" "),
+        (b"GAAA/C7.2", b""),
+        (b"<td>GAAA/C7.2</td>", b""),
+        (b"</tbody>", b""),
+    ],
+)
+def test_bad_article_rows(old, new):
+    with pytest.raises(ValueError):
+        pilot.paper_conflict(TABLE.replace(old, new, 1))
+
+
+def test_missing_table_body():
+    with pytest.raises(ValueError):
+        pilot.paper_conflict(TABLE.replace(b"<tbody>", b"").replace(b"</tbody>", b""))
+
+
 @pytest.fixture
 def staged(tmp_path, monkeypatch):
     for name, data in ((pilot.RDAT, rdat().encode()), (pilot.TABLE, TABLE)):
@@ -87,11 +139,15 @@ def test_private_repeat_and_conflict(tmp_path, staged):
     summary = pilot.run(tmp_path, tmp_path)
     assert not path.exists()
     assert "deposit" not in summary
+    assert "synthetic loop" not in json.dumps(summary)
     assert summary["citation"]["identity"] == "unresolved"
     assert summary["rejected_name_join"] == "structure"
     assert pilot.run(tmp_path, tmp_path, apply=True) == summary
     original = path.read_bytes()
-    assert json.loads(original)["deposit"]["interior"] == "GGAA"
+    deposit = json.loads(original)["deposit"]
+    assert deposit["interior"] == "GGAA"
+    assert deposit["comments"] == ["synthetic loop", "second observation"]
+    assert deposit["catalogue_url"].endswith("/_entries/TRP4P6_R1J_0000.md")
     assert path.stat().st_mode & 0o077 == 0
     pilot.run(tmp_path, tmp_path, apply=True)
     assert path.read_bytes() == original
