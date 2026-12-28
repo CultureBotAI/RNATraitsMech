@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: mirgenedb-family
+  path: curation/MIRGENEDB.md
+session:
+  id: 2026-12-28T221123Z-codex-97f265
+  timestamp: '2026-12-28T22:11:23Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/117
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/118
+events:
+- type: CREATE
+  outcome: changed
+  summary: Compare mature MIR-1 accessions with their human and mouse precursor annotations.
+  details: Checked P1 and P3 in the MirGeneDB 3.0 hg38 and mm10 files. Kept four loci distinct despite
+    shared mature accessions. Preserved the unlinked human P1 star for cross-reference review. All 49
+    focused tests passed and the repeated private check preserved one summary.
