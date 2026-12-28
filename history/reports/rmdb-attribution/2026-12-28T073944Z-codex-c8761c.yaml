@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-attribution
+  path: curation/RMDB_ATTRIBUTION.md
+session:
+  id: 2026-12-28T073944Z-codex-c8761c
+  timestamp: '2026-12-28T07:39:44Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/87
+events:
+- type: CREATE
+  outcome: needs_followup
+  summary: Compare the distinct R1J and C72 deposits with the repeated publication label.
+  details: Checked the two release files, article table, mirror history and correction indexes. The loop
+    sequences differ at label 151. Preserve the private R1J measurement and withhold publication attribution
+    pending a primary sample key or correction.

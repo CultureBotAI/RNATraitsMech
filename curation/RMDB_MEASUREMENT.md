@@ -30,6 +30,8 @@ The deposited secondary structure marks the loop. It cannot establish
 which sample the authors intended to cite. Record the disagreement and
 do not merge the accessions, silently correct the paper or use the
 citation as independent confirmation of the construct.
+The [attribution review](RMDB_ATTRIBUTION.md) compares the two deposits
+and lists the evidence needed to resolve the conflict.
 
 ## Which positions were measured?
 

@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from scripts.adhoc import verify_rmdb_attribution as attribution
 from scripts.adhoc import verify_rmdb_measurement as pilot
 
 
@@ -174,3 +175,40 @@ def test_no_join_even_if_loop_matches(tmp_path, staged):
     with pytest.raises(ValueError, match="2R8S"):
         pilot.run(tmp_path, tmp_path, apply=True)
     assert not (tmp_path / "measurement.json").exists()
+
+
+@pytest.fixture
+def comparison(tmp_path, monkeypatch):
+    data = rdat().replace("GGAA", "GAAA").replace("G151", "A151").encode()
+    path = tmp_path / "TRP4P6_C72_0000.rdat"
+    path.write_bytes(data)
+    monkeypatch.setattr(attribution, "C72_SHA256", hashlib.sha256(data).hexdigest())
+    return path
+
+
+def test_different_deposits_keep_duplicate_paper_label_unresolved(tmp_path, staged, comparison):
+    assert attribution.compare(tmp_path, tmp_path) == {
+        "loops_at_150_153": {"TRP4P6_R1J_0000": "GGAA", "TRP4P6_C72_0000": "GAAA"},
+        "citation": {
+            "pmid": "29806027", "table": "Ta",
+            "same_description_as": "TRP4P6_C72_0000", "identity": "unresolved",
+        },
+    }
+    assert not (tmp_path / "measurement.json").exists()
+
+
+def test_reject_swapped_or_missing_comparison(tmp_path, staged, comparison):
+    comparison.write_bytes((tmp_path / pilot.RDAT).read_bytes())
+    with pytest.raises(ValueError, match="Changed C72"):
+        attribution.compare(tmp_path, tmp_path)
+    comparison.unlink()
+    with pytest.raises(FileNotFoundError):
+        attribution.compare(tmp_path, tmp_path)
+
+
+def test_reassess_if_revised_deposit_has_same_loop(tmp_path, staged, comparison, monkeypatch):
+    data = rdat().encode()
+    comparison.write_bytes(data)
+    monkeypatch.setattr(attribution, "C72_SHA256", hashlib.sha256(data).hexdigest())
+    with pytest.raises(ValueError, match="Reassess"):
+        attribution.compare(tmp_path, tmp_path)
