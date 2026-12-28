@@ -38,6 +38,17 @@ inputs and outputs from both the browser and the downloads.
 | [Family interval](RFAM_RNACENTRAL.md) | Credit Rfam 15.2 and [RNAcentral 28.0](https://docs.rnacentral.org/license.html) for their CC0 data. Keep the SRPDB source link and [ENA X01037.1](https://www.ebi.ac.uk/ena/browser/view/X01037.1) attribution under the [INSDC policy](https://www.insdc.org/nucleotide-sequence-database-policies-2002/). The RNA type remains unresolved in #62. |
 | [Ribonuclease P](GO_ACTIVITY.md) | Credit the [Gene Ontology Consortium](https://geneontology.org/docs/go-citation-policy/), 2026-08-05 release, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected a term and ancestry path and summarized the definition. Hold the [1983 abstract](https://pubmed.ncbi.nlm.nih.gov/6197186/) pending permission. The [2005 article](https://pmc.ncbi.nlm.nih.gov/articles/PMC1074746/) permits non-commercial reuse with full credit and notice of partial reproduction. Keep the XML and selected Results paragraph private. |
 | [RMDB profile](RMDB_MEASUREMENT.md) | Credit [RMDB](https://rmdb.stanford.edu/about/) for CC0 data and metadata, Wipapat Kladwang for data collection and Rhiju Das as entry owner. Site prose is separate. The [Watkins et al. (2018) table](https://pmc.ncbi.nlm.nih.gov/articles/PMC5969821/#Ta) is a private selection under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Preserve the hairpin credits above. The [C72 comparison](RMDB_ATTRIBUTION.md) uses the same RMDB terms. The paper's construct assignment remains unresolved in #87. |
+| [NAKB geometry](CATALOGUE_SOURCES.md) | Credit [Lawson et al.](https://www.nakb.org/about.html) and [Leontis and Westhof](https://pubmed.ncbi.nlm.nih.gov/11345429/). Keep the Atlas and wwPDB credits above for our separate coordinate calculation. |
+| [Ribocentre citation](CATALOGUE_SOURCES.md) | Credit [Deng et al.](https://doi.org/10.1093/nar/gkac840). The RNase P abstract remains under the existing hold. |
+| [Ribocentre-switch lookup](CATALOGUE_SOURCES.md) | Credit [Bu et al.](https://doi.org/10.1093/nar/gkad891) and [Gilbert et al.](https://doi.org/10.1038/nsmb.1371). [Rfam](https://rfam.org/downloads) 15.2 and the [wwPDB archive](https://www.wwpdb.org/about/usage-policies) provide the independent data files under CC0. We selected two symbols, checked region identifiers and measured one structural contact. |
+
+On 2026-12-28 UTC the [NAKB catalogue](https://www.nakb.org/ndbmodule/bp-catalog/)
+and its [credits](https://www.nakb.org/about.html) did not establish a
+catalogue data license. The MIT notices for [Ribocentre](https://www.ribocentre.org/aboutwebsite.html)
+and [Ribocentre-switch](https://riboswitch.ribocentre.org/aboutwebsite.html)
+cover template code. Data reuse remains `UNKNOWN` for all three.
+Use them for manual lookup only. Exclude their prose, tables, figures
+and sequence downloads from imports and public outputs.
 
 ## Supplementary citations
 

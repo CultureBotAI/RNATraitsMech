@@ -6,7 +6,8 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check the reuse terms for the NAKB RNA Basepair Catalog before selecting a geometry example.
+**Next step** — Check ATtRACT reuse terms and trace a binding preference matrix to its primary evidence.
+Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
 Keep the [RMDB attribution conflict](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open pending independent sample evidence.
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
 Review the proposed UNCG class before adding more Rfam motifs.
@@ -21,7 +22,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 6–7 | Rfam families and clans, RNAcentral | [SRP family comparison](RFAM_RNACENTRAL.md) verified a 288-base family interval within a 299-base RNAcentral entry. The type field needs review. |
 | 8 | Gene Ontology | [Ribonuclease P](GO_ACTIVITY.md) qualifies a descriptor using separate evidence for RNA catalysis and cleavage position. |
 | 9 | RNA Mapping Database | [One RMDB profile](RMDB_MEASUREMENT.md) pairs four measurements with their reported errors. The [C72 comparison](RMDB_ATTRIBUTION.md) leaves the publication sample unresolved. Keep 2R8S separate. |
-| 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | Check reuse terms and trace geometry, catalysis and ligand recognition to direct evidence. |
+| 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from a family assignment. |
 | 13–15 | ATtRACT, oRNAment, MirGeneDB | Distinguish binding preferences, predicted sites and mature RNA products. Resolve transcript or locus identity. |
 | 16–19 | bpRNA-1m, RNA3DB, MODOMICS, GENCODE human | Trace reused observations, settle how to represent modifications and verify transcript coordinates. |
 | 20 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
@@ -36,6 +37,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-27 | [GO release 2026-08-05 #63](https://github.com/CultureBotAI/RNATraitsMech/issues/63) | [Verified GO:0004526](GO_ACTIVITY.md) under GO:0003674. PMID:6197186 supports conditional RNA catalysis and rules out M1 alone for the 4.5S precursor. PMID:15817565 reports canonical and alternative cuts on pGln. Repeating the check preserved one private assessment. | [Class review](https://github.com/CultureBotAI/RNATraitsMech/issues/3) remains open. Keep [RMDB measurements](https://github.com/CultureBotAI/RNATraitsMech/issues/80) separate. |
 | 2026-12-27 | [RMDB entry version 2 #80](https://github.com/CultureBotAI/RNATraitsMech/issues/80) | [Verified TRP4P6_R1J_0000](RMDB_MEASUREMENT.md) against the release digest. RDAT 0.34 positions 150–153 map to construct positions 79–82. The GGAA loop differs from GAAA in 2R8S. Two runs preserved a single private result. | [Resolve the conflicting description in PMID:29806027](https://github.com/CultureBotAI/RNATraitsMech/issues/87) before attributing this measurement to a publication sample. |
 | 2026-12-28 | [RMDB attribution #87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) | [Compared R1J v2 and C72 v1](RMDB_ATTRIBUTION.md) from [mirror revision 0a267ed](https://github.com/DasLab/rmdb.github.io/tree/0a267edb82a30119a0af3b3dfc8fcbf6dbf07357). `just verify-rmdb-attribution` found 22 differences across 240 bases, including label 151. All 45 focused tests passed. | Keep the deposits separate. Reassess attribution if a correction or primary sample record explains the two rows. |
+| 2026-12-28 | [NAKB, Ribocentre and Ribocentre-switch #100](https://github.com/CultureBotAI/RNATraitsMech/issues/100) | [Manual lookups and offline checks](CATALOGUE_SOURCES.md) used 2R8S 1.3, PMID:6197186, Rfam 15.2 and 2QWY 1.2. The G–C flanks support cWW. Count the RNase P study once. Repeating the run preserved one private assessment. All 82 focused tests passed. | Keep the three catalogues limited to manual lookup. Resolve [the missing chain mapping](https://github.com/CultureBotAI/RNATraitsMech/issues/101) before linking 2QWY to RF00521. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
