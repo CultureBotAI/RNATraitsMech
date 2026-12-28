@@ -11,7 +11,7 @@ rank	source	url	kind	license	status	notes
 10	NAKB RNA Basepair Catalog	https://www.nakb.org/ndbmodule/bp-catalog/	database	UNKNOWN	ADOPTED	Manual geometry lookup in CATALOGUE_SOURCES.md. Check cWW against 2R8S coordinates. Keep predicted examples and RNAEQ 1.59 counts separate.
 11	Ribocentre	https://www.ribocentre.org/ribozyme/	knowledge_base	UNKNOWN	ADOPTED	Manual citation lookup in CATALOGUE_SOURCES.md. Reuse PMID:6197186 once, preserving the distinction between M1 RNA and the complex.
 12	Ribocentre-switch	https://riboswitch.ribocentre.org/sequences/	knowledge_base	UNKNOWN	ADOPTED	Manual family lookup in CATALOGUE_SOURCES.md. Distinguish RF00162 and RF00521. Check 2QWY independently. Family-to-chain mapping remains open in #101.
-13	ATtRACT	https://attract.cnic.es/download	database	UNKNOWN	CANDIDATE	Inspect a binding preference matrix as a sequence motif lead. Require separate evidence for binding by a particular transcript.
+13	ATtRACT	https://attract.cnic.es/download	database	UNKNOWN	ADOPTED	Manual lookup in ATTRACT.md. Four RBFOX1 motif rows cite one in vitro preference study. Require separate evidence for transcript binding.
 14	oRNAment	https://rnabiology.ircm.qc.ca/oRNAment/downloads/	dataset	UNKNOWN	CANDIDATE	Test predicted sites on coding transcripts. Require assembly, transcript version, score and coordinate convention before use.
 15	MirGeneDB	https://mirgenedb.org/download	database	UNKNOWN	CANDIDATE	Evaluate one family across taxa. Keep mature products, precursor sequences and genomic loci separate.
 16	bpRNA-1m	https://bprna.cgrb.oregonstate.edu/about.php	dataset	UNKNOWN	CANDIDATE	Compare secondary structure labels after resolving upstream PDB or Rfam provenance. Avoid duplicate evidence.

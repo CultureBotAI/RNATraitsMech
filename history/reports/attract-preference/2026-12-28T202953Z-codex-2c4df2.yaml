@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: attract-preference
+  path: curation/ATTRACT.md
+session:
+  id: 2026-12-28T202953Z-codex-2c4df2
+  timestamp: '2026-12-28T20:29:53Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/106
+events:
+- type: CREATE
+  outcome: changed
+  summary: Trace a human RBFOX1 preference from ATtRACT to RNAcompete.
+  details: Checked four rows under M159_0.6 and counted PMID:23846655 once. Verified the protein and species
+    in RNCMPT00168. Repeating the private check preserved one assessment. Transcript binding and archive
+    reuse rights remain unresolved.
