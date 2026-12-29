@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: rmdb-attribution
+  path: curation/RMDB_ATTRIBUTION.md
+session:
+  id: 2026-12-29T215852Z-codex-4686be
+  timestamp: '2026-12-29T21:58:52Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/87
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/215
+events:
+- type: EDIT
+  outcome: changed
+  summary: Pin the preprint metadata and distinguish the public panel notes
+  details: 'Follow-up to 2026-12-29T214744Z-codex-8e1b33 for #216, #217, #224 and #225. Verified dates
+    and published DOI for both versions. Linked the XML and clarified the distribution hold. The PDFs
+    and publication sample attribution remain unresolved.'

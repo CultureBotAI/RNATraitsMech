@@ -374,6 +374,10 @@ verify-catalogue-sources *args:
 verify-sam-ii-family *args:
     uv run python -m scripts.adhoc.verify_sam_ii_family "$@"
 
+# Verify the UniProt reference segment and both partners of a deposited RNA complex.
+verify-uniprot-example *args:
+    uv run python -m scripts.adhoc.verify_uniprot_example "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh

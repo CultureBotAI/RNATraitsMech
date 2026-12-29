@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: uniprot-example
+  path: curation/UNIPROT_EXAMPLE.md
+session:
+  id: 2026-12-29T214735Z-codex-b8a3cf
+  timestamp: '2026-12-29T21:47:35Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/213
+events:
+- type: CREATE
+  outcome: changed
+  summary: Connect a synthetic RNA to the deposited RBFOX1 segment
+  details: 'Matched 88 residues against UniProtKB Q9NWB1 version 2 and both 2ERR chains across 30 conformers.
+    Checked PMID 16362037. Repetition preserved one private assessment. All 166 focused tests passed.
+    Keep #214 separate.'
