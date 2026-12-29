@@ -6,9 +6,9 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Review [modification class criteria](https://github.com/CultureBotAI/RNATraitsMech/issues/141) with a curator. All 19 active sources now have procedures.
+**Next step** — Reconcile the [bpRNA_PDB_9 length discrepancy](https://github.com/CultureBotAI/RNATraitsMech/issues/123) before mapping its positions. All 19 active sources now have procedures.
 Keep [isoform-specific cleavage](POLYA_EVIDENCE.md) unresolved for ENST00000484859.1.
-Keep [bpRNA_PDB_9 length](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and [citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) unresolved.
+Keep the [bpRNA_PDB_9 citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) unresolved.
 Keep the [human MIR-1 5p cross-reference](https://github.com/CultureBotAI/RNATraitsMech/issues/118) unresolved.
 Keep the [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved.
 Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
@@ -32,7 +32,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. Manual discovery only. |
 | 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once and keep position mapping unresolved. |
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
-| 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. |
+| 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
 | 20 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
@@ -56,6 +56,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [GENCODE #147](https://github.com/CultureBotAI/RNATraitsMech/issues/147) | [Releases 31 and 50](GENCODE.md) differ at one 3′ exon boundary among the two selected models. The release 50 PolyA track returned zero rows in the chrX window and all three expected chr1 controls. All 52 focused tests passed after the [duplicate fix](https://github.com/CultureBotAI/RNATraitsMech/issues/149) and [PR #150](https://github.com/CultureBotAI/RNATraitsMech/pull/150) review. Repetition preserved one private assessment. | Keep [feature attribution](https://github.com/CultureBotAI/RNATraitsMech/issues/148) and the [oRNAment origin](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved. |
 | 2026-12-29 | [PolyA #148](https://github.com/CultureBotAI/RNATraitsMech/issues/148) | [GENCODE 50](POLYA.md) reports a site and signal overlapping ENST00000484859.1. Both projections agree. All 33 focused tests and 52 earlier GENCODE tests passed after [PR #155](https://github.com/CultureBotAI/RNATraitsMech/pull/155) review. A second save preserved the assessment. | Keep [isoform-specific cleavage](https://github.com/CultureBotAI/RNATraitsMech/issues/154) unresolved. |
 | 2026-12-29 | [Primary evidence #154](https://github.com/CultureBotAI/RNATraitsMech/issues/154) | [Mulroney et al. (2022, PMC8906549.1)](POLYA_EVIDENCE.md) report a candidate *ADGRE1* isoform in GM12878 cells. The study selected reads near annotated sites. Both source files matched the local library copies. | Keep exact cleavage unresolved. The chromosome 19 example provides no evidence for the chromosome 1 transcript. |
+| 2026-12-29 | [Modification criteria #141](https://github.com/CultureBotAI/RNATraitsMech/issues/141) | [Taoka et al. (2018, PMC6182160.1)](PSEUDOURIDINE.md) report site-specific percentages for Ψ in human 5.8S rRNA. Both source files matched the library copies. The MODOMICS assessment reproduced byte for byte. | The curator endorsed keeping pseudouridine as an external chemical reference. Keep versioned sites under [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2) and class review under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3). |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

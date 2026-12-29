@@ -32,8 +32,11 @@ no cross-database mapping, charge assignment or position in an RNA.
 
 - **Modification type.** A chemical entity does not satisfy the current
   [sequence motif or catalytic activity criteria](../docs/DOMAIN.md).
-  Resolve [the class decision](https://github.com/CultureBotAI/RNATraitsMech/issues/141)
-  before proposing a category or mapping.
+  The [decision for pseudouridine](PSEUDOURIDINE.md) keeps it as an
+  external chemical reference under [#141](https://github.com/CultureBotAI/RNATraitsMech/issues/141).
+  For any other modification, review class eligibility under
+  [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3) before
+  proposing a category or a mapping.
 - **Modified site.** Require primary evidence for a specified RNA,
   organism, coordinate system, position and measurement context.
   Keep the RNA accession and version for review under the proposed

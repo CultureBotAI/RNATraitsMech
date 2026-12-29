@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: pseudouridine-class-review
+  path: curation/PSEUDOURIDINE.md
+session:
+  id: 2026-12-29T071926Z-codex-f46063
+  timestamp: '2026-12-29T07:19:26Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/141
+events:
+- type: EDIT
+  outcome: changed
+  summary: Record the curator-endorsed scope for pseudouridine.
+  details: The curator confirmed the external chemical reference decision for this example. Retain separate
+    treatment of observations under issue 2. No trait or mapping was created, and no record review status
+    changed.

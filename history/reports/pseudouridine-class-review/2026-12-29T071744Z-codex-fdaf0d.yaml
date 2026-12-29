@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: pseudouridine-class-review
+  path: curation/PSEUDOURIDINE.md
+session:
+  id: 2026-12-29T071744Z-codex-fdaf0d
+  timestamp: '2026-12-29T07:17:44Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/141
+events:
+- type: CREATE
+  outcome: changed
+  summary: Assess pseudouridine as a candidate RNA property.
+  details: Compared two MODOMICS forms with Table 1 of PMID 30202881. Kept site percentages distinct from
+    molecule membership and enzyme activity. Recommended external chemical references for curator review.
+    Verified both publication files and the private MODOMICS assessment. No schema, class or mapping changed.
