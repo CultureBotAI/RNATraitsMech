@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: ornament-origins
+  path: curation/ORNAMENT_ORIGINS.md
+session:
+  id: 2026-12-29T201145Z-codex-a98abf
+  timestamp: '2026-12-29T20:11:45Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/112
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check all visible oRNAment V1 coordinates and a prospective reference
+  details: 'Both origin pairs fit all nine visible rows. Confirmed one matching plus-strand reference
+    in GENCODE 31. The V1 lookup returned HTTP 403. Leave #112 and mapping unresolved. All 85 focused
+    tests passed. Repetition preserved both assessments.'
