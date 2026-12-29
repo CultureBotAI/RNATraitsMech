@@ -60,6 +60,10 @@ an in vitro preference. The shared RBFOX1 gene label cannot identify
 its experimental material. The [independent workbook check](RNACOMPETE_PROTEIN.md)
 matches the authors’ complete RNAcompete insert to positions 69–237.
 
+The [private example check](PARTNER_EXAMPLE.md) validates the saved
+assessment against the original sources and tests the preference as a
+negative control.
+
 ## Repeat privately
 
 Use a trusted checkout, `just install` and `umask 077`. Stage the three

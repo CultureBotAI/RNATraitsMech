@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: partner-example
+  path: curation/PARTNER_EXAMPLE.md
+session:
+  id: 2026-12-29T230801Z-codex-9272ae
+  timestamp: '2026-12-29T23:08:01Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/226
+events:
+- type: CREATE
+  outcome: changed
+  summary: Validate the private 2ERR observation against both source studies
+  details: 'Replayed the six sources on M5. The structural example matched the saved candidate. The valid
+    RNAcompete study could not identify the RNA partner. A repeat preserved one 2,872-byte assessment.
+    All 204 focused tests passed. Keep #2 and #4 open.'
