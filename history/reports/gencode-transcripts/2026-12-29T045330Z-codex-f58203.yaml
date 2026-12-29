@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: gencode-transcripts
+  path: curation/GENCODE.md
+session:
+  id: 2026-12-29T045330Z-codex-f58203
+  timestamp: '2026-12-29T04:53:30Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/147
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/149
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check TSPAN6 exon boundaries across GENCODE 31 and 50.
+  details: Compared two transcript models and checked an empty chrX PolyA response against three published
+    chr1 examples. Fixed duplicate version handling. All 43 focused tests passed. The explicit save preserved
+    one private assessment on repeat. Leave feature attribution to issue 148.
