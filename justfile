@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Check one bpRNA-1m annotation against the primary citation for PDB 1AM0.
+verify-bprna *args:
+    uv run python -m scripts.adhoc.verify_bprna "$@"
+
 # Compare a mature accession with its precursor annotations in each species.
 verify-mirgenedb *args:
     uv run python -m scripts.adhoc.verify_mirgenedb "$@"

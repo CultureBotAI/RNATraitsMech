@@ -6,7 +6,8 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check bpRNA-1m reuse terms and trace one secondary structure annotation to its upstream evidence.
+**Next step** — Check how RNA3DB groups related PDB entries. Verify the PDB snapshot and Rfam release used by one cluster.
+Keep [bpRNA_PDB_9 length](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and [citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) unresolved.
 Keep the [human MIR-1 5p cross-reference](https://github.com/CultureBotAI/RNATraitsMech/issues/118) unresolved.
 Keep the [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved.
 Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
@@ -28,7 +29,8 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. Limit use to manual lookup of an in vitro preference. |
 | 14 | oRNAment | [One illustrated V1 prediction](ORNAMENT.md) appears on two isoforms. Both coordinate interpretations fit. Manual lookup only. |
 | 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. Manual discovery only. |
-| 16–19 | bpRNA-1m, RNA3DB, MODOMICS, GENCODE human | Trace reused observations, settle how to represent modifications and verify transcript coordinates. |
+| 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once and keep position mapping unresolved. |
+| 17–19 | RNA3DB, MODOMICS, GENCODE human | Trace reused observations, settle how to represent modifications and verify transcript coordinates. |
 | 20 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -45,6 +47,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-28 | [ATtRACT #106](https://github.com/CultureBotAI/RNATraitsMech/issues/106) | [Checked two unversioned snapshots by digest](ATTRACT.md). M159_0.6 cites PMID:23846655. The authors identify human RBFOX1 in RNCMPT00168. A repeat run preserved one private assessment. All 55 focused tests passed after [PR #107](https://github.com/CultureBotAI/RNATraitsMech/pull/107) review. | Reuse terms remain unknown. Require independent evidence for any transcript binding claim. Check oRNAment next. |
 | 2026-12-28 | [oRNAment #111](https://github.com/CultureBotAI/RNATraitsMech/issues/111) | [V1 with Ensembl 97 and GENCODE 31](ORNAMENT.md) matched two TSPAN6 transcript IDs. A new UCSC response preserved the annotation digest and both origin pairs. All 60 focused tests passed after [PR #113](https://github.com/CultureBotAI/RNATraitsMech/pull/113) review. | Verify [coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) before mapping. Check V2 separately. |
 | 2026-12-28 | [MirGeneDB #117](https://github.com/CultureBotAI/RNATraitsMech/issues/117) | [Checked 3.0 on hg38 and mm10](MIRGENEDB.md). Four precursor aliases map to two mature 3p accessions. One 5p star lacks a MirGeneDB alias. The private summary stayed unchanged on repeat. All 51 focused tests passed after [PR #119](https://github.com/CultureBotAI/RNATraitsMech/pull/119) review. | Review [the human P1 5p discrepancy](https://github.com/CultureBotAI/RNATraitsMech/issues/118) and confirm 3.0 redistribution terms before wider use. |
+| 2026-12-29 | [bpRNA-1m #122](https://github.com/CultureBotAI/RNATraitsMech/issues/122) | [The archived row](BPRNA.md) links to 1AM0. RCSB revision 1.4 identifies PMID 8700212. A repeat run preserved one private assessment. All 41 focused tests passed. | Resolve [41 versus 40](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and [publication fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) before mapping or automating attribution. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
