@@ -13,6 +13,7 @@ from pathlib import Path
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import verify_mirgenedb as pilot
 from scripts.adhoc.pilot_io import save_once
+from scripts.adhoc.verify_bprna_length import check_private
 
 DIRECTORY = REPO_ROOT / ".temp/mir1-118"
 LOCUS = "Hsa-Mir-1-P1"
@@ -96,6 +97,11 @@ def compare(human: str, older: str, newer: str) -> dict:
     start, end = new[CANDIDATE]
     if old[HAIRPIN] != new[HAIRPIN] or old[SHARED] != new[SHARED]:
         raise ValueError("Reassess changes to the parent or its 3p product")
+    for arm, accession in (("3p", SHARED), ("5p*", CANDIDATE)):
+        feature = rows[LOCUS][arm]
+        left, right = new[accession]
+        if max(left, feature.start) > min(right, feature.end):
+            raise ValueError(f"Disjoint {arm} intervals across catalogues")
     # On chr18 minus the high genomic coordinate is the biological 5' end.
     return {
         "locus": LOCUS,
@@ -118,18 +124,26 @@ def compare(human: str, older: str, newer: str) -> dict:
 
 
 def run(original: Path, directory: Path, *, apply: bool = False) -> dict:
+    for folder in (original, directory):
+        if folder.parent.is_symlink():
+            raise ValueError("Expected a private workspace without redirection")
+        check_private(folder, directory=True)
     texts = {}
     for filename, digest in DIGESTS.items():
         parent = original if filename == "hsa.gff" else directory
-        data = (parent / filename).read_bytes()
+        path = parent / filename
+        check_private(path)
+        data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Unexpected SHA-256 for {filename}")
         texts[filename] = data.decode("ascii")
     result = compare(texts["hsa.gff"], texts["v22.gff3"], texts["v23.gff3"])
     result["sha256"] = DIGESTS.copy()
     if apply:
+        output = directory / "assessment.json"
+        check_private(output)
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        save_once(directory / "assessment.json", payload.encode())
+        save_once(output, payload.encode())
     return result
 
 

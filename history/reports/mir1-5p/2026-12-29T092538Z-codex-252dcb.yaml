@@ -1,0 +1,31 @@
+history_version: 1
+target:
+  kind: report
+  slug: mir1-5p
+  path: curation/MIR1_5P.md
+session:
+  id: 2026-12-29T092538Z-codex-252dcb
+  timestamp: '2026-12-29T09:25:38Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/118
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/186
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/187
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/188
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/189
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/190
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/185
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check both arms and private paths before comparing the MIR-1 annotations
+  details: Follow-up to 2026-12-29T091414Z-codex-72d249. Require overlap for each arm, test individual
+    features in both releases and reject redirected or broadly accessible inputs and outputs. Keep the
+    guide qualitative, give public retrieval steps and cite both releases. All 105 focused tests passed.
+    The private result stayed unchanged.
