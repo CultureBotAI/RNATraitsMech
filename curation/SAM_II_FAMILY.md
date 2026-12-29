@@ -18,12 +18,14 @@ for SAM-II.
 
 | Mapping table | Rows checked | RF00162 | RF00521 | 2QWY |
 |---|---:|---:|---:|---:|
-| [Rfam 15.0](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.0/database_files/pdb_full_region.sql) | 18,956 | 29 significant | 0 | 0 |
-| [Rfam 15.2](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/pdb_full_region.sql) | 21,219 | 29 significant | 0 | 0 |
+| [Rfam 15.0](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.0/database_files/pdb_full_region.txt.gz) | 18,956 | 29 significant | 0 | 0 |
+| [Rfam 15.2](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/pdb_full_region.txt.gz) | 21,219 | 29 significant | 0 | 0 |
 | [RNA 3D Hub](https://rna.bgsu.edu/data/alignments/rfam/), retrieved 2026-12-29 UTC | 16,839 | 31 credited to Rfam | 0 | 0 |
 
 Search columns 1 and 2 of each table. Ignore case for PDB IDs and
-include both values of `is_significant` in column 11 of each Rfam file.
+include both values of `is_significant` in column 11 as defined in the
+[Rfam 15.0 schema](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.0/database_files/pdb_full_region.sql)
+and [15.2 schema](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.2/database_files/pdb_full_region.sql).
 Count rows, including repeated entries. A match on either identifier,
 even an insignificant hit, calls for inspection.
 
@@ -50,8 +52,9 @@ These are inclusive **RNA chain spans**. The family interval stays empty.
 Check every position in `pdbx_poly_seq_scheme` against `atom_site`.
 All 156 positions have coordinate records. The scheme marks insertion
 codes with `.` and the atom table uses `?`. Exclude entity 5 even when
-its author chain matches the RNA. The original contact check covers
-A/H only.
+its author chain matches the RNA. Verify the single model and the SAM
+component on H, K and O at `atom_site.auth_seq_id` 100, 300 and 500,
+respectively. The original contact check covers A/H only.
 
 The [RNA3DB release](https://github.com/marcellszi/rna3db/releases/tag/2026-01-05-full-release)
 names the 2026-01-05 PDB snapshot and Rfam 15.0. This motivated
@@ -84,7 +87,12 @@ Revisit the pinned checks on a separate branch if evidence changes.
 
 ## Repeat privately
 
-After `just install`, stage six files under `.temp/family101/`.
+After `just install`, use a trusted checkout and `umask 077`. Use
+real directories with no redirected ancestors. You must own `.temp/`
+and have sole write access there. Stage six files in your private
+`.temp/family101/` directory (0700). Use regular files you own (0600)
+with one link each. Do not modify existing assessments. Use a separate
+worktree for changed inputs.
 Reuse `2qwy-v1-2.cif.gz`, `pdb_full_region-15.2.txt.gz` and
 `sam-15.2.tsv` from [#100](CATALOGUE_SOURCES.md#repeat-privately-on-m5-or-another-checkout)
 and `rna3db-jsons.tar.gz` from [#135](RNA3DB.md#pin-the-inputs).
@@ -108,7 +116,10 @@ just test -q tests/test_sam_ii_family.py tests/test_catalogue_sources.py tests/t
 
 The [offline checker](../scripts/adhoc/verify_sam_ii_family.py) verifies
 all six hashes before parsing. The first command prints the result.
-The second saves `.temp/family101/assessment.json` once and rejects
-conflicting content. Repeating it on M5 preserved the 2,347-byte
-assessment and the 1,333-byte [earlier assessment](CATALOGUE_SOURCES.md).
+Only the full `--apply` option saves `.temp/family101/assessment-v2.json`.
+It rejects conflicting content. On M5, the 2,396-byte result adds the
+Hub Last-Modified value to the original 2,347-byte assessment from
+[PR #202](https://github.com/CultureBotAI/RNATraitsMech/pull/202).
+Repetition preserved both files and the 1,333-byte [#100 assessment](CATALOGUE_SOURCES.md).
+Replaying #100 separately reproduced its reported values.
 Keep the inputs and results private under the [release hold](SOURCE_RIGHTS.md).

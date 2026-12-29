@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: sam-ii-family
+  path: curation/SAM_II_FAMILY.md
+session:
+  id: 2026-12-29T210408Z-codex-ea9030
+  timestamp: '2026-12-29T21:04:08Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/101
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/202
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify all three SAM identifiers and protect the private assessment
+  details: 'Follow-up to 2026-12-29T205146Z-codex-504a40 for #203 through #211. Check the single model,
+    provider attribution, control hits and six inputs. Require the full write flag and private paths.
+    Separate schema and data links. The new result adds the archived Hub timestamp only. All 164 focused
+    tests passed and the #100 replay matched.'

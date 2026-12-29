@@ -40,10 +40,18 @@ def chains():
             atom = {
                 "pdbx_PDB_model_num": "1", "label_asym_id": letter, "label_entity_id": "1",
                 "label_seq_id": str(i), "auth_asym_id": letter, "auth_seq_id": str(i),
-                "pdbx_PDB_ins_code": "?",
+                "pdbx_PDB_ins_code": "?", "label_comp_id": "X", "auth_comp_id": "X",
             }
             for name, value in atom.items():
                 data.setdefault(f"_atom_site.{name}", []).append(value)
+    for label, author, number in [("H", "A", "100"), ("K", "B", "300"), ("O", "C", "500")]:
+        ligand = {
+            "pdbx_PDB_model_num": "1", "label_asym_id": label, "label_entity_id": "5",
+            "label_seq_id": ".", "auth_asym_id": author, "auth_seq_id": number,
+            "pdbx_PDB_ins_code": "?", "label_comp_id": "SAM", "auth_comp_id": "SAM",
+        }
+        for name, value in ligand.items():
+            data[f"_atom_site.{name}"].append(value)
     return data
 
 
@@ -69,14 +77,32 @@ def test_numbering_change_in_second_copy(field, value):
         pilot.check_numbering(cif)
 
 
+@pytest.mark.parametrize("field,value", [
+    ("auth_seq_id", "100"), ("auth_seq_id", "18"), ("label_entity_id", "4"),
+    ("label_comp_id", "X"), ("auth_comp_id", "X"), ("auth_asym_id", "A"),
+    ("label_asym_id", "H"), ("label_seq_id", "1"), ("pdbx_PDB_ins_code", "B"),
+])
+@pytest.mark.parametrize("index", [-2, -1])
+def test_second_and_third_sam(field, value, index):
+    cif = chains()
+    cif[f"_atom_site.{field}"][index] = value
+    with pytest.raises(ValueError, match="SAM|shares an RNA"):
+        pilot.check_numbering(cif)
+
+
+def test_extra_atom_with_full_coverage():
+    cif = chains()
+    for name, values in cif.items():
+        if name.startswith("_atom_site."):
+            values.append(values[0])
+    assert pilot.check_numbering(cif)["A"]["auth_asym_id"] == "A"
+    cif["_atom_site.pdbx_PDB_model_num"][-1] = "2"
+    with pytest.raises(ValueError, match="model 1"):
+        pilot.check_numbering(cif)
+
+
 def test_sam_also_uses_author_chain_a():
     cif = chains()
-    for name, value in cif.items():
-        if name.startswith("_atom_site."):
-            value.append(value[0])
-    cif["_atom_site.label_asym_id"][-1] = "H"
-    cif["_atom_site.label_entity_id"][-1] = "5"
-    cif["_atom_site.auth_seq_id"][-1] = "100"
     result = pilot.check_numbering(cif)
     assert set(result) == set("ABC")
     assert result["C"]["pdbx_poly_seq_scheme.auth_seq_num"] == [401, 452]
@@ -104,7 +130,7 @@ def test_do_not_inherit_a_representative_assignment(change):
 
 
 @pytest.mark.parametrize("row", [
-    OTHER.replace("1xyz", "2qWy"), OTHER.replace("RF99999", "RF00521"),
+    CONTROL.replace("1xyz", "2qWy"), OTHER.replace("1xyz", "2qWy"), OTHER.replace("RF99999", "RF00521"),
     OTHER.replace("rfam", "rna3dhub").replace("1xyz", "2QWY"),
     OTHER.replace("rfam", "rna3dhub").replace("RF99999", "RF00521"),
     OTHER.replace("rfam", "other"), OTHER.replace("RF99999", "rf00521"), OTHER.rstrip() + "\textra\n",
@@ -131,6 +157,25 @@ def test_both_releases_and_significance_flags(filename, needle, change, row):
         pilot.check_tables(data)
 
 
+def test_control_provider_swap_preserves_both_totals():
+    original = hub()
+    other_provider = OTHER.replace("rfam", "rna3dhub")
+    swapped = original.replace(CONTROL, CONTROL.replace("rfam", "rna3dhub"), 1)
+    swapped = swapped.replace(other_provider, OTHER, 1)
+    for suffix in ("\trfam\n", "\trna3dhub\n"):
+        assert swapped.count(suffix) == original.count(suffix)
+    with pytest.raises(ValueError, match="control attribution"):
+        pilot.check_hub(swapped)
+
+
+@pytest.mark.parametrize("name", [pilot.OLDER, pilot.catalogue.REGIONS])
+def test_target_entry_in_control(name):
+    data = tables()
+    data[name] = gzip.compress(REGION.replace("1xyz", "2Qwy").encode())
+    with pytest.raises(ValueError, match="Reassess"):
+        pilot.check_tables(data)
+
+
 def test_no_truncated_or_swapped_releases():
     data = tables()
     data[pilot.OLDER] = data[pilot.catalogue.REGIONS]
@@ -138,23 +183,36 @@ def test_no_truncated_or_swapped_releases():
         pilot.check_tables(data)
 
 
-def test_one_private_assessment(tmp_path, monkeypatch):
+@pytest.fixture
+def workspace(tmp_path, monkeypatch):
+    directory = tmp_path.resolve() / "family"
+    directory.mkdir(mode=0o700)
     inputs = {
         **tables(), pilot.HUB: hub().encode(), pilot.db.BUNDLE: b"bundle", pilot.catalogue.MODEL: b"model",
     }
+    assert inputs.keys() == pilot.DIGESTS.keys()
     for name, data in inputs.items():
-        (tmp_path / name).write_bytes(data)
+        (directory / name).write_bytes(data)
+        (directory / name).chmod(0o600)
         monkeypatch.setitem(pilot.DIGESTS, name, hashlib.sha256(data).hexdigest())
     monkeypatch.setattr(pilot.db, "read_clusters", lambda _: cluster())
     monkeypatch.setattr(pilot.catalogue, "read_cif", lambda _: chains())
     result = {"pmid": "18204466", "structure": "2QWY/1.2"}
     monkeypatch.setattr(pilot.catalogue, "sam_structure", lambda _: result)
-    output = tmp_path / "assessment.json"
+    return directory, inputs
+
+
+def test_one_private_assessment(workspace):
+    tmp_path, inputs = workspace
+    previous = tmp_path / "assessment.json"
+    previous.write_bytes(b"original")
+    output = tmp_path / "assessment-v2.json"
     preview = pilot.run(tmp_path)
     assert not output.exists()
     assert preview["RF00521_assignment"] == "unresolved"
     assert preview["family_interval"] is None and preview["new_studies"] == 0
     assert preview["rna_3d_hub"]["RF00162_by_provider"] == {"rfam": 31}
+    assert preview["rna_3d_hub"]["last_modified_utc"] == "2026-12-23T11:55:52Z"
     assert len(preview["rna3db"]["members"]) == 3
     assert pilot.run(tmp_path, apply=True) == preview
     inode = output.stat().st_ino
@@ -172,3 +230,79 @@ def test_one_private_assessment(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="conflicting"):
         pilot.run(tmp_path, apply=True)
     assert output.read_bytes() == b"prior assessment"
+    assert previous.read_bytes() == b"original"
+
+
+@pytest.mark.parametrize("target", [
+    "directory", "parent", "ancestor", "writable", "file", "link", "traversal",
+])
+def test_redirected_or_public_inputs(workspace, target):
+    folder, _ = workspace
+    directory = folder
+    source = folder / pilot.HUB
+    if target == "directory":
+        folder.chmod(0o755)
+    elif target == "parent":
+        directory = folder.parent / "alias"
+        directory.symlink_to(folder, target_is_directory=True)
+    elif target == "ancestor":
+        alias = folder / "alias"
+        alias.symlink_to(folder.parent, target_is_directory=True)
+        directory = alias / folder.name
+    elif target == "writable":
+        parent = folder.parent / "shared"
+        parent.mkdir()
+        folder = directory = folder.rename(parent / folder.name)
+        parent.chmod(0o770)
+    elif target == "file":
+        source.chmod(0o644)
+    elif target == "link":
+        other = source.rename(folder / "other")
+        source.symlink_to(other)
+    else:
+        directory = folder / ".." / folder.name
+    with pytest.raises(ValueError, match="private|workspace"):
+        pilot.run(directory, apply=True)
+    assert not (folder / pilot.OUTPUT).exists()
+
+
+@pytest.mark.parametrize("case", ["broad", "symlink", "hardlink", "dangling"])
+def test_unsafe_existing_assessment(workspace, case):
+    folder, _ = workspace
+    pilot.run(folder, apply=True)
+    output = folder / pilot.OUTPUT
+    expected = output.read_bytes()
+    preserved = output
+    if case == "broad":
+        output.chmod(0o644)
+    elif case == "hardlink":
+        (folder / "other").hardlink_to(output)
+    else:
+        preserved = output.rename(folder / "other")
+        output.symlink_to(preserved if case == "symlink" else folder / "absent")
+    before = output.lstat()
+    with pytest.raises(ValueError, match="private regular"):
+        pilot.run(folder, apply=True)
+    assert output.lstat() == before
+    assert not (folder / "absent").exists()
+    assert preserved.read_bytes() == expected
+
+
+@pytest.mark.parametrize("prefix", ["--a", "--ap", "--app", "--appl"])
+def test_reject_option_prefixes(monkeypatch, prefix):
+    def fail(*args, **kwargs):
+        pytest.fail("A partial option ran the check")
+
+    monkeypatch.setattr(pilot, "run", fail)
+    with pytest.raises(SystemExit) as failure:
+        pilot.main([prefix])
+    assert failure.value.code == 2
+
+
+def test_write_only_with_complete_flag(workspace, monkeypatch):
+    folder, _ = workspace
+    monkeypatch.setattr(pilot, "PILOT", folder)
+    pilot.main([])
+    assert not (folder / pilot.OUTPUT).exists()
+    pilot.main(["--apply"])
+    assert (folder / pilot.OUTPUT).stat().st_size > 0

@@ -8,7 +8,9 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
+import stat
 from collections import Counter
 from pathlib import Path
 
@@ -22,13 +24,16 @@ PILOT = REPO_ROOT / ".temp/family101"
 OLDER = "pdb_full_region-15.0.txt.gz"
 HUB = "pdb_chain_to_best_rfam.txt"
 DIGESTS = {
-    **catalogue.DIGESTS,
+    catalogue.MODEL: catalogue.DIGESTS[catalogue.MODEL],
+    catalogue.REGIONS: catalogue.DIGESTS[catalogue.REGIONS],
+    catalogue.SYMBOLS: catalogue.DIGESTS[catalogue.SYMBOLS],
     db.BUNDLE: db.DIGESTS[db.BUNDLE],
     OLDER: "24aa6a4e3c100d74521f7a01a6c6b08d53a5d445d7e8677795c3f385f106dc3b",
     HUB: "b87b633a0d1309c428fa849310cbb518c5999a726cb99e7623965c9c3c2f83fb",
 }
 HEADER = "rfam_acc pdb_id chain pdb_start pdb_end bit_score evalue_score cm_start cm_end mapped_by"
 OFFSETS = {"A": 0, "B": 200, "C": 400}
+OUTPUT = "assessment-v2.json"
 
 
 def check_numbering(cif: dict) -> dict:
@@ -47,13 +52,24 @@ def check_numbering(cif: dict) -> dict:
     sites = rows(
         cif, "atom_site",
         "pdbx_PDB_model_num label_asym_id label_entity_id label_seq_id "
-        "auth_asym_id auth_seq_id pdbx_PDB_ins_code",
+        "auth_asym_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id",
     )
-    observed = {
-        (label, entity, seq, author, number, insertion)
-        for model, label, entity, seq, author, number, insertion in sites
-        if model == "1" and (entity == "1" or label in OFFSETS)
-    }
+    observed = set()
+    ligands = set()
+    rna_ids = {(author, number) for _, _, _, author, number, _, _ in scheme}
+    for model, label, entity, seq, author, number, insertion, component, auth_component in sites:
+        if model != "1":
+            raise ValueError("Expected only model 1 in 2QWY 1.2")
+        if entity == "1" or label in OFFSETS:
+            observed.add((label, entity, seq, author, number, insertion))
+        elif (author, number) in rna_ids:
+            raise ValueError("Another entity shares an RNA coordinate identifier")
+        if entity == "5" or label in {"H", "K", "O"} or "SAM" in (component, auth_component):
+            if (entity, seq, insertion, component, auth_component) != ("5", ".", "?", "SAM", "SAM"):
+                raise ValueError("Unexpected SAM identifiers")
+            ligands.add((label, author, number))
+    if ligands != {("H", "A", "100"), ("K", "B", "300"), ("O", "C", "500")}:
+        raise ValueError("Check SAM chain pairs and residue numbers")
     # In this entry atom_site.auth_seq_id matches pdb_seq_num, even on B and C.
     if observed != {(a, e, i, b, pdb, "?") for a, e, i, b, pdb, _, _ in scheme}:
         raise ValueError("Coordinate identifiers disagree with the polymer scheme")
@@ -115,7 +131,9 @@ def check_hub(table: str) -> dict:
     if counts != {"rfam": 14526, "rna3dhub": 2313} or control != {"rfam": 31}:
         raise ValueError("Check RNA 3D Hub coverage and control attribution")
     return {
-        "retrieved_utc": "2026-12-29", "rows_by_provider": dict(counts),
+        # HTTP response metadata for the pinned Hub digest, independent of the Rfam releases.
+        "retrieved_utc": "2026-12-29", "last_modified_utc": "2026-12-23T11:55:52Z",
+        "rows_by_provider": dict(counts),
         "RF00162_by_provider": dict(control), "RF00521_rows": 0, "2QWY_rows": 0,
     }
 
@@ -134,10 +152,38 @@ def check_tables(inputs: dict[str, bytes]) -> dict:
     return result
 
 
+def check_workspace(directory: Path) -> None:
+    """Use a trusted checkout and refuse redirected or writable-by-others staging paths."""
+    workspace = directory.parent
+    if ".." in directory.parts or directory.resolve() != directory.absolute():
+        raise ValueError("Expected a workspace without redirected paths")
+    parent = workspace.lstat()
+    if parent.st_uid != os.getuid() or not parent.st_mode & 0o200 or parent.st_mode & 0o022:
+        raise ValueError("Use a workspace owned by you with owner-only write access")
+    folder = directory.lstat()
+    if not stat.S_ISDIR(folder.st_mode) or folder.st_uid != os.getuid() or folder.st_mode & 0o077:
+        raise ValueError("Expected a private staging directory")
+
+
+def check_file(path: Path, *, optional: bool = False) -> None:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        if optional:
+            return
+        raise
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077 or info.st_nlink != 1):
+        raise ValueError(f"Expected an private regular file with one link at {path}")
+
+
 def run(directory: Path, *, apply: bool = False) -> dict:
+    check_workspace(directory)
     inputs = {}
     for name, digest in DIGESTS.items():
-        data = (directory / name).read_bytes()
+        path = directory / name
+        check_file(path)
+        data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Check SHA-256 for {name}")
         inputs[name] = data
@@ -153,12 +199,18 @@ def run(directory: Path, *, apply: bool = False) -> dict:
     }
     if apply:
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        save_once(directory / "assessment.json", payload.encode())
+        output = directory / OUTPUT
+        check_file(output, optional=True)
+        save_once(output, payload.encode())
     return result
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--apply", action="store_true", help="save the private assessment once")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(json.dumps(run(PILOT, apply=args.apply), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
