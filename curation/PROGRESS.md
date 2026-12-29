@@ -6,11 +6,10 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check the [human MIR-1 5p cross-reference](https://github.com/CultureBotAI/RNATraitsMech/issues/118) between MirGeneDB and miRBase. All 19 active sources now have procedures.
+**Next step** — Check [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) before mapping a site. All 19 active sources now have procedures.
 Keep [isoform-specific cleavage](POLYA_EVIDENCE.md) unresolved for ENST00000484859.1.
 Keep the [bpRNA length discrepancy](BPRNA_LENGTH.md) open under [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and withhold position mappings.
 Keep [bpRNA citation fields](BPRNA_CITATION.md) unresolved under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124).
-Keep the [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved.
 Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
 Keep the [RMDB attribution conflict](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open pending independent sample evidence.
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
@@ -29,7 +28,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from a family assignment. |
 | 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. Limit use to manual lookup of an in vitro preference. |
 | 14 | oRNAment | [One illustrated V1 prediction](ORNAMENT.md) appears on two isoforms. Both coordinate interpretations fit. Manual lookup only. |
-| 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. Manual discovery only. |
+| 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. The [human P1 5p intervals](MIR1_5P.md) differ at the 3′ end. Manual discovery only. |
 | 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once. The [January 2017 wwPDB snapshot](BPRNA_LENGTH.md) lists 40 polymer residues. Withhold positions and [automated attribution](BPRNA_CITATION.md). |
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
@@ -59,6 +58,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [Modification criteria #141](https://github.com/CultureBotAI/RNATraitsMech/issues/141) | [Taoka et al. (2018, PMC6182160.1)](PSEUDOURIDINE.md) report site-specific percentages for Ψ in human 5.8S rRNA. Both source files matched the library copies. The MODOMICS assessment reproduced byte for byte. | The curator endorsed keeping pseudouridine as an external chemical reference. Keep versioned sites under [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2) and class review under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3). |
 | 2026-12-29 | [bpRNA length #123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) | [Compared three pinned inputs](BPRNA_LENGTH.md). The archived field contains 41 symbols. The January 2017 wwPDB snapshot and RCSB 1.4 both give 40 polymer residues. The original assessment stayed byte-identical. All 77 focused tests passed. | Require documented correspondence for the June input or a provider correction. Review [citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) separately. |
 | 2026-12-29 | [bpRNA citations #124](https://github.com/CultureBotAI/RNATraitsMech/issues/124) | [Compared the bpRNA-1m 1.0 Perl package with the SQL row](BPRNA_CITATION.md). Both put the number in the Central field. The indexed labels differ. The packaged loader has inconsistent argument counts. All 101 focused tests passed. | Use the RCSB primary citation. Require a documented display binding or a provider correction before automating attribution. |
+| 2026-12-29 | [MIR-1 #118](https://github.com/CultureBotAI/RNATraitsMech/issues/118) | [MirGeneDB 3.0 and miRBase 22 and 23.1](MIR1_5P.md) place the 5p candidate only in the newer miRBase snapshot. Its interval ends one nucleotide short of the star at the 3′ end. All 77 focused tests passed. Repetition preserved both private assessments. | Leave the star alias empty. Recheck on a revised boundary or a versioned cross-reference. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

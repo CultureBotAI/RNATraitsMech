@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: mir1-5p
+  path: curation/MIR1_5P.md
+session:
+  id: 2026-12-29T091414Z-codex-72d249
+  timestamp: '2026-12-29T09:14:14Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/118
+events:
+- type: CREATE
+  outcome: changed
+  summary: Compare the human MIR-1 P1 5p annotations across catalogues
+  details: Checked MirGeneDB 3.0 and the miRBase 22 and 23.1 human GFFs. The star extends one nucleotide
+    farther at the 3′ end than the 23.1 product. Preserve the empty alias and both role labels. Verified
+    77 focused tests and unchanged private assessments on M5.

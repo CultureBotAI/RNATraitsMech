@@ -1,10 +1,11 @@
-"""Synthetic MirGeneDB GFF examples and private output checks for #117, 2026-12-28 UTC."""
+"""Synthetic MirGeneDB GFF examples and private output checks for #117 and #118, 2026-12-29 UTC."""
 
 import hashlib
 import json
 
 import pytest
 
+from scripts.adhoc import verify_mir1_5p as mir1
 from scripts.adhoc import verify_mirgenedb as pilot
 
 
@@ -143,3 +144,112 @@ def test_private_summary_is_idempotent(inputs):
     with pytest.raises(ValueError, match="conflicting"):
         pilot.run(inputs, apply=True)
     assert output.read_bytes() == b"previous decision"
+
+
+def mirbase_snapshot(release):
+    """Synthetic #118 parent and products, with the shared 3p accession on chr20."""
+    old = release == "22"
+    date = "2018-3-5" if old else "2026-9-16"
+    prefix = "NCBI_Assembly:" if old else "NCBI_Assembly:NCBI_Assembly:"
+    name = "hsa-miR-1-3p" if old else "hsa-miR-1-2-3p"
+    other_id = "MIMAT0000416_1" if old else "MIMAT0000416"
+    header = (
+        f"##gff-version 3\n##date {date}\n#\n# Chromosomal coordinates of Homo sapiens microRNAs\n"
+        f"# microRNAs:               miRBase v{release}\n"
+        "# genome-build-id:         GRCh38\n"
+        f"# genome-build-accession:  {prefix}GCA_000001405.15\n"
+    )
+    other = (
+        f"chr20\t.\tmiRNA\t150\t180\t.\t+\t.\tID={other_id};Alias=MIMAT0000416;"
+        f"Name={name};Derives_from=MI0000651\n"
+    )
+    parent = (
+        "chr18\t.\tmiRNA_primary_transcript\t5\t99\t.\t-\t.\t"
+        "ID=MI0000437;Alias=MI0000437;Name=hsa-mir-1-2\n"
+    )
+    arm3 = (
+        "chr18\t.\tmiRNA\t10\t30\t.\t-\t.\tID=MIMAT0000416;Alias=MIMAT0000416;"
+        f"Name={name};Derives_from=MI0000437\n"
+    )
+    arm5 = (
+        "chr18\t.\tmiRNA\t71\t90\t.\t-\t.\tID=MIMAT0060794;Alias=MIMAT0060794;"
+        "Name=hsa-miR-1-2-5p;Derives_from=MI0000437\n"
+    )
+    return header + other + arm3 + parent + ("" if old else arm5)
+
+
+@pytest.mark.parametrize(("interval", "same5", "extension"), [
+    ("71\t90", True, 1), ("70\t89", False, 0), ("69\t89", False, -1), ("70\t90", True, 0),
+])
+def test_mir1_minus_strand_ends(interval, same5, extension):
+    newer = mirbase_snapshot("23.1").replace("71\t90", interval)
+    result = mir1.compare(snapshot(), mirbase_snapshot("22"), newer)
+    assert result["candidate_under_hairpin"] == {"22": False, "23.1": True}
+    assert result["mirgenedb_5p_alias"] is None and result["transfer_alias"] is False
+    assert result["mirgenedb_5p_role"] == "star" and result["mirbase_5p_role"] == "mature"
+    assert result["same_5prime_boundary"] is same5
+    assert result["same_3prime_boundary"] == (extension == 0)
+    assert result["same_product_interval"] == (same5 and extension == 0)
+    assert result["mirgenedb_3prime_extension_nt"] == extension
+    assert result["mirgenedb_length_nt"] == 21
+    assert result["mirbase_23_1_length_nt"] == 21 - extension - int(not same5)
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("GRCh38", "GRCh37"), ("v23.1", "v23"), ("2026-9-16", "2025-9-16"),
+    ("GCA_000001405.15", "GCA_000001405.14"), ("Homo sapiens", "Mus musculus"),
+    ("chr18", "chr20"), ("\t-\t", "\t+\t"), ("71\t90", "71\t100"),
+    ("71\t90", "30\t90"), ("71\t90", "90\t71"), ("71\t90", "07\t90"),
+    ("hsa-miR-1-2-5p", "hsa-miR-1-2-3p"), ("Alias=MIMAT0060794", "Alias=MIMAT0000416"),
+    ("ID=MIMAT0060794", "ID=MIMAT0060794;ID=MIMAT0060794"),
+    ("5p;Derives_from=MI0000437", "5p;Derives_from=MI0000651"),
+    ("3p;Derives_from=MI0000437", "3p;Derives_from=MI0000651"),
+    ("miRNA_primary_transcript", "miRNA"), ("10\t30", "1\t30"),
+    ("10\t30", "10\t31"), ("5\t99", "6\t99"),
+])
+def test_mir1_rejects_wrong_context(old, new):
+    newer = mirbase_snapshot("23.1")
+    assert old in newer
+    with pytest.raises(ValueError):
+        mir1.compare(snapshot(), mirbase_snapshot("22"), newer.replace(old, new))
+
+
+def test_mir1_requires_distinct_release_annotations():
+    older, newer = mirbase_snapshot("22"), mirbase_snapshot("23.1")
+    arm = newer.splitlines(keepends=True)[-1]
+    for before, after in [(older + arm, newer), (older, newer + arm), (older, newer.removesuffix(arm))]:
+        with pytest.raises(ValueError):
+            mir1.compare(snapshot(), before, after)
+    with pytest.raises(ValueError):
+        mir1.compare(snapshot().replace("P1_5p*", "P1_5p*;Alias=MIMAT0060794"), older, newer)
+
+
+def test_mir1_private_assessment(tmp_path, monkeypatch):
+    original, current = tmp_path / "117", tmp_path / "118"
+    original.mkdir()
+    current.mkdir()
+    paths = {
+        original / "hsa.gff": snapshot(),
+        current / "v22.gff3": mirbase_snapshot("22"),
+        current / "v23.gff3": mirbase_snapshot("23.1"),
+    }
+    for path, data in paths.items():
+        path.write_text(data)
+        monkeypatch.setitem(mir1.DIGESTS, path.name, hashlib.sha256(data.encode()).hexdigest())
+    report = current / "assessment.json"
+    result = mir1.run(original, current)
+    assert not report.exists()
+    assert mir1.run(original, current, apply=True) == result
+    assert json.loads(report.read_text()) == result and report.stat().st_mode & 0o777 == 0o600
+    inode = report.stat().st_ino
+    mir1.run(original, current, apply=True)
+    assert report.stat().st_ino == inode
+    for path, data in paths.items():
+        path.write_text(data + "\n")
+        with pytest.raises(ValueError, match="SHA-256"):
+            mir1.run(original, current, apply=True)
+        path.write_text(data)
+    report.write_text("preserve")
+    with pytest.raises(ValueError, match="conflicting observation"):
+        mir1.run(original, current, apply=True)
+    assert report.read_text() == "preserve"
