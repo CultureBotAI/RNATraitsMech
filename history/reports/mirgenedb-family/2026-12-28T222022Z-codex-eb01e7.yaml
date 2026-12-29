@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: mirgenedb-family
+  path: curation/MIRGENEDB.md
+session:
+  id: 2026-12-28T222022Z-codex-eb01e7
+  timestamp: '2026-12-28T22:20:22Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/120
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/121
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/119
+events:
+- type: EDIT
+  outcome: changed
+  summary: Test unaliased controls and document the MIR-1 identifiers.
+  details: Added a control in each species for unrelated star annotations without an Alias. Recorded the
+    four chromosome and strand assignments and the three known 5p cross-references. The human P1 5p issue
+    remains open.

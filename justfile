@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Compare a mature accession with its precursor annotations in each species.
+verify-mirgenedb *args:
+    uv run python -m scripts.adhoc.verify_mirgenedb "$@"
+
 # Check one published oRNAment interval across two transcript isoforms.
 verify-ornament *args:
     uv run python -m scripts.adhoc.verify_ornament "$@"
