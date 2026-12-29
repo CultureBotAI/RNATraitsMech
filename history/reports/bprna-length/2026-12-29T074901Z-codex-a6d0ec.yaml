@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-length
+  path: curation/BPRNA_LENGTH.md
+session:
+  id: 2026-12-29T074901Z-codex-a6d0ec
+  timestamp: '2026-12-29T07:49:01Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/123
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check the bpRNA length against a January 2017 PDB snapshot
+  details: 'Rechecked the two private inputs from #122 and compared the catalogue character count with
+    1AM0 SEQRES. The historical polymer has 40 residues and the catalogue has 41 characters. Leave cause,
+    input revision and mappings unresolved. Preserve the prior assessment and handle #124 separately.'
