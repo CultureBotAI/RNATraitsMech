@@ -67,7 +67,8 @@ def negative_control(candidate: dict, control: dict) -> dict:
     }
     shared = candidate["reference"]
     if (not isinstance(reference, dict) or reference.keys() != shared.keys() | comparison
-            or reference["coordinates"] != candidate["coordinates"]
+            or reference["coordinates"] != "one-based inclusive"
+            or candidate.get("coordinates") != "one-based inclusive"
             or encoded({key: reference[key] for key in shared}) != encoded(shared)):
         raise ValueError("Control does not share the versioned protein reference")
     try:

@@ -183,6 +183,23 @@ def test_reference_shape_and_coordinates(records, monkeypatch, change):
     assert not (folder / "assessment.json").exists()
 
 
+@pytest.mark.parametrize(("pair_frame", "control_frame"), [
+    (1, True), (True, 1), ("zero-based", "zero-based"),
+])
+def test_requalified_frames_require_the_documented_convention(
+    records, monkeypatch, pair_frame, control_frame
+):
+    folder, pair, control = records
+    pair["coordinates"] = pair_frame
+    control["reference"]["coordinates"] = control_frame
+    monkeypatch.setattr(pilot, "STRUCTURE_SHA256", digest(pair))
+    monkeypatch.setattr(pilot, "PREFERENCE_SHA256", digest(control))
+    (folder / "candidate.json").write_text(json.dumps(pair))
+    with pytest.raises(ValueError, match="versioned protein reference"):
+        pilot.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
 def test_missing_input_failure_propagates(records, monkeypatch):
     folder, _, _ = records
 
