@@ -42,6 +42,10 @@ obtain separate primary evidence identifying the transcript version,
 position and experimental context. A computational prediction alone
 cannot establish binding.
 
+The [2ERR structural example](UNIPROT_EXAMPLE.md) identifies an RBFOX1
+reference segment for a different experiment. Keep the sequence of the
+RNAcompete material unresolved under [#214](https://github.com/CultureBotAI/RNATraitsMech/issues/214).
+
 ## Reproduce the private check
 
 On 2026-12-28 UTC we checked these unversioned inputs. Retain the exact

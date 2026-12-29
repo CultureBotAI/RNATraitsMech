@@ -68,6 +68,40 @@ privately on 2026-12-28 UTC under the article's CC BY-NC 4.0 terms.
   decompressed file contents had no case-insensitive `TRP4P6` or `RMDB`
   match. Model names alone cannot identify the sample.
 
+## Check the panel labels
+
+On 2026-12-29 UTC we repeated `just verify-rmdb-attribution` and
+manually checked a lead from PDF page 7 of the supplement above.
+It points to main-text Fig. 4D for the chemical probing comparison.
+In the [journal article](https://pmc.ncbi.nlm.nih.gov/articles/PMC5969821/),
+the caption for [Figure 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC5969821/#F4)
+describes RNA-Puzzle 18. The relevant panel is **Figure 3C**.
+
+Read the [Figure 3 caption](https://pmc.ncbi.nlm.nih.gov/articles/PMC5969821/#F3)
+alongside the panel itself. The mapping rows distinguish C7.2 and R(1).
+Neither the visible labels in panel C nor its caption identify the
+two RMDB accessions and revisions. Panel D concerns a separate test.
+The comparison supports keeping the receptor labels distinct. It does
+not explain why the accession table repeats one label.
+
+The [bioRxiv metadata](https://api.biorxiv.org/details/biorxiv/10.1101/223305)
+link [version 1](https://www.biorxiv.org/content/10.1101/223305v1)
+(2017-11-22) and [version 2](https://www.biorxiv.org/content/10.1101/223305v2)
+(2018-02-06) to the journal DOI. Both PDF requests returned HTTP 429.
+Their contents remain unchecked. A preprint label alone would still
+need a dated connection to a deposited revision.
+
+The panel review is manual. The offline command checks the deposits
+and publication table only. Use the XML and supplement pinned above
+and the following private PMC5969821.1 assets retrieved on 2026-12-29.
+The library keys are `source:pmc:PMC5969821-F3-jpg` and
+`source:pmc:PMC5969821-F4-jpg`. For Figure 4 the decision rests on its XML caption.
+
+| Asset | UTC | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Figure 3](https://pmc-oa-opendata.s3.amazonaws.com/PMC5969821.1/aar5316-F3.jpg) | 21:42:45 | 55,976 | `57664ad88b24f510cf38a379c449410f65e7d47eec2e0f1ac62a60e4a3d2aa7a` |
+| [Figure 4](https://pmc-oa-opendata.s3.amazonaws.com/PMC5969821.1/aar5316-F4.jpg) | 21:42:09 | 78,563 | `1fe1f78f83d1fc95ddda69c86650f6c423b5bae027186056cc0b47a2426dede1` |
+
 ## Correction checks
 
 The private folder `.temp/rmdb87/` retains the three replies below and
