@@ -105,6 +105,37 @@ def test_only_catalogue_overlap(inputs):
     assert not (inputs / "assessment.json").exists()
 
 
+def test_documented_minus_strand_projection(inputs, monkeypatch):
+    row = model() | {
+        "txEnd": 149707,
+        "exonStarts": "141473,146385,",
+        "exonEnds": "143011,149707,",
+    }
+    models = response(pilot.QUERY, [row])
+    (inputs / "transcripts.json").write_text(json.dumps(models))
+    monkeypatch.setattr(pilot, "MODEL_DIGEST", annotation_digest(models))
+    archive = table(
+        f"{pilot.TARGET}\t4859\t4860\tchr1\t141474\t141475\t-\tpolya_site",
+        f"{pilot.TARGET}\t4852\t4857\tchr1\t141477\t141482\t-\tpolya_signal",
+    )
+    (inputs / pilot.TABLE).write_bytes(archive)
+    digest = hashlib.sha256(archive).hexdigest()
+    monkeypatch.setitem(pilot.PINS, pilot.TABLE, ("2026-01-01T00:00:00Z", digest))
+    pilot.run(inputs, apply=True)
+    saved = json.loads((inputs / "assessment.json").read_text())
+    assert saved["exons_genomic_0based_half_open"] == [[141473, 143011], [146385, 149707]]
+    assert saved["spliced_bases"] == 4860
+    assert {f["type"]: f["transcript_1based_closed"] for f in saved["features"]} == {
+        "polya_site": [4859, 4860],
+        "polya_signal": [4852, 4857],
+    }
+
+
+def test_an_endpoint_inside_the_site_does_not_share_the_exact_boundary():
+    rows = [model(), model(OTHER, 141474)]
+    assert pilot.select_model(rows) == [(141473, 141492), (141500, 141510)]
+
+
 def test_explicit_write_once(inputs, monkeypatch, capsys):
     path = inputs / "assessment.json"
     monkeypatch.setattr(pilot, "PILOT", inputs)
@@ -183,6 +214,7 @@ def test_ambiguous_or_inconsistent_metadata(inputs, monkeypatch, rows, error):
         ([model() | {"exonStarts": ""}], "Malformed exon"),
         ([model() | {"exonEnds": "141492,"}], "Check exon count"),
         ([model() | {"exonStarts": "141473,141490,"}], "Check exon boundaries"),
+        ([model() | {"exonStarts": "141473,141492,"}], "Check exon boundaries"),
         ([model() | {"txEnd": 141511}], "Check exon boundaries"),
     ],
 )

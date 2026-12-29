@@ -12,7 +12,7 @@ overlap**. The evidence leaves cleavage and isoform use unresolved.
 |---|---|---|
 | Does a sequence contain a particular pattern? | Identify the exact sequence version and check the pattern independently. | Unassessed. A signal label alone cannot answer this. |
 | What did the provider annotate? | Verify release, feature type, strand, chromosome and both bounds. | Two distinct features, one site and one signal. Exclude the separate pseudo feature. |
-| Does the provider link it to this transcript? | Require a versioned transcript in the association table and check both coordinate systems. Check competing isoforms. | Yes, as a reported 3′ overlap. |
+| Does the provider link it to this transcript? | Require a versioned transcript in the association table and check both coordinate systems. Check whether another model shares the exact 3′ boundary. | Yes, as a reported 3′ overlap. |
 | Was cleavage observed in this isoform? | Require a primary study identifying the endpoint, sample and transcript, with evidence distinguishing compatible isoforms. | Unresolved. Keep a functional effect as a further claim requiring its own support. |
 
 A feature file alone cannot establish transcript identity. The
@@ -39,12 +39,16 @@ Use the explicit label pairs below to account for capitalization.
 1. Check the [Comprehensive V50 track](https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=wgEncodeGencodeV50)
    for chr1 [141473, 141482). The query returns 16 transcript spans.
    Only ENST00000484859.1 has its minus-strand 3′ boundary at 141473.
-   Its terminal exon contains both features. A genomic span can also
-   cross the window through an intron.
+   Its terminal exon contains both features. This comparison counts
+   only exact boundary matches. A model ending inside the site at
+   141474 or containing both features in a longer exon would have a
+   different boundary. A span can also cross the window through an intron.
 2. Read the [UCSC intervals](https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/)
    as zero-based, half-open. The first exon in transcript order is
    [146385, 149707), spanning 3,322 bases. The last is [141473, 143011),
-   spanning 1,538 bases. The total is 4,860 bases.
+   spanning 1,538 bases. The total is 4,860 bases. The private assessment
+   lists the exons in ascending genomic order, the reverse of transcript
+   order on this strand. For this example require a gap between blocks.
 3. For a feature [a, b) wholly inside that last exon, the one-based
    closed genomic interval is [a + 1, b]. Its first transcript base is
    `3322 + 143011 − b + 1` and its last is `3322 + 143011 − a`.

@@ -53,7 +53,7 @@ def exon_blocks(row: dict) -> list[tuple[int, int]]:
         starts[0] != row["txStart"]
         or ends[-1] != row["txEnd"]
         or any(a >= b for a, b in blocks)
-        or any(a < previous for a, previous in zip(starts[1:], ends[:-1], strict=True))
+        or any(a <= previous for a, previous in zip(starts[1:], ends[:-1], strict=True))
         or starts[0] >= QUERY[3]
         or ends[-1] <= QUERY[2]
     ):
@@ -72,7 +72,7 @@ def select_model(rows: list[dict]) -> list[tuple[int, int]]:
             raise ValueError("Repeated transcript stem")
         by_id[stem] = (name, exon_blocks(row))
 
-    # A genomic span can intersect the query entirely within an intron.
+    # Test exact 3′ boundary sharing only. Other spans may include the same bases.
     end_models = [(name, blocks) for name, blocks in by_id.values() if blocks[0][0] == QUERY[2]]
     if len(end_models) != 1 or end_models[0][0] != TARGET:
         raise ValueError("Missing, changed or ambiguous terminal model")
@@ -151,6 +151,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         "strand": "-",
         "transcript": TARGET,
         "models_in_window": len(rows),
+        "exons_genomic_0based_half_open": [[a, b] for a, b in blocks],
         "spliced_bases": sum(b - a for a, b in blocks),
         "features": check_links(archive, features, blocks),
         "attribution": "GENCODE metadata overlap with the annotated transcript end",
