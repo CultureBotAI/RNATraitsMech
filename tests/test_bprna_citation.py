@@ -55,6 +55,17 @@ def loader():
     return "\n".join(lines)
 
 
+def transpose_citation_names(text):
+    first, second = citation.CITATION
+    assert first in text and second in text and "TEMP_FIELD" not in text
+    return text.replace(first, "TEMP_FIELD").replace(second, first).replace("TEMP_FIELD", second)
+
+
+def test_transposed_loader_fields_even_when_all_three_lists_agree():
+    with pytest.raises(ValueError, match="input order"):
+        citation.loader_fields(transpose_citation_names(loader()))
+
+
 def test_static_field_order_and_broken_statement():
     fields = citation.loader_fields(loader())
     assert (fields[13], fields[15]) == citation.CITATION
@@ -78,6 +89,12 @@ def table_header():
 
 def input_line():
     return b"1\tbpRNA_PDB_9\t" + b"private\t" * 24 + b"other\r\n"
+
+
+def test_transposed_table_header():
+    header = transpose_citation_names(table_header().decode("ascii")).encode("ascii")
+    with pytest.raises(ValueError, match="citation columns"):
+        archive.select_row(header + input_line())
 
 
 @pytest.mark.parametrize("copies", [0, 1, 2])

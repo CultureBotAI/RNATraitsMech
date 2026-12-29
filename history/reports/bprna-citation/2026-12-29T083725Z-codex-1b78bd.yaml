@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-citation
+  path: curation/BPRNA_CITATION.md
+session:
+  id: 2026-12-29T083725Z-codex-1b78bd
+  timestamp: '2026-12-29T08:37:25Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/180
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/181
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/182
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/179
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify saved files and reject transposed publication fields
+  details: Added an on-disk checksum check before the larger table retrieval and after row selection.
+    Separated issue and report links. Tested actual transposition of both citation names in the header
+    and in all three loader lists.

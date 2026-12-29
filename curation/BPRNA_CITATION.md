@@ -64,8 +64,8 @@ open. Establish which release supplied the web record and how the
 display query and template bound the two fields, or obtain a provider
 correction. Until then, withhold automated publication links from
 bpRNA. Do not swap columns, infer that a PMCID exists or is missing,
-or extend this observation to another row. The position decision
-under [#123](BPRNA_LENGTH.md) is unchanged.
+or extend this observation to another row. The [length check](BPRNA_LENGTH.md)
+leaves [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) open.
 
 ## Reproduce the check privately
 
@@ -118,15 +118,19 @@ mkdir -m 700 .temp/citation124
 With library copies, place the selected row in
 `.temp/citation124/perl-row.tsv` with mode 0600. Feed the loader
 range to `just extract-bprna-citation loader --apply` on stdin.
-If a file cannot be retrieved after checking the catalogue and
-transfer status, run just its corresponding pipeline below.
+Use the checksum lines below for either retrieval path. If a file
+cannot be retrieved after checking the catalogue and transfer status,
+run the corresponding download pipeline. Check the saved loader
+before retrieving the table. Stop on a missing file or digest mismatch.
 
 ```bash
 url='https://raw.githubusercontent.com/hendrixlab/bpRNA/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m/Load_bpRNA_1m_Perl%20.zip'
 curl -fsS --max-filesize 3924 --range 80917617-80921540 "$url" |
   just extract-bprna-citation loader --apply
+echo '302e3e6cc278d93d7a7bd3f5ceccc957235ef104528bc29ec2f796ab58d2bb46  .temp/citation124/loader.pl.txt' | shasum -a 256 -c -
 curl -fsS --max-filesize 7486786 --range 73430831-80917616 "$url" |
   just extract-bprna-citation table --apply
+echo '02b1435db9d8b94339ac1bbe69332a2c2e9750c13301f44e805900d63f2b29d1  .temp/citation124/perl-row.tsv' | shasum -a 256 -c -
 ```
 
 Run the [citation check](../scripts/adhoc/verify_bprna_citation.py)
@@ -147,6 +151,6 @@ field pairs. Header validation runs during extraction from the table
 range. The library's single row has no header. The connection code,
 flag handling, indexed labels and January PDB citation are manual
 checks. The selected inputs and both assessments remained byte-identical
-on repeat. Test cases include the wrong record, shifted column names,
+on repeat. Test cases include the wrong record, transposed citation field names,
 changed argument counts, an apparent field repair and a conflicting
 output.
