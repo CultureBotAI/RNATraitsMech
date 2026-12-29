@@ -68,9 +68,18 @@ identifiers in table order are `source:rna3db:2026-01-05-full-release-jsons-tar-
 
 ## Repeat the offline check
 
-After `just install`, place the three files at the listed digests
-under `.temp/rna3db135/` in the repository. Keep them and the
-assessment private under the [source terms](SOURCE_RIGHTS.md).
+After `just install`, use the exact local names in the first column
+of the input table. Put all three files in `.temp/rna3db135/` in the
+repository. Keep `rna3db-jsons.tar.gz` compressed. Save the two
+compressed PDB downloads under these shorter names.
+
+| Download basename | Required local name |
+|---|---|
+| `pdb_00001hr2_xyz_v1-3.cif.gz` | `1hr2-v1-3.cif.gz` |
+| `pdb_00002r8s_xyz_v1-3.cif.gz` | `2r8s-v1-3.cif.gz` |
+
+Verify the listed digests. Keep the inputs and assessment private
+under the [source terms](SOURCE_RIGHTS.md).
 
 ```bash
 just verify-rna3db

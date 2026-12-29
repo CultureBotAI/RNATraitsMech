@@ -66,22 +66,29 @@ def read_clusters(data: bytes) -> dict:
             return json.load(stream, object_pairs_hook=unique_keys)
 
 
+def require_object(value: object) -> dict:
+    if not isinstance(value, dict):
+        raise ValueError("Expected an RNA3DB JSON object")
+    return value
+
+
 def check_members(components: dict) -> dict[str, str]:
     """A representative is already a member. Check each selected chain has one home."""
     expected = {
         f"{pdb.lower()}_{author}": pdb for pdb, ref in REFERENCES.items() for author in ref.chains
     }
-    members = components.get(COMPONENT, {}).get(REPRESENTATIVE, {})
+    selected = require_object(require_object(components).get(COMPONENT))
+    members = require_object(selected.get(REPRESENTATIVE))
     if set(members) != set(expected) or REPRESENTATIVE not in members:
         raise ValueError("Recheck the pinned representative and its three member keys")
     for component, clusters in components.items():
-        for key, group in clusters.items():
+        for key, group in require_object(clusters).items():
             if (component, key) == (COMPONENT, REPRESENTATIVE):
                 continue
-            if key in expected or expected.keys() & group.keys():
+            if key in expected or expected.keys() & require_object(group).keys():
                 raise ValueError("A selected chain also appears in a different cluster")
     for chain, pdb in expected.items():
-        if members[chain]["release_date"] != REFERENCES[pdb].first_release:
+        if require_object(members[chain]).get("release_date") != REFERENCES[pdb].first_release:
             raise ValueError("Unexpected initial PDB release date")
     return expected
 
@@ -97,9 +104,10 @@ def check_entry(pdb: str, cif: dict) -> tuple[str, str]:
         or not revisions
         or revisions[0] != ("1", "0", ref.first_release)
         or revisions[-1] != ("1", "3", ref.revision_date)
-        or ref.revision_date > SNAPSHOT
     ):
         raise ValueError(f"Check {pdb} identity and release history")
+    if revisions[-1][2] > SNAPSHOT:
+        raise ValueError(f"{pdb} revision postdates the RNA3DB snapshot")
 
     polymers = rows(cif, "entity_poly", "entity_id type pdbx_strand_id")
     rna = [(entity, chains) for entity, kind, chains in polymers if kind == "polyribonucleotide"]

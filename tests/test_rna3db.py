@@ -109,6 +109,23 @@ def test_wrong_cluster_or_metadata(old, new):
         pilot.check_members(changed)
 
 
+@pytest.mark.parametrize("data", [
+    None, [], {"component_4": None}, {"component_4": {"2r8s_R": []}},
+    {**cluster(), "component_0": 1}, {**cluster(), "component_0": {"other": None}},
+])
+def test_malformed_cluster_nodes(data):
+    with pytest.raises(ValueError, match="JSON object"):
+        pilot.check_members(data)
+
+
+@pytest.mark.parametrize("member", [None, [], "invalid", {}, {"release_date": None}])
+def test_malformed_selected_metadata(member):
+    data = cluster()
+    data["component_4"]["2r8s_R"]["1hr2_A"] = member
+    with pytest.raises(ValueError):
+        pilot.check_members(data)
+
+
 @pytest.mark.parametrize("chain", ["1hr2_A", "1hr2_B", "2r8s_R", "extra"])
 def test_exact_membership(chain):
     data = cluster()
@@ -143,6 +160,19 @@ def test_recheck_pdb_metadata(old, new):
     assert old in text
     with pytest.raises(ValueError):
         pilot.check_entry("2R8S", MMCIF2Dict(io.StringIO(text.replace(old, new))))
+
+
+@pytest.mark.parametrize(("pdb", "before", "same_day"), [
+    ("1HR2", "2023-08-08", "2023-08-09"),
+    ("2R8S", "2024-10-29", "2024-10-30"),
+])
+def test_snapshot_cutoff(pdb, before, same_day, monkeypatch):
+    data = MMCIF2Dict(io.StringIO(cif(pdb)))
+    monkeypatch.setattr(pilot, "SNAPSHOT", before)
+    with pytest.raises(ValueError, match="postdates"):
+        pilot.check_entry(pdb, data)
+    monkeypatch.setattr(pilot, "SNAPSHOT", same_day)
+    assert pilot.check_entry(pdb, data)[0] == pilot.REFERENCES[pdb].pmid
 
 
 @pytest.fixture

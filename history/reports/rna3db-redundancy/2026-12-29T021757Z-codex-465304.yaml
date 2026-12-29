@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: rna3db-redundancy
+  path: curation/RNA3DB.md
+session:
+  id: 2026-12-29T021757Z-codex-465304
+  timestamp: '2026-12-29T02:17:57Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/137
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/138
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/139
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/136
+events:
+- type: EDIT
+  outcome: changed
+  summary: Document the required filenames and validate RNA3DB metadata and snapshot boundaries.
+  details: Added the two archive filename mappings. Verified the cutoff with both PDB revisions on and
+    after the snapshot date, and rejected malformed JSON nodes and absent release dates. All 53 focused
+    tests passed and the original private assessment stayed unchanged.
