@@ -10,8 +10,7 @@ catalogue as a second experiment would double-count the same evidence.
 1. Look up [bpRNA_PDB_9](https://bprna.cgrb.oregonstate.edu/search.php?query=bpRNA_PDB_9).
    Keep the full identifier with the release. The [final number](https://bprna.cgrb.oregonstate.edu/help.php)
    is local to the source. The indexed page reports a pseudoknot and names PDB
-   entry 1AM0. The live page returned HTTP 503 on M5, so we checked
-   the flag and attribution against the [authors' archived table](https://github.com/hendrixlab/bpRNA/tree/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m).
+   entry 1AM0. We checked the flag and attribution against the [authors' archived table](https://github.com/hendrixlab/bpRNA/tree/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m).
 2. Check how the database got its annotations. [Danaee et al.](https://academic.oup.com/nar/article/46/11/5381/4994207)
    describe automated annotation of PDB inputs collected on 12 June
    2017. Treat the flag as a computational label. This check cannot
@@ -32,6 +31,18 @@ This [rank 16 pilot](https://github.com/CultureBotAI/RNATraitsMech/issues/122)
 covers one annotation. Keep this lookup separate from trait records,
 mappings and ontology identifiers. Recheck Rfam-derived annotations
 against their own family releases. This PDB example cannot assess them.
+
+## Which sources were available
+
+On 2026-12-29 UTC, the provider's search and download pages both
+returned HTTP 503. We consulted the provider pages through OpenAI web
+search that day. Searching for `site:bprna.cgrb.oregonstate.edu
+"bpRNA_PDB_9"` returned the record under the linked search URL.
+The index reported a crawl about two months earlier. The
+[download description](https://bprna.cgrb.oregonstate.edu/download.php)
+was indexed about a week earlier. These relative dates are approximate.
+We have no immutable snapshot of the web display. Use it only to flag
+the discrepancy. The offline result relies on the two pinned files.
 
 ## Reproduce the private check
 
@@ -72,12 +83,16 @@ umask 077
 mkdir -p .temp/bprna122
 archive='https://raw.githubusercontent.com/hendrixlab/bpRNA/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m/Load_bpRNA_1m_Mysql_Part1.zip'
 curl -fsS --range 23629-8180149 --max-filesize 8156521 "$archive" |
-  uv run python -m scripts.adhoc.extract_bprna_row --apply
-test -s .temp/bprna122/catalogue.txt
-set -C
-curl -fsS --max-filesize 250000 'https://data.rcsb.org/rest/v1/core/entry/1AM0' \
-  > .temp/bprna122/entry.json
+  just extract-bprna-row --apply
+echo 'e5b22e234c57d14d8eca83470c5461bd60470c2eb93d8a43e99d6c1870c92c2e  .temp/bprna122/catalogue.txt' | shasum -a 256 -c -
+curl -fsS --max-filesize 250000 'https://data.rcsb.org/rest/v1/core/entry/1AM0' |
+  just verify-bprna --entry-stdin --apply
 ```
+
+With `--entry-stdin`, the checker validates the streamed response
+and the saved row before installing either the entry or assessment.
+Empty or partial responses leave the destination available for retry.
+The commands use the project's shared environment in linked worktrees.
 
 We checked the selected line's size and digest on disk before retrieving
 the RCSB response. If either digest changes, review the new version
@@ -94,7 +109,7 @@ just verify-bprna --apply
 just test -q tests/test_bprna.py
 ```
 
-The first command prints the assessment. Only `--apply` saves
+The first offline command prints the assessment. Only `--apply` saves
 `assessment.json`. Repeating the check preserved the private file's
 digest and inode. A conflicting output stops the check. Synthetic
 tests also reject a changed input, a missing file, another accession,

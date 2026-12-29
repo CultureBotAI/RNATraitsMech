@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 from scripts.adhoc.extract_bprna_row import PILOT, ROW_SHA256
@@ -33,7 +34,7 @@ CATALOGUE = {
 def catalogue_fields(text: str) -> dict[str, str]:
     """Read the named fields of this one INSERT line as inert text, including quoted commas."""
     match = re.fullmatch(r"INSERT INTO RNA \(([\w,]+)\) VALUES \(([^\r\n]+)\);\r?\n?", text)
-    if not match:
+    if not match or ";" in match[2]:
         raise ValueError("Expected one RNA table line")
     names = match[1].split(",")
     values = next(csv.reader([match[2]], quotechar="'", strict=True))
@@ -98,16 +99,22 @@ def assess(text: str, entry: dict) -> dict:
     }
 
 
-def run(directory: Path, *, apply: bool = False) -> dict:
+def run(directory: Path, *, apply: bool = False, entry_data: bytes | None = None) -> dict:
+    """Validate both inputs before saving a streamed API response or the assessment."""
     inputs = {}
     for filename, digest in DIGESTS.items():
-        data = (directory / filename).read_bytes()
+        if filename == "entry.json" and entry_data is not None:
+            data = entry_data
+        else:
+            data = (directory / filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Check SHA-256 for {filename}")
         inputs[filename] = data
     result = assess(inputs["catalogue.txt"].decode("ascii"), json.loads(inputs["entry.json"]))
     result["sha256"] = DIGESTS.copy()
     if apply:
+        if entry_data is not None:
+            save_once(directory / "entry.json", entry_data)
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
         save_once(directory / "assessment.json", payload.encode())
     return result
@@ -115,6 +122,9 @@ def run(directory: Path, *, apply: bool = False) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="save one private assessment")
+    parser.add_argument("--apply", action="store_true", help="save validated private inputs and assessment")
+    parser.add_argument("--entry-stdin", action="store_true", help="check a fresh RCSB response on stdin")
     args = parser.parse_args()
-    print(json.dumps(run(PILOT, apply=args.apply), indent=2, sort_keys=True))
+    # Limit the stream before checking its digest, including one extra byte to catch trailing data.
+    incoming = sys.stdin.buffer.read(9_895 + 1) if args.entry_stdin else None
+    print(json.dumps(run(PILOT, apply=args.apply, entry_data=incoming), indent=2, sort_keys=True))

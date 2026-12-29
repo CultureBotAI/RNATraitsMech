@@ -1,7 +1,9 @@
 """Exercise #122 with synthetic metadata, fake compressed input and private outputs, 2026-12-29."""
 
 import hashlib
+import io
 import json
+import sys
 import zlib
 
 import pytest
@@ -79,6 +81,7 @@ def test_catalogue_identity_and_unresolved_fields(change):
 @pytest.mark.parametrize("text", [
     row() + row(), row().replace("rna_Desc", "rna_Name"), row().replace("rna_Desc,", ""),
     row().replace("rna_Length", "other"), "<html>503</html>",
+    row(extra="ignored").replace("'ignored'", "1); INSERT INTO RNA (x) VALUES (2"),
 ])
 def test_malformed_rows(text):
     with pytest.raises(ValueError):
@@ -102,6 +105,13 @@ def test_entry_conflicts(block, key, value):
     data = entry()
     data[block][key] = value
     with pytest.raises(ValueError):
+        pilot.assess(row(), data)
+
+
+def test_conflicting_top_level_id():
+    data = entry()
+    data["rcsb_id"] = "1ARA"
+    with pytest.raises(ValueError, match="released"):
         pilot.assess(row(), data)
 
 
@@ -145,6 +155,32 @@ def test_extract_only_one_exact_row(monkeypatch, copies):
         archive.extract(chunk[:-1])
 
 
+def test_extractor_cli_persists_only_the_checked_row(tmp_path, monkeypatch):
+    target = row().encode()
+    chunk = bytes(91) + zlib.compress(b"unrelated\n" + target, wbits=-15) + bytes(16)
+    monkeypatch.setattr(archive, "RANGE_SIZE", len(chunk))
+    monkeypatch.setattr(archive, "RANGE_SHA256", digest(chunk))
+    monkeypatch.setattr(archive, "ROW_SHA256", digest(target))
+    monkeypatch.setattr(archive, "PILOT", tmp_path)
+
+    def invoke(*args):
+        monkeypatch.setattr(sys, "argv", ["extract_bprna_row", *args])
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(chunk)))
+        archive.main()
+
+    invoke()
+    assert not list(tmp_path.iterdir())
+    invoke("--apply")
+    saved = tmp_path / "catalogue.txt"
+    assert list(tmp_path.iterdir()) == [saved]
+    assert saved.read_bytes() == target
+    assert saved.stat().st_mode & 0o777 == 0o600
+    saved.write_bytes(b"original")
+    with pytest.raises(ValueError, match="conflicting"):
+        invoke("--apply")
+    assert saved.read_bytes() == b"original"
+
+
 @pytest.fixture
 def files(tmp_path, monkeypatch):
     for name, data in (("catalogue.txt", row().encode()), ("entry.json", json.dumps(entry()).encode())):
@@ -163,6 +199,28 @@ def test_missing_and_changed_input(files, filename):
     with pytest.raises(FileNotFoundError):
         pilot.run(files, apply=True)
     assert not (files / "assessment.json").exists()
+
+
+def test_retry_api_response_without_partial_files(files):
+    path = files / "entry.json"
+    data = path.read_bytes()
+    path.unlink()
+    for bad in (b"", data[:-1], data + b"X"):
+        with pytest.raises(ValueError, match="SHA-256"):
+            pilot.run(files, entry_data=bad, apply=True)
+        assert not path.exists()
+        assert not (files / "assessment.json").exists()
+    result = pilot.run(files, entry_data=data)
+    assert not path.exists()
+    assert not (files / "assessment.json").exists()
+    assert pilot.run(files, entry_data=data, apply=True) == result
+    assert path.read_bytes() == data
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert pilot.run(files) == result
+    path.write_bytes(b"prior input")
+    with pytest.raises(ValueError, match="conflicting"):
+        pilot.run(files, entry_data=data, apply=True)
+    assert path.read_bytes() == b"prior input"
 
 
 def test_private_output(files):

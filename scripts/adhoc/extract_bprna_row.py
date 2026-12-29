@@ -9,6 +9,7 @@ import hashlib
 import io
 import sys
 import zlib
+from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc.pilot_io import save_once
@@ -31,11 +32,22 @@ def extract(data: bytes) -> bytes:
     return rows[0]
 
 
-if __name__ == "__main__":
+def stage_row(data: bytes, directory: Path, *, apply: bool = False) -> None:
+    row = extract(data)
+    if apply:
+        path = directory / "catalogue.txt"
+        save_once(path, row)
+        if path.read_bytes() != row:
+            raise ValueError("Saved catalogue row changed")
+    print("Selected row", len(row), ROW_SHA256)
+
+
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-    row = extract(sys.stdin.buffer.read(RANGE_SIZE + 1))
-    print("Selected row", len(row), ROW_SHA256)
-    if args.apply:
-        save_once(PILOT / "catalogue.txt", row)
+    stage_row(sys.stdin.buffer.read(RANGE_SIZE + 1), PILOT, apply=args.apply)
+
+
+if __name__ == "__main__":
+    main()
