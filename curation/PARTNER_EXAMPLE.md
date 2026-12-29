@@ -24,6 +24,8 @@ one `negative_control`. Only the example counts as an observation.
 | Field in the example | Interpretation |
 |---|---|
 | `study` | 2ERR revision 1.4, solution NMR, primary PMID and DOI. All 30 conformers describe one complex. |
+| `observation` | Describes the RNA in the deposited complex with the protein domain. |
+| `coordinates` | One-based inclusive positions within the named author, archive label and protein reference frames. |
 | `rna` | Synthetic entity 1, its sequence SHA-256 and both chain identifiers. The RNA taxon and natural transcript are unknown. |
 | `assayed_protein` | Entity 2, the aligned segment checksum, tag exclusion and alignment to the reference. The assayed isoform is unknown. |
 | `protein_reference` | Reviewed human Q9NWB1, displayed Q9NWB1-1, release 2026_04, entry version 200, sequence version 2 and full reference checksum. |
@@ -39,7 +41,8 @@ the source of the RNA.
 The control must pass the [RNAcompete checks](RNACOMPETE_PROTEIN.md)
 and share the entire versioned protein reference. Its reported insert
 matches positions 69–237. The same validator then tests the proposed pair
-against this evidence. Only the absence of an identified RNA partner in
+against this evidence. The control carries its own displayed reference ID,
+sequence version and one-based inclusive coordinate convention. Only the absence of an identified RNA partner in
 the preference evidence counts as the expected rejection. Missing or
 changed input files stop the run. The control retains its four source
 digests, including both [ATtRACT study files](ATTRACT.md), separately
@@ -81,6 +84,7 @@ just verify-partner-example --apply
 
 Preview prints the result without creating an assessment. Only the full
 `--apply` flag writes `.temp/partner226/assessment.json`. A conflicting
-file stops the run. On M5 the first write matched all 2,872 preview bytes.
+file stops the run. Preserve any earlier PR result separately before a
+fresh run. On M5 the reviewed write matched all 2,970 preview bytes.
 A repeat preserved the inode and checksum. Keep candidates, sources,
 sequences and results outside Git, the browser and data exports.

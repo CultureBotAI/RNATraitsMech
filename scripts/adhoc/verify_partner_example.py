@@ -46,6 +46,11 @@ def validate_pair(candidate: dict, evidence: dict) -> None:
     if "rna" not in evidence:
         raise MissingRNA("This study does not identify an individual RNA partner")
     reviewed(evidence, STRUCTURE_SHA256)
+    # The source checker verifies the method and synthetic origin in the deposited file.
+    # If its summary starts carrying these fields, review them before adding qualifiers.
+    if ("method" in evidence["study"] or "taxon" in evidence["rna"]
+            or evidence["rna"].get("synthetic") is not True):
+        raise ValueError("Recheck the experimental method and RNA origin")
     # Compare JSON types as well as values (Python treats True and 1 as equal).
     if encoded(candidate) != encoded(evidence):
         raise ValueError("Candidate differs from the verified 2ERR observation")
@@ -54,8 +59,16 @@ def validate_pair(candidate: dict, evidence: dict) -> None:
 def negative_control(candidate: dict, control: dict) -> dict:
     """Only a valid preference study against the same reference can serve as the control."""
     reviewed(control, PREFERENCE_SHA256)
-    reference = {field: control["reference"][field] for field in candidate["reference"]}
-    if encoded(reference) != encoded(candidate["reference"]):
+    reference = control.get("reference")
+    # Only these five fields describe the assay comparison.
+    comparison = {
+        "reference_span", "matched_residues", "coordinates",
+        "alternative_change_spans", "alternative_change_overlaps_span",
+    }
+    shared = candidate["reference"]
+    if (not isinstance(reference, dict) or reference.keys() != shared.keys() | comparison
+            or reference["coordinates"] != candidate["coordinates"]
+            or encoded({key: reference[key] for key in shared}) != encoded(shared)):
         raise ValueError("Control does not share the versioned protein reference")
     try:
         validate_pair(candidate, control)
@@ -67,7 +80,8 @@ def negative_control(candidate: dict, control: dict) -> dict:
     return {
         "assay": study["assay"], "experiment": control["material"]["experiment"],
         "pmid": study["primary_pmids"][0], "scope": study["evidence_scope"],
-        "reference_span": control["reference"]["reference_span"],
+        "displayed": reference["displayed"], "sequence_version": reference["sequence_version"],
+        "coordinates": reference["coordinates"], "reference_span": reference["reference_span"],
         "insert_sha256": control["material"]["insert_sha256"],
         "source_sha256": {**control["source_sha256"], **study["sha256"]},
         "assessment_sha256": PREFERENCE_SHA256, "pair_supported": False,

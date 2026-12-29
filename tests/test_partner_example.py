@@ -38,7 +38,11 @@ def records(tmp_path, monkeypatch):
                   "evidence_scope": "in vitro preference",
                   "transcript_binding": "unresolved", "sha256": {"archive": "7" * 64, "report": "8" * 64}},
         "material": {"experiment": "RNCMPT00168", "insert_sha256": "9" * 64},
-        "reference": {**reference, "reference_span": [69, 237]},
+        "reference": {
+            **reference, "reference_span": [69, 237], "coordinates": "one-based inclusive",
+            "matched_residues": 169, "alternative_change_spans": {"other": [[1, 9]]},
+            "alternative_change_overlaps_span": {"other": False},
+        },
         "source_sha256": {"entry": "4" * 64, "workbook": "a" * 64},
     }
     path = folder / "candidate.json"
@@ -76,7 +80,9 @@ def test_one_pair_and_one_excluded_control(records, capsys):
         },
         "negative_control": {
             "assay": "RNAcompete", "experiment": "RNCMPT00168", "pmid": "23846655",
-            "scope": "in vitro preference", "reference_span": [69, 237], "insert_sha256": "9" * 64,
+            "scope": "in vitro preference", "insert_sha256": "9" * 64,
+            "displayed": "Q9NWB1-1", "sequence_version": 2,
+            "coordinates": "one-based inclusive", "reference_span": [69, 237],
             "source_sha256": {"entry": "4" * 64, "workbook": "a" * 64, "archive": "7" * 64,
                               "report": "8" * 64},
             "assessment_sha256": digest(control), "pair_supported": False,
@@ -143,6 +149,36 @@ def test_corrupt_or_inapplicable_control_is_not_a_successful_rejection(records, 
         control["rna"] = pair["rna"]
         monkeypatch.setattr(pilot, "PREFERENCE_SHA256", digest(control))
     with pytest.raises(ValueError, match="reviewed snapshot|versioned protein"):
+        pilot.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
+@pytest.mark.parametrize(("section", "field", "value"), [
+    ("study", "method", "different"), ("rna", "taxon", "NCBITaxon:9606"),
+    ("rna", "synthetic", False), ("rna", "synthetic", 1),
+])
+def test_new_source_qualifiers_require_review(records, monkeypatch, section, field, value):
+    folder, pair, _ = records
+    pair[section][field] = value
+    monkeypatch.setattr(pilot, "STRUCTURE_SHA256", digest(pair))
+    (folder / "candidate.json").write_text(json.dumps(pair))
+    with pytest.raises(ValueError, match="method and RNA origin"):
+        pilot.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("change", [
+    lambda ref: ref.update(isoform="other"),
+    lambda ref: ref.pop("sequence_version"),
+    lambda ref: ref.pop("reference_span"),
+    lambda ref: ref.pop("alternative_change_spans"),
+    lambda ref: ref.update(coordinates="zero-based"),
+])
+def test_reference_shape_and_coordinates(records, monkeypatch, change):
+    folder, _, control = records
+    change(control["reference"])
+    monkeypatch.setattr(pilot, "PREFERENCE_SHA256", digest(control))
+    with pytest.raises(ValueError, match="versioned protein reference"):
         pilot.run(folder, apply=True)
     assert not (folder / "assessment.json").exists()
 
