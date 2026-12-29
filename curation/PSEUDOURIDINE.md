@@ -11,16 +11,19 @@ or site.
 Consider the candidate property **an RNA molecule contains at least one
 pseudouridine residue (Ψ)**. The residue must be part of the chain.
 The ordinary reference sequence alone cannot establish that chemical
-state. Require primary evidence that distinguishes
-Ψ from uridine and assigns it to the RNA in question. Record the sample
-and the level at which the measurement was made.
+state. Require primary evidence that distinguishes Ψ from uridine and
+assigns it to the RNA in question. Check whether the study can separate
+the signal from background given its measurement uncertainty. If the
+signal is compatible with background or the study leaves that distinction
+unclear, keep presence unresolved. Record the sample and the level at
+which the measurement was made.
 
 | Evidence | Decision |
 |---|---|
 | [MODOMICS 118](https://modomics.genesilico.pl/modomics/modifications/118/) names the free nucleoside pseudouridine. | Use it to identify the chemical form. It cannot establish incorporation into RNA. |
 | [MODOMICS 185](https://modomics.genesilico.pl/modomics/modifications/185/) names the nucleotide pseudouridine 5′-monophosphate. | Keep its ID separate from 118 despite their [shared abbreviation](MODOMICS.md). Neither ID identifies a polymer residue at a position. |
 | A sample contains Ψ but the measurement does not distinguish the RNAs in it. | Leave membership of each particular RNA unresolved. |
-| A study assigns Ψ to a residue of a named RNA in a sample. | This supports the presence of modified RNA in that sample. Preserve the study’s scope and uncertainty. |
+| A study distinguishes a Ψ signal from background and assigns it to a residue of a named RNA. | This supports the presence of modified RNA in that sample. Preserve the study’s scope and uncertainty. |
 | A modifying enzyme has a known activity. | Keep the activity with the enzyme. Its annotation alone establishes neither modification of a particular substrate nor catalytic activity of that RNA. |
 
 ## Primary evidence from human 5.8S rRNA
@@ -32,10 +35,13 @@ read the **first group of four columns** and footnote a. The authors use
 Ψ for pseudouridine. They report **60% at position 55** and **61% at
 position 69** of 5.8S rRNA, using the paper’s numbering.
 
-The second table note gives an expected standard deviation of about
-2% based on prior measurements. It supplies no separate error estimate
-for either site. The gap of one percentage point alone does not establish
-a biological difference.
+In the Results paragraph introducing Table 1, the authors describe
+quantitative identification above roughly 5% modification. Both estimates
+exceed that level. The second table note gives an expected standard
+deviation of about 2% based on prior measurements. This describes
+precision. It supplies neither a detection threshold nor separate error
+estimates for these two sites. The gap of one percentage point alone
+does not establish a biological difference.
 
 The two site estimates come from a single study. They establish that
 the sample included 5.8S rRNA bearing Ψ. They do not identify
@@ -81,8 +87,22 @@ property before changing the schema.
 
 ## Recheck the sources
 
-The [MODOMICS lookup](MODOMICS.md) reproduced the saved assessment
-on M5. The PubMed cache contains the abstract. The site values come
+With the [pinned MODOMICS inputs and saved assessment](MODOMICS.md),
+compare the read-only output with the original file. Run from the
+repository root in Bash.
+
+```bash
+set -eo pipefail
+just verify-modomics | cmp - .temp/modomics140/assessment.json
+wc -c .temp/modomics140/assessment.json
+shasum -a 256 .temp/modomics140/assessment.json
+```
+
+At 2026-12-29 07:27:07 UTC the output matched all 1,029 bytes of
+the saved assessment. Its SHA-256 was
+`def9a38a92c3eef1067380b6ddd9cbdadd306b7eac96fe7771feba5ae98cf971`.
+
+The PubMed cache contains the abstract. The site values come
 from the versioned article XML, table ID `tbl1`, read alongside the
 Results. This is a manual reading of the article. The reference
 validator did not validate table cells.
