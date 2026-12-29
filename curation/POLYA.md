@@ -65,8 +65,8 @@ Use the explicit label pairs below to account for capitalization.
 
 This lookup preserves the [TSPAN6 result](GENCODE.md) and the open
 [oRNAment coordinate question](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
-Review [primary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/154)
-before considering measured cleavage. Keep the result private under
+The [primary evidence review](POLYA_EVIDENCE.md) leaves measured
+cleavage unresolved for this transcript. Keep the result private under
 the [occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2),
 [class](https://github.com/CultureBotAI/RNATraitsMech/issues/3) and
 [publication](SOURCE_RIGHTS.md) decisions.
