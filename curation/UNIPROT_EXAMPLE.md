@@ -57,9 +57,8 @@ A reusable RNA trait definition would need separate review under
 
 Keep [RNAcompete RNCMPT00168](ATTRACT.md) separate. That study supports
 an in vitro preference. The shared RBFOX1 gene label cannot identify
-its experimental material. [#214](https://github.com/CultureBotAI/RNATraitsMech/issues/214)
-tracks a direct check before connecting that experiment to a protein
-sequence.
+its experimental material. The [independent workbook check](RNACOMPETE_PROTEIN.md)
+matches the authors’ complete RNAcompete insert to positions 69–237.
 
 ## Repeat privately
 

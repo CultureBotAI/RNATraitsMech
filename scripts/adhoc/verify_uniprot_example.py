@@ -37,7 +37,8 @@ def unique_keys(pairs: list[tuple]) -> dict:
     return result
 
 
-def reference(entry: dict) -> str:
+def displayed_reference(entry: dict) -> str:
+    """Validate the versioned human RBFOX1 reference independently of any experiment."""
     audit = entry["entryAudit"]
     sequence = entry["sequence"]["value"]
     if (entry["primaryAccession"] != "Q9NWB1" or entry["entryType"] != "UniProtKB reviewed (Swiss-Prot)"
@@ -51,6 +52,11 @@ def reference(entry: dict) -> str:
     ]
     if displayed != [["Q9NWB1-1"]]:
         raise ValueError("Check the displayed reference sequence")
+    return sequence
+
+
+def reference(entry: dict) -> str:
+    sequence = displayed_reference(entry)
     links = [r for r in entry["uniProtKBCrossReferences"] if (r["database"], r["id"]) == ("PDB", "2ERR")]
     if len(links) != 1:
         raise ValueError("Expected a single 2ERR link")

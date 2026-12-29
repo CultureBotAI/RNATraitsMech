@@ -43,8 +43,9 @@ position and experimental context. A computational prediction alone
 cannot establish binding.
 
 The [2ERR structural example](UNIPROT_EXAMPLE.md) identifies an RBFOX1
-reference segment for a different experiment. Keep the sequence of the
-RNAcompete material unresolved under [#214](https://github.com/CultureBotAI/RNATraitsMech/issues/214).
+reference segment for a different experiment. The [RNAcompete workbook
+check](RNACOMPETE_PROTEIN.md) independently matches the 169-residue
+insert to Q9NWB1 positions 69–237. The assayed isoform remains unresolved.
 
 ## Reproduce the private check
 
