@@ -13,7 +13,9 @@ cells. Both observations concern a different gene from the target.
 The [UCSC Comprehensive V50 transcript track](https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeGencodeCompV50;chrom=chr1;start=141473;end=141482)
 pairs `name` ENST00000484859.1 with `name2` ENSG00000241860 on
 chromosome 1. Of the 16 transcript spans returned, only this model has
-its minus-strand 3′ boundary at 141473 in UCSC coordinates.
+a zero-based `txStart` of 141473 in the UCSC API response. On the minus
+strand this is the 3′ boundary. The terminal base is chr1:141474 in
+the [browser’s one-based display](https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/).
 
 The separate [UCSC PolyA V50 feature track](https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeGencodePolyaV50;chrom=chr1;start=134956;end=141482)
 lists site 383461 at the zero-based, half-open interval [141473, 141475).
