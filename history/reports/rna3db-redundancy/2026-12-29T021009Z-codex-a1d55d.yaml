@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: rna3db-redundancy
+  path: curation/RNA3DB.md
+session:
+  id: 2026-12-29T021009Z-codex-a1d55d
+  timestamp: '2026-12-29T02:10:09Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/135
+events:
+- type: CREATE
+  outcome: changed
+  summary: Trace three RNA3DB chains to two entries and two primary citations.
+  details: Checked the January 2026 release against 1HR2 and the existing 2R8S snapshot. Verified author
+    and label chains and counted each primary reference once. Kept experimental independence unassessed.
+    All 40 focused tests passed and the repeated private result was unchanged.

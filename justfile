@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Check a single RNA3DB cluster against two archived PDB entries.
+verify-rna3db *args:
+    uv run python -m scripts.adhoc.verify_rna3db "$@"
+
 # Extract one private bpRNA catalogue row from the pinned archive range on stdin.
 extract-bprna-row *args:
     uv run python -m scripts.adhoc.extract_bprna_row "$@"
