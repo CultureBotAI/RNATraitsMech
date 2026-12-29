@@ -1,16 +1,17 @@
 # Does pseudouridine define an RNA trait?
 
-**Keep pseudouridine as an external chemical reference.** This is the
-recommendation for [curator review under #141](https://github.com/CultureBotAI/RNATraitsMech/issues/141). The current
-model has no category for chemical state alone. Keep the distinction
-between a chemical entity, a property of RNA and a measurement on a
-particular sample. This assessment adds no class, mapping or site.
+**Keep pseudouridine as an external chemical reference.** The curator
+endorsed this scope for [#141](https://github.com/CultureBotAI/RNATraitsMech/issues/141)
+on 2026-12-29 UTC. The current model has no category for chemical state
+alone. This decision applies to this example. It adds no class, mapping
+or site.
 
 ## What would count as a member?
 
 Consider the candidate property **an RNA molecule contains at least one
-pseudouridine residue (Ψ)**. The residue must be part of the chain. The ordinary reference sequence alone cannot
-establish that chemical state. Require primary evidence that distinguishes
+pseudouridine residue (Ψ)**. The residue must be part of the chain.
+The ordinary reference sequence alone cannot establish that chemical
+state. Require primary evidence that distinguishes
 Ψ from uridine and assigns it to the RNA in question. Record the sample
 and the level at which the measurement was made.
 
@@ -38,8 +39,8 @@ a biological difference.
 
 The two site estimates come from a single study. They establish that
 the sample included 5.8S rRNA bearing Ψ. They do not identify
-which molecules carried both residues or give the
-fraction carrying at least one. Neither percentage describes all human
+which molecules carried both residues or give the fraction carrying
+at least one. Neither percentage describes all human
 5.8S rRNA. A biological effect would require separate evidence.
 
 Keep the two positions in the literature review. Before proposing a
