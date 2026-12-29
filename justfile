@@ -354,6 +354,14 @@ verify-mir1-5p *args:
 verify-ornament *args:
     uv run python -m scripts.adhoc.verify_ornament "$@"
 
+# Test all visible V1 display coordinates and verify the prospective reference only.
+verify-ornament-origins *args:
+    uv run python -m scripts.adhoc.verify_ornament_origins "$@"
+
+# Preview the fixed V1 search. Network access requires an explicit flag.
+query-ornament-v1 *args:
+    uv run python -m scripts.adhoc.query_ornament_v1 "$@"
+
 # Verify the ATtRACT pilot against the authors' RNAcompete report.
 verify-attract *args:
     uv run python -m scripts.adhoc.verify_attract "$@"

@@ -7,6 +7,10 @@ transcript positions differ because the spliced transcripts differ.
 With inclusive endpoints, both positions fit two ways of numbering
 bases. Keep the coordinates unresolved under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
 
+The [full overview check](ORNAMENT_ORIGINS.md) covers all nine
+visible rows. Both origin pairs still fit. A separate plus-strand
+reference lacks a matching V1 observation in this review.
+
 Use the tutorial for **manual discovery only**. The display supplies
 neither experimental evidence of binding nor two independent studies.
 Keep the two isoforms distinct. Add no site, trait or ProteinTraitsMech

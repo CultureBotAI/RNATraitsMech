@@ -6,11 +6,11 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check [oRNAment V1 coordinate origins](https://github.com/CultureBotAI/RNATraitsMech/issues/112) before mapping a site. All 19 active sources now have procedures.
+**Next step** — Check [the direct family assignment for 2QWY](https://github.com/CultureBotAI/RNATraitsMech/issues/101) against versioned sources. All 19 active sources now have procedures.
 Keep [isoform-specific cleavage](POLYA_EVIDENCE.md) unresolved for ENST00000484859.1.
 Keep the [bpRNA length discrepancy](BPRNA_LENGTH.md) open under [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and withhold position mappings.
 Keep [bpRNA citation fields](BPRNA_CITATION.md) unresolved under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124).
-Keep the [SAM-II family assignment](https://github.com/CultureBotAI/RNATraitsMech/issues/101) unresolved for 2QWY.
+Keep [oRNAment V1 site mapping](ORNAMENT_ORIGINS.md) on hold under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
 Keep the [RMDB attribution conflict](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open pending independent sample evidence.
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
 Review the proposed UNCG class before adding more Rfam motifs.
@@ -27,7 +27,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 9 | RNA Mapping Database | [One RMDB profile](RMDB_MEASUREMENT.md) pairs four measurements with their reported errors. The [C72 comparison](RMDB_ATTRIBUTION.md) leaves the publication sample unresolved. Keep 2R8S separate. |
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from a family assignment. |
 | 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. Limit use to manual lookup of an in vitro preference. |
-| 14 | oRNAment | [One illustrated V1 prediction](ORNAMENT.md) appears on two isoforms. Both coordinate interpretations fit. Manual lookup only. |
+| 14 | oRNAment | [The V1 overview](ORNAMENT_ORIGINS.md) has nine visible rows on two minus-strand isoforms. Both coordinate interpretations fit. Manual lookup only. |
 | 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. The [human P1 5p intervals](MIR1_5P.md) differ at the 3′ end. Manual discovery only. |
 | 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once. The [January 2017 wwPDB snapshot](BPRNA_LENGTH.md) lists 40 polymer residues. Withhold positions and [automated attribution](BPRNA_CITATION.md). |
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
@@ -59,6 +59,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [bpRNA length #123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) | [Compared three pinned inputs](BPRNA_LENGTH.md). The archived field contains 41 symbols. The January 2017 wwPDB snapshot and RCSB 1.4 both give 40 polymer residues. The original assessment stayed byte-identical. All 77 focused tests passed. | Require documented correspondence for the June input or a provider correction. Review [citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) separately. |
 | 2026-12-29 | [bpRNA citations #124](https://github.com/CultureBotAI/RNATraitsMech/issues/124) | [Compared the bpRNA-1m 1.0 Perl package with the SQL row](BPRNA_CITATION.md). Both put the number in the Central field. The indexed labels differ. The packaged loader has inconsistent argument counts. All 101 focused tests passed. | Use the RCSB primary citation. Require a documented display binding or a provider correction before automating attribution. |
 | 2026-12-29 | [MIR-1 #118](https://github.com/CultureBotAI/RNATraitsMech/issues/118) | [Human 5p comparison](MIR1_5P.md) found the candidate under this hairpin in miRBase 23.1 only among the two miRBase releases checked. Its 3′ end differs from the MirGeneDB 3.0 star. All 108 focused tests passed after [PR #185](https://github.com/CultureBotAI/RNATraitsMech/pull/185) review. Repetition preserved both private assessments. | Leave the star alias empty. Recheck on a revised boundary or a versioned cross-reference. |
+| 2026-12-29 | [oRNAment #112](https://github.com/CultureBotAI/RNATraitsMech/issues/112) | [All nine V1 display rows](ORNAMENT_ORIGINS.md) cover eight distinct intervals. Both origin pairs fit. GENCODE 31 confirmed a plus-strand reference, but the V1 search returned HTTP 403. All 85 focused tests passed. Both assessments stayed unchanged on repeat. | Keep #112 open pending a field definition or a matching V1 control. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
