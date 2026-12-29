@@ -1,10 +1,11 @@
-"""Synthetic MirGeneDB GFF examples and private output checks for #117, 2026-12-28 UTC."""
+"""Synthetic MirGeneDB GFF examples and private output checks for #117 and #118, 2026-12-29 UTC."""
 
 import hashlib
 import json
 
 import pytest
 
+from scripts.adhoc import verify_mir1_5p as mir1
 from scripts.adhoc import verify_mirgenedb as pilot
 
 
@@ -143,3 +144,218 @@ def test_private_summary_is_idempotent(inputs):
     with pytest.raises(ValueError, match="conflicting"):
         pilot.run(inputs, apply=True)
     assert output.read_bytes() == b"previous decision"
+
+
+def mirbase_snapshot(release):
+    """Synthetic #118 parent and products, with the shared 3p accession on chr20."""
+    old = release == "22"
+    date = "2018-3-5" if old else "2026-9-16"
+    prefix = "NCBI_Assembly:" if old else "NCBI_Assembly:NCBI_Assembly:"
+    name = "hsa-miR-1-3p" if old else "hsa-miR-1-2-3p"
+    other_id = "MIMAT0000416_1" if old else "MIMAT0000416"
+    header = (
+        f"##gff-version 3\n##date {date}\n#\n# Chromosomal coordinates of Homo sapiens microRNAs\n"
+        f"# microRNAs:               miRBase v{release}\n"
+        "# genome-build-id:         GRCh38\n"
+        f"# genome-build-accession:  {prefix}GCA_000001405.15\n"
+    )
+    other = (
+        f"chr20\t.\tmiRNA\t150\t180\t.\t+\t.\tID={other_id};Alias=MIMAT0000416;"
+        f"Name={name};Derives_from=MI0000651\n"
+    )
+    parent = (
+        "chr18\t.\tmiRNA_primary_transcript\t5\t99\t.\t-\t.\t"
+        "ID=MI0000437;Alias=MI0000437;Name=hsa-mir-1-2\n"
+    )
+    arm3 = (
+        "chr18\t.\tmiRNA\t10\t30\t.\t-\t.\tID=MIMAT0000416;Alias=MIMAT0000416;"
+        f"Name={name};Derives_from=MI0000437\n"
+    )
+    arm5 = (
+        "chr18\t.\tmiRNA\t71\t90\t.\t-\t.\tID=MIMAT0060794;Alias=MIMAT0060794;"
+        "Name=hsa-miR-1-2-5p;Derives_from=MI0000437\n"
+    )
+    return header + other + arm3 + parent + ("" if old else arm5)
+
+
+@pytest.mark.parametrize(("interval", "same5", "extension"), [
+    ("71\t90", True, 1), ("70\t89", False, 0), ("69\t89", False, -1), ("70\t90", True, 0),
+])
+def test_mir1_minus_strand_ends(interval, same5, extension):
+    newer = mirbase_snapshot("23.1").replace("71\t90", interval)
+    result = mir1.compare(snapshot(), mirbase_snapshot("22"), newer)
+    assert result["candidate_under_hairpin"] == {"22": False, "23.1": True}
+    assert result["mirgenedb_5p_alias"] is None and result["transfer_alias"] is False
+    assert result["mirgenedb_5p_role"] == "star" and result["mirbase_5p_role"] == "mature"
+    assert result["same_5prime_boundary"] is same5
+    assert result["same_3prime_boundary"] == (extension == 0)
+    assert result["same_product_interval"] == (same5 and extension == 0)
+    assert result["mirgenedb_3prime_extension_nt"] == extension
+    assert result["mirgenedb_length_nt"] == 21
+    assert result["mirbase_23_1_length_nt"] == 21 - extension - int(not same5)
+
+
+@pytest.mark.parametrize("release", ["22", "23.1"])
+@pytest.mark.parametrize(("old", "new", "reason"), [
+    ("GRCh38", "GRCh37", "release and assembly"),
+    ("miRBase v", "miRBase v0", "release and assembly"),
+    ("##date ", "##date 0", "release and assembly"),
+    ("GCA_000001405.15", "GCA_000001405.14", "release and assembly"),
+    ("Homo sapiens", "Mus musculus", "release and assembly"),
+    ("chr18\t.\tmiRNA\t", "chr20\t.\tmiRNA\t", "miRBase locus"),
+    ("10\t30\t.\t-", "10\t30\t.\t+", "miRBase locus"),
+    ("miRNA_primary_transcript", "miRNA", "miRBase locus"),
+    ("10\t30", "1\t30", "3p placement"),
+    ("10\t30", "10\t100", "3p placement"),
+    ("3p;Derives_from=MI0000437", "3p;Derives_from=MI0000651", "Missing or unexpected"),
+])
+def test_mir1_release_and_parent(release, old, new, reason):
+    text = mirbase_snapshot(release)
+    assert old in text
+    with pytest.raises(ValueError, match=reason):
+        mir1.mirbase(text.replace(old, new, 1), release)
+
+
+@pytest.mark.parametrize(("old", "new", "reason"), [
+    ("71\t90\t.\t-", "71\t90\t.\t+", "miRBase locus"),
+    ("71\t90", "71\t100", "5p placement"), ("71\t90", "30\t90", "5p placement"),
+    ("71\t90", "90\t71", "miRBase locus"), ("71\t90", "07\t90", "miRBase locus"),
+    ("hsa-miR-1-2-5p", "hsa-miR-1-2-3p", "miRBase locus"),
+    ("Alias=MIMAT0060794", "Alias=MIMAT0000416", "miRBase locus"),
+    ("ID=MIMAT0060794", "ID=MIMAT0060794;ID=MIMAT0060794", "miRBase locus"),
+    ("5p;Derives_from=MI0000437", "5p;Derives_from=MI0000651", "miRBase locus"),
+])
+def test_mir1_candidate_context(old, new, reason):
+    text = mirbase_snapshot("23.1")
+    assert text.count(old) == 1
+    with pytest.raises(ValueError, match=reason):
+        mir1.mirbase(text.replace(old, new), "23.1")
+
+
+@pytest.mark.parametrize(("old", "new"), [("10\t30", "10\t31"), ("5\t99", "6\t99")])
+def test_mir1_release_drift(old, new):
+    with pytest.raises(ValueError, match="Reassess changes"):
+        mir1.compare(snapshot(), mirbase_snapshot("22"), mirbase_snapshot("23.1").replace(old, new))
+
+
+@pytest.mark.parametrize(("old", "new", "arm"), [
+    ("71\t90", "31\t69", "5p"), ("71\t90", "91\t99", "5p"), ("10\t30", "31\t50", "3p"),
+])
+def test_mir1_disjoint_products(old, new, arm):
+    older = mirbase_snapshot("22").replace(old, new)
+    newer = mirbase_snapshot("23.1").replace(old, new)
+    with pytest.raises(ValueError, match=f"Disjoint {arm}"):
+        mir1.compare(snapshot(), older, newer)
+
+
+def test_mir1_single_shared_base_is_overlap():
+    text = mirbase_snapshot("23.1")
+    assert text.count("71\t90") == 1
+    newer = text.replace("71\t90", "31\t70")
+    result = mir1.compare(snapshot(), mirbase_snapshot("22"), newer)
+    assert result["mirbase_23_1_length_nt"] == 40
+    assert result["mirgenedb_3prime_extension_nt"] == -39
+    assert not result["same_5prime_boundary"]
+
+
+def test_mir1_requires_distinct_release_annotations():
+    older, newer = mirbase_snapshot("22"), mirbase_snapshot("23.1")
+    arm = newer.splitlines(keepends=True)[-1]
+    with pytest.raises(ValueError, match="miRBase locus"):
+        mir1.mirbase(older + arm, "22")
+    with pytest.raises(ValueError, match="miRBase locus"):
+        mir1.mirbase(newer + arm, "23.1")
+    with pytest.raises(ValueError, match="Missing or unexpected"):
+        mir1.mirbase(newer.removesuffix(arm), "23.1")
+    with pytest.raises(ValueError, match="arm and precursor accessions"):
+        mir1.compare(snapshot().replace("P1_5p*", "P1_5p*;Alias=MIMAT0060794"), older, newer)
+
+
+@pytest.fixture
+def mir1_inputs(tmp_path, monkeypatch):
+    original, current = tmp_path / "117", tmp_path / "118"
+    original.mkdir(mode=0o700)
+    current.mkdir(mode=0o700)
+    paths = {
+        original / "hsa.gff": snapshot(),
+        current / "v22.gff3": mirbase_snapshot("22"),
+        current / "v23.gff3": mirbase_snapshot("23.1"),
+    }
+    for path, data in paths.items():
+        path.write_text(data)
+        path.chmod(0o600)
+        monkeypatch.setitem(mir1.DIGESTS, path.name, hashlib.sha256(data.encode()).hexdigest())
+    return original, current, paths
+
+
+@pytest.mark.parametrize("path", ["117", "118", "117/hsa.gff", "118/v22.gff3", "118/assessment.json"])
+@pytest.mark.parametrize("redirect", [False, True])
+def test_mir1_refuses_nonprivate_paths(tmp_path, mir1_inputs, path, redirect):
+    original, current, _ = mir1_inputs
+    mir1.run(original, current, apply=True)
+    target = tmp_path / path
+    if redirect:
+        saved = target.rename(tmp_path / "saved")
+        target.symlink_to(saved, target_is_directory=saved.is_dir())
+    else:
+        target.chmod(0o755 if target.is_dir() else 0o644)
+    before = target.lstat()
+    with pytest.raises(ValueError, match="Expected a private"):
+        mir1.run(original, current, apply=True)
+    assert target.lstat().st_mode == before.st_mode and target.lstat().st_ino == before.st_ino
+
+
+def test_mir1_redirected_workspace(tmp_path, mir1_inputs):
+    original, current, _ = mir1_inputs
+    workspace = tmp_path / "redirected"
+    workspace.symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(ValueError, match="without redirection"):
+        mir1.run(original, workspace / current.name, apply=True)
+    assert not (current / "assessment.json").exists()
+
+
+def test_mir1_redirected_ancestor(tmp_path, mir1_inputs):
+    original, current, _ = mir1_inputs
+    real = tmp_path / "real"
+    redirected = tmp_path / "link"
+    real.mkdir(mode=0o700)
+    redirected.symlink_to(real, target_is_directory=True)
+    workspace = real / "work"
+    workspace.mkdir(mode=0o700)
+    current.rename(workspace / current.name)
+    with pytest.raises(ValueError, match="without redirection"):
+        mir1.run(original, redirected / "work" / current.name, apply=True)
+    assert not (workspace / current.name / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("mode", [0o720, 0o702])
+def test_mir1_writable_workspace(tmp_path, mir1_inputs, mode):
+    original, current, _ = mir1_inputs
+    workspace = tmp_path / "work"
+    workspace.mkdir(mode=0o700)
+    target = current.rename(workspace / current.name)
+    workspace.chmod(mode)
+    with pytest.raises(ValueError, match="writable only by its owner"):
+        mir1.run(original, target, apply=True)
+    assert not (target / "assessment.json").exists()
+
+
+def test_mir1_private_assessment(mir1_inputs):
+    original, current, paths = mir1_inputs
+    report = current / "assessment.json"
+    result = mir1.run(original, current)
+    assert not report.exists()
+    assert mir1.run(original, current, apply=True) == result
+    assert json.loads(report.read_text()) == result and report.stat().st_mode & 0o777 == 0o600
+    inode = report.stat().st_ino
+    mir1.run(original, current, apply=True)
+    assert report.stat().st_ino == inode
+    for path, data in paths.items():
+        path.write_text(data + "\n")
+        with pytest.raises(ValueError, match="SHA-256"):
+            mir1.run(original, current, apply=True)
+        path.write_text(data)
+    report.write_text("preserve")
+    with pytest.raises(ValueError, match="conflicting observation"):
+        mir1.run(original, current, apply=True)
+    assert report.read_text() == "preserve"

@@ -49,10 +49,9 @@ The human P1 record illustrates a second distinction. Its GFF includes
 a 5p star feature without an `Alias`. Its MirGeneDB entry displays
 `None` for the accession. The miRBase hairpin lists
 [MIMAT0060794](https://www.mirbase.org/mature/MIMAT0060794) on the 5p
-arm. Preserve the missing MirGeneDB cross-reference. Before attaching
-the miRBase ID, compare release history, product boundaries and annotation
-criteria in [#118](https://github.com/CultureBotAI/RNATraitsMech/issues/118).
-The two resources can use different product labels.
+arm. Preserve the missing MirGeneDB cross-reference. The [follow-up](MIR1_5P.md)
+finds that the star extends farther at the 3′ end than the miRBase
+23.1 product. Keep both role labels and leave the alias empty.
 
 ## Check the coordinates privately
 

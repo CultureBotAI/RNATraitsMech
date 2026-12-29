@@ -346,6 +346,10 @@ verify-bprna-citation *args:
 verify-mirgenedb *args:
     uv run python -m scripts.adhoc.verify_mirgenedb "$@"
 
+# Compare the human MIR-1 P1 star with the miRBase 5p annotation.
+verify-mir1-5p *args:
+    uv run python -m scripts.adhoc.verify_mir1_5p "$@"
+
 # Check one published oRNAment interval across two transcript isoforms.
 verify-ornament *args:
     uv run python -m scripts.adhoc.verify_ornament "$@"
