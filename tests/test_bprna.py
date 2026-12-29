@@ -292,8 +292,9 @@ def snapshot():
 
 def test_length_checks_order_even_when_composition_matches():
     pdb = snapshot().replace("40  A A", "40  C A", 1)
-    with pytest.raises(ValueError, match="case-sensitive"):
-        length.compare(length_row(rna_Sequence="AC" + "A" * 38 + "u"), entry(), pdb)
+    result = length.compare(length_row(rna_Sequence="AC" + "A" * 38 + "u"), entry(), pdb)
+    assert result["uppercase_subsequence_matches_seqres"] is False
+    assert result["position_mapping"] == "unresolved (#123)"
 
 
 def test_length_comparison_keeps_unresolved_questions():
@@ -310,7 +311,7 @@ def test_length_comparison_keeps_unresolved_questions():
 
 @pytest.mark.parametrize("change", [
     {"rna_Sequence": "A" * 40}, {"rna_Sequence": "A" * 41},
-    {"rna_Sequence": "A" * 39 + "uu"}, {"rna_Sequence": "A" * 39 + "Cu"},
+    {"rna_Sequence": "A" * 39 + "uu"},
     {"rna_Sequence": "A" * 40 + "-"}, {"rna_HasLigand": "0"}, {"rna_HasModifiedResidues": "1"},
 ])
 def test_length_inconsistent_catalogue(change):
@@ -333,7 +334,7 @@ def test_length_rejects_other_snapshot_metadata(old, new):
 @pytest.fixture
 def length_inputs(files, monkeypatch):
     directory = files / "length"
-    directory.mkdir()
+    directory.mkdir(mode=0o700)
     target = length_row().encode()
     (files / "catalogue.txt").write_bytes(target)
     monkeypatch.setitem(pilot.DIGESTS, "catalogue.txt", digest(target))
@@ -387,6 +388,7 @@ def test_length_refuses_missing_changed_or_conflicting_inputs(length_inputs):
         assert not list(directory.iterdir())
     source = directory / length.SNAPSHOT
     source.write_bytes(b"existing")
+    source.chmod(0o600)
     with pytest.raises(ValueError, match="conflicting"):
         length.run(original, directory, incoming=raw, apply=True)
     assert source.read_bytes() == b"existing"
@@ -400,3 +402,55 @@ def test_length_rechecks_original_bytes(length_inputs, name):
     with pytest.raises(ValueError, match="SHA-256"):
         length.run(original, directory, incoming=raw, apply=True)
     assert not list(directory.iterdir())
+
+
+def test_length_existing_result_blocks_new_snapshot(length_inputs):
+    original, directory, raw = length_inputs
+    output = directory / "assessment.json"
+    output.write_bytes(b"existing")
+    output.chmod(0o600)
+    with pytest.raises(ValueError, match="conflicting"):
+        length.run(original, directory, incoming=raw, apply=True)
+    assert output.read_bytes() == b"existing"
+    assert not (directory / length.SNAPSHOT).exists()
+
+
+@pytest.mark.parametrize("name", [length.SNAPSHOT, "assessment.json", "."])
+def test_length_refuses_broad_permissions_without_modifying_inputs(length_inputs, name):
+    original, directory, raw = length_inputs
+    length.run(original, directory, incoming=raw, apply=True)
+    target = directory / name
+    target.chmod(0o755 if target.is_dir() else 0o644)
+    before = {p: (p.stat().st_ino, p.read_bytes()) for p in directory.iterdir()}
+    mode = target.stat().st_mode
+    with pytest.raises(ValueError, match="private"):
+        length.run(original, directory, apply=True)
+    assert target.stat().st_mode == mode
+    assert {p: (p.stat().st_ino, p.read_bytes()) for p in directory.iterdir()} == before
+
+
+def test_length_library_copy_requires_private_file(length_inputs):
+    original, directory, raw = length_inputs
+    source = directory / length.SNAPSHOT
+    source.write_bytes(raw)
+    source.chmod(0o644)
+    with pytest.raises(ValueError, match="private"):
+        length.run(original, directory, apply=True)
+    assert not (directory / "assessment.json").exists()
+    source.chmod(0o600)
+    inode = source.stat().st_ino
+    length.run(original, directory, apply=True)
+    assert source.stat().st_ino == inode
+    assert (directory / "assessment.json").stat().st_mode & 0o777 == 0o600
+
+
+def test_length_refuses_symlink_to_identical_private_snapshot(length_inputs):
+    original, directory, raw = length_inputs
+    private = original / "other.gz"
+    private.write_bytes(raw)
+    private.chmod(0o600)
+    (directory / length.SNAPSHOT).symlink_to(private)
+    with pytest.raises(ValueError, match="private"):
+        length.run(original, directory, incoming=raw, apply=True)
+    assert private.read_bytes() == raw
+    assert not (directory / "assessment.json").exists()

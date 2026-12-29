@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import json
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -64,8 +65,8 @@ def compare(text: str, entry: dict, pdb: str) -> dict:
         raise ValueError("Recheck the catalogue string and flags")
     polymer = read_polymer(pdb)
     upper = "".join(c for c in sequence if c.isupper())
-    if len(polymer) != prior["deposited_residues"] or upper != polymer:
-        raise ValueError("Recheck the two polymer counts and case-sensitive comparison")
+    if len(polymer) != prior["deposited_residues"] or len(upper) != len(polymer):
+        raise ValueError("Recheck the polymer and symbol counts")
     return {
         **prior,
         "snapshot_date": "2017-01-01",
@@ -73,7 +74,7 @@ def compare(text: str, entry: dict, pdb: str) -> dict:
         "catalogue_symbols": len(sequence),
         "uppercase_symbols": len(upper),
         "lowercase_symbols": len(sequence) - len(upper),
-        "uppercase_subsequence_matches_seqres": True,
+        "uppercase_subsequence_matches_seqres": upper == polymer,
         "catalogue_ligand_flag": True,
         "catalogue_modified_residues_flag": False,
         "exact_bprna_input": "unverified",
@@ -81,11 +82,27 @@ def compare(text: str, entry: dict, pdb: str) -> dict:
     }
 
 
+def check_private(path: Path, *, directory: bool = False) -> None:
+    """Refuse symlinks or broad access. Never change permissions on existing files."""
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        if directory:
+            raise
+        return
+    expected = stat.S_ISDIR if directory else stat.S_ISREG
+    if not expected(mode) or mode & 0o077:
+        raise ValueError(f"Expected a private {'directory' if directory else 'file'} at {path}")
+
+
 def run(
     original: Path, directory: Path, *, apply: bool = False, incoming: bytes | None = None
 ) -> dict:
     """Pin compressed bytes before decompression. Leave the #122 assessment untouched."""
+    check_private(directory, directory=True)
     source = directory / SNAPSHOT
+    output = directory / "assessment.json"
+    check_private(source)
     if incoming is None:
         with source.open("rb") as stream:
             incoming = stream.read(SIZE + 1)
@@ -95,9 +112,15 @@ def run(
     result = compare(text, entry, gzip.decompress(incoming).decode("ascii"))
     result["sha256"] = {**pilot.DIGESTS, SNAPSHOT: SHA256}
     if apply:
+        check_private(output)
+        payload = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+        # Reject pre-existing conflicts before creating either file. save_once still
+        # guards each individual write against a competing writer.
+        for path, data in ((source, incoming), (output, payload)):
+            if path.exists() and (path.stat().st_size != len(data) or path.read_bytes() != data):
+                raise ValueError(f"conflicting observation at {path}")
         save_once(source, incoming)
-        payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        save_once(directory / "assessment.json", payload.encode())
+        save_once(output, payload)
     return result
 
 
