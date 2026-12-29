@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-citation
+  path: curation/BPRNA_CITATION.md
+session:
+  id: 2026-12-29T082736Z-codex-7810d6
+  timestamp: '2026-12-29T08:27:36Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/124
+events:
+- type: CREATE
+  outcome: changed
+  summary: Trace the archived bpRNA citation fields through the release loader
+  details: 'Checked one named table row and the loader as text. Both archive paths have the same field
+    pair, but the indexed display differs. Keep the primary citation independent, leave #124 and #123
+    unresolved and withhold automated links. Verified repeatability on M5.'

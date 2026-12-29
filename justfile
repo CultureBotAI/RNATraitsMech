@@ -334,6 +334,14 @@ verify-bprna *args:
 verify-bprna-length *args:
     uv run python -m scripts.adhoc.verify_bprna_length "$@"
 
+# Extract one private bpRNA loader or input row from a verified ZIP range.
+extract-bprna-citation *args:
+    uv run python -m scripts.adhoc.extract_bprna_citation "$@"
+
+# Check the bpRNA_PDB_9 citation fields without executing the archived loader.
+verify-bprna-citation *args:
+    uv run python -m scripts.adhoc.verify_bprna_citation "$@"
+
 # Compare a mature accession with its precursor annotations in each species.
 verify-mirgenedb *args:
     uv run python -m scripts.adhoc.verify_mirgenedb "$@"
