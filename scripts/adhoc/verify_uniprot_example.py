@@ -10,11 +10,12 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from Bio.Data.IUPACData import protein_letters_1to3
+
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc.pilot_io import save_once
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
-from scripts.adhoc.verify_rna3db import unique_keys
 from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
 
 DIRECTORY = REPO_ROOT / ".temp/uniprot"
@@ -27,6 +28,13 @@ DIGESTS = {
     ARTICLE: "0a24c57afdefb6eca4cd64e20d64b944ef43a600bd37fc7c5e3415f68a446bcf",
 }
 PMID, DOI = "16362037", "10.1038/sj.emboj.7600918"
+
+
+def unique_keys(pairs: list[tuple]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Repeated UniProtKB JSON key")
+    return result
 
 
 def reference(entry: dict) -> str:
@@ -81,8 +89,10 @@ def citation(xml: bytes, rna: str) -> None:
 def complex_chains(cif: dict, sequence: str) -> tuple[str, str]:
     versions = rows(cif, "pdbx_audit_revision_history",
                     "data_content_type major_revision minor_revision revision_date")
-    released = [(a, b, date) for kind, a, b, date in versions if kind == "Structure model"]
-    if (cif["_entry.id"] != ["2ERR"] or not released or released[-1] != ("1", "4", "2024-05-22")
+    released = [(int(a), int(b), date) for kind, a, b, date in versions if kind == "Structure model"]
+    if len({(a, b) for a, b, _ in released}) != len(released):
+        raise ValueError("Duplicate 2ERR structure revision")
+    if (cif["_entry.id"] != ["2ERR"] or not released or max(released) != (1, 4, "2024-05-22")
             or cif["_exptl.method"] != ["SOLUTION NMR"]):
         raise ValueError("Expected 2ERR 1.4 solution NMR")
     papers = rows(cif, "citation", "id pdbx_database_id_PubMed pdbx_database_id_DOI")
@@ -92,6 +102,13 @@ def complex_chains(cif: dict, sequence: str) -> tuple[str, str]:
         raise ValueError("Check protein source taxon")
     if list(rows(cif, "entity", "id src_method")) != [("1", "syn"), ("2", "man")]:
         raise ValueError("Check synthetic RNA and expressed protein")
+    source = rows(cif, "pdbx_entity_src_syn",
+                  "entity_id organism_scientific organism_common_name ncbi_taxonomy_id details")
+    # The note is about natural occurrence. The deposited RNA is synthetic.
+    if (list(source) != [("1", "?", "?", "?", "This sequence occurs naturally in humans.")]
+            or cif["_entity_poly.pdbx_target_identifier"] != ["?", "?"]
+            or any(key.startswith("_entity_src_nat.") for key in cif)):
+        raise ValueError("Reassess the RNA source or target identifier")
     raw = cif["_entity_poly.pdbx_seq_one_letter_code"]
     canonical = cif["_entity_poly.pdbx_seq_one_letter_code_can"]
     if ["".join(s.split()) for s in raw] != ["".join(s.split()) for s in canonical]:
@@ -106,11 +123,14 @@ def complex_chains(cif: dict, sequence: str) -> tuple[str, str]:
     if len(rna) != 7 or len(protein) != 109 or protein[21:] != sequence[108:196]:
         raise ValueError(f"Recheck sequence correspondence for lengths {len(rna)}, {len(protein)}")
     refs = rows(cif, "struct_ref", "id db_name pdbx_db_accession entity_id pdbx_db_isoform")
-    if [r for r in refs if r[1] == "UNP"] != [("1", "UNP", "Q9NWB1", "2", "?")]:
+    if sorted(refs) != [("1", "UNP", "Q9NWB1", "2", "?"), ("2", "PDB", "2ERR", "1", "?")]:
         raise ValueError("Check PDB reference")
     align = rows(cif, "struct_ref_seq", "align_id ref_id pdbx_PDB_id_code pdbx_strand_id "
                  "seq_align_beg seq_align_end pdbx_db_accession db_align_beg db_align_end")
-    if [r for r in align if r[1] == "1"] != [("1", "1", "2ERR", "A", "22", "109", "Q9NWB1", "109", "196")]:
+    if sorted(align) != [
+        ("1", "1", "2ERR", "A", "22", "109", "Q9NWB1", "109", "196"),
+        ("2", "2", "2ERR", "B", "1", "7", "2ERR", "197", "203"),
+    ]:
         raise ValueError("Check aligned fragment and chain namespace")
     differences = rows(cif, "struct_ref_seq_dif", "align_id pdbx_pdb_strand_id seq_num details")
     if list(differences) != [("1", "A", str(i), "expression tag") for i in range(1, 22)]:
@@ -118,17 +138,17 @@ def complex_chains(cif: dict, sequence: str) -> tuple[str, str]:
     return rna, protein[21:]
 
 
-def check_models(cif: dict) -> None:
+def check_models(cif: dict, rna: str, segment: str) -> None:
+    """Compare each distinct residue identifier and both component names in every conformer."""
     sites = rows(cif, "atom_site", "pdbx_PDB_model_num label_entity_id label_asym_id auth_asym_id "
-                 "label_seq_id auth_seq_id pdbx_PDB_ins_code")
-    expected = {
-        (str(m), entity, label, author, str(i), str(i + offset), "?")
-        for m in range(1, 31)
-        for entity, label, author, start, stop, offset in [
-            ("1", "A", "B", 1, 7, 196), ("2", "B", "A", 22, 109, 87)
-        ]
-        for i in range(start, stop + 1)
-    }
+                 "label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id")
+    expected = set()
+    for m in range(1, 31):
+        for pos, base in enumerate(rna, 1):
+            expected.add((str(m), "1", "A", "B", str(pos), str(pos + 196), "?", base, base))
+        for pos, residue in enumerate(segment, 22):
+            name = protein_letters_1to3[residue].upper()
+            expected.add((str(m), "2", "B", "A", str(pos), str(pos + 87), "?", name, name))
     if set(sites) != expected:
         raise ValueError("Check both chains in every conformer")
 
@@ -147,7 +167,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
     seq = reference(entry)
     cif = read_cif(inputs[PDB])
     rna, segment = complex_chains(cif, seq)
-    check_models(cif)
+    check_models(cif, rna, segment)
     citation(inputs[ARTICLE], rna)
     result = {
         "reference": {

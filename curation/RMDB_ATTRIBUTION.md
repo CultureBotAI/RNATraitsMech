@@ -84,16 +84,21 @@ two RMDB accessions and revisions. Panel D concerns a separate test.
 The comparison supports keeping the receptor labels distinct. It does
 not explain why the accession table repeats one label.
 
-The [bioRxiv metadata](https://api.biorxiv.org/details/biorxiv/10.1101/223305)
-link [version 1](https://www.biorxiv.org/content/10.1101/223305v1)
+We retrieved the [bioRxiv metadata](https://api.biorxiv.org/details/biorxiv/10.1101/223305)
+again on 2026-12-29 at 21:56:53 UTC. The archived JSON contains two
+entries for the same preprint DOI. Both give the published DOI
+`10.1126/sciadv.aar5316`. The file has 3,643 bytes and SHA-256
+`53d6100fa8e8f97d75953cdbfe1dd8a8c584efa816f324cd653ea50457ee9885`.
+Use the private library key `source:biorxiv:223305-details-json`.
+The response dates [version 1](https://www.biorxiv.org/content/10.1101/223305v1)
 (2017-11-22) and [version 2](https://www.biorxiv.org/content/10.1101/223305v2)
-(2018-02-06) to the journal DOI. Both PDF requests returned HTTP 429.
+(2018-02-06). Both PDF requests returned HTTP 429.
 Their contents remain unchecked. A preprint label alone would still
 need a dated connection to a deposited revision.
 
 The panel review is manual. The offline command checks the deposits
-and publication table only. Use the XML and supplement pinned above
-and the following private PMC5969821.1 assets retrieved on 2026-12-29.
+and publication table only. Use the [pinned article XML](RMDB_MEASUREMENT.md#private-reproduction),
+the supplementary PDF above and the following private PMC5969821.1 assets retrieved on 2026-12-29.
 The library keys are `source:pmc:PMC5969821-F3-jpg` and
 `source:pmc:PMC5969821-F4-jpg`. For Figure 4 the decision rests on its XML caption.
 

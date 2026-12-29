@@ -8,7 +8,7 @@ import pytest
 from scripts.adhoc import verify_uniprot_example as pilot
 
 # Distinct boundary markers expose off-by-one slicing.
-SEGMENT = "L" + "X" * 86 + "R"
+SEGMENT = "L" + "A" * 86 + "R"
 REFERENCE = "Z" * 108 + SEGMENT + "Y" * 201
 PROTEIN = "Z" * 21 + SEGMENT
 RNA = "N" * 7
@@ -59,13 +59,17 @@ def archive():
     add("citation", "id pdbx_database_id_PubMed pdbx_database_id_DOI", [("primary", pilot.PMID, pilot.DOI)])
     add("entity_src_gen", "entity_id pdbx_gene_src_ncbi_taxonomy_id", [("2", "9606")])
     add("entity", "id src_method", [("1", "syn"), ("2", "man")])
+    add("pdbx_entity_src_syn", "entity_id organism_scientific organism_common_name ncbi_taxonomy_id details",
+        [("1", "?", "?", "?", "This sequence occurs naturally in humans.")])
+    data["_entity_poly.pdbx_target_identifier"] = ["?", "?"]
     add("entity_poly", "entity_id type pdbx_strand_id pdbx_seq_one_letter_code_can pdbx_seq_one_letter_code",
         [("1", "polyribonucleotide", "B", RNA, RNA), ("2", "polypeptide(L)", "A", PROTEIN, PROTEIN)])
     add("struct_ref", "id db_name pdbx_db_accession entity_id pdbx_db_isoform",
-        [("1", "UNP", "Q9NWB1", "2", "?")])
+        [("1", "UNP", "Q9NWB1", "2", "?"), ("2", "PDB", "2ERR", "1", "?")])
     add("struct_ref_seq", "align_id ref_id pdbx_PDB_id_code pdbx_strand_id seq_align_beg seq_align_end "
         "pdbx_db_accession db_align_beg db_align_end",
-        [("1", "1", "2ERR", "A", "22", "109", "Q9NWB1", "109", "196")])
+        [("1", "1", "2ERR", "A", "22", "109", "Q9NWB1", "109", "196"),
+         ("2", "2", "2ERR", "B", "1", "7", "2ERR", "197", "203")])
     add("struct_ref_seq_dif", "align_id pdbx_pdb_strand_id seq_num details",
         [("1", "A", str(i), "expression tag") for i in range(1, 22)])
     return data
@@ -77,21 +81,41 @@ def models():
         ids.extend((str(model), "1", "A", "B", str(i - 196), str(i), "?") for i in range(197, 204))
         ids.extend((str(model), "2", "B", "A", str(i - 87), str(i), "?") for i in range(109, 197))
     fields = "pdbx_PDB_model_num label_entity_id label_asym_id auth_asym_id label_seq_id auth_seq_id"
-    return {f"_atom_site.{k}": list(v) for k, v in zip(
+    data = {f"_atom_site.{k}": list(v) for k, v in zip(
         (fields + " pdbx_PDB_ins_code").split(), zip(*ids, strict=True), strict=True
     )}
+    names = (["N"] * 7 + ["LEU"] + ["ALA"] * 86 + ["ARG"]) * 30
+    data["_atom_site.label_comp_id"] = names.copy()
+    data["_atom_site.auth_comp_id"] = names.copy()
+    return data
 
 
-@pytest.mark.parametrize("old,new", [
-    ("Q9NWB1", "O43251"), ("Q9NWB1-1", "Q9NWB1-2"), ("9606", "10090"),
-    ("RBFOX1", "RBFOX2"), ("A=109-196", "B=109-196"), ("A=109-196", "A=110-197"),
-    ('"sequenceVersion": 2', '"sequenceVersion": 1'), ("200", "199"), ("NMR", "X-ray"),
-    (pilot.PMID, "23846655"), (pilot.DOI, "other"), ("STRUCTURE BY NMR", "FUNCTION"),
+@pytest.mark.parametrize("path,new", [
+    (("primaryAccession",), "O43251"), (("organism", "taxonId"), 10090),
+    (("comments", 0, "isoforms", 0, "isoformIds"), ["Q9NWB1-2"]),
+    (("genes", 0, "geneName", "value"), "RBFOX2"),
+    (("uniProtKBCrossReferences", 0, "properties", 1, "value"), "B=109-196"),
+    (("uniProtKBCrossReferences", 0, "properties", 1, "value"), "A=110-197"),
+    (("entryAudit", "sequenceVersion"), 1), (("entryAudit", "entryVersion"), 199),
+    (("uniProtKBCrossReferences", 0, "properties", 0, "value"), "X-ray"),
+    (("references", 0, "citation", "citationCrossReferences", 0, "id"), "23846655"),
+    (("references", 0, "citation", "citationCrossReferences", 1, "id"), "other"),
+    (("references", 0, "referencePositions"), ["FUNCTION"]),
 ])
-def test_reject_incorrect_reference(old, new):
-    altered = json.loads(json.dumps(entry()).replace(old, new))
+def test_reject_incorrect_reference(path, new):
+    altered = entry()
+    parent = altered
+    for key in path[:-1]:
+        parent = parent[key]
+    assert parent[path[-1]] != new
+    parent[path[-1]] = new
     with pytest.raises(ValueError):
         pilot.reference(altered)
+
+
+def test_duplicate_annotations():
+    with pytest.raises(ValueError, match="Repeated UniProtKB JSON key"):
+        json.loads('{"id":1,"id":2}', object_pairs_hook=pilot.unique_keys)
 
 
 @pytest.mark.parametrize("field,index,value", [
@@ -99,6 +123,10 @@ def test_reject_incorrect_reference(old, new):
     ("_struct_ref_seq.pdbx_strand_id", 0, "B"), ("_struct_ref.pdbx_db_isoform", 0, "Q9NWB1-2"),
     ("_struct_ref_seq_dif.details", -1, "conflict"), ("_entity_poly.pdbx_strand_id", 0, "A"),
     ("_entity.src_method", 0, "man"), ("_entity_src_gen.pdbx_gene_src_ncbi_taxonomy_id", 0, "10090"),
+    ("_pdbx_entity_src_syn.ncbi_taxonomy_id", 0, "9606"),
+    ("_pdbx_entity_src_syn.organism_scientific", 0, "Homo sapiens"),
+    ("_entity_poly.pdbx_target_identifier", 0, "transcript"),
+    ("_struct_ref.db_name", 1, "GB"), ("_struct_ref_seq.pdbx_db_accession", 1, "transcript"),
     ("_citation.id", 0, "other"), ("_pdbx_audit_revision_history.minor_revision", 0, "5"),
     ("_entity_poly.pdbx_seq_one_letter_code", 1, PROTEIN[:-1] + "(UNK)"),
 ])
@@ -106,6 +134,28 @@ def test_check_chain_and_evidence_identity(field, index, value):
     cif = archive()
     cif[field][index] = value
     with pytest.raises(ValueError):
+        pilot.complex_chains(cif, REFERENCE)
+
+
+@pytest.mark.parametrize("category", ["struct_ref", "struct_ref_seq"])
+def test_unexpected_additional_reference(category):
+    cif = archive()
+    for name, values in cif.items():
+        if name.startswith(f"_{category}."):
+            values.append(values[-1])
+    cif[f"_{category}.pdbx_db_accession"][-1] = "unexpected"
+    with pytest.raises(ValueError, match="reference|aligned"):
+        pilot.complex_chains(cif, REFERENCE)
+
+
+@pytest.mark.parametrize("minor", ["4", "5", "10"])
+def test_first_row_can_be_newer_or_duplicated(minor):
+    cif = archive()
+    for name, values in cif.items():
+        if name.startswith("_pdbx_audit_revision_history."):
+            values.insert(0, values[-1])
+    cif["_pdbx_audit_revision_history.minor_revision"][0] = minor
+    with pytest.raises(ValueError, match="2ERR"):
         pilot.complex_chains(cif, REFERENCE)
 
 
@@ -120,7 +170,16 @@ def test_last_conformer_still_matters(field):
     cif = models()
     cif[f"_atom_site.{field}"][-1] = "other"
     with pytest.raises(ValueError, match="conformer"):
-        pilot.check_models(cif)
+        pilot.check_models(cif, RNA, SEGMENT)
+
+
+@pytest.mark.parametrize("field", ["auth_comp_id", "label_comp_id"])
+@pytest.mark.parametrize("index", [0, 7, -1])
+def test_residue_names_in_both_partners(field, index):
+    cif = models()
+    cif[f"_atom_site.{field}"][index] = "OTHER"
+    with pytest.raises(ValueError, match="conformer"):
+        pilot.check_models(cif, RNA, SEGMENT)
 
 
 @pytest.mark.parametrize("kind", ["abstract", "pmid", "doi", "only_bibliography"])
@@ -158,9 +217,23 @@ def test_private_example(tmp_path, monkeypatch):
     result = json.loads(out.read_bytes())
     assert pilot.run(directory, apply=True) == result
     assert out.stat().st_ino == inode
-    assert result["protein"]["segment_sha256"] == hashlib.sha256(SEGMENT.encode()).hexdigest()
-    assert result["protein"]["assayed_isoform"] is None and result["rna"]["transcript"] is None
-    assert result["rna"]["sequence_sha256"] == hashlib.sha256(RNA.encode()).hexdigest()
+    assert result["coordinates"] == "one-based inclusive"
+    assert result["reference"] == {
+        "accession": "UniProtKB:Q9NWB1", "release": "2026_04", "entry_version": 200,
+        "displayed": "Q9NWB1-1", "sequence_version": 2, "taxon": "NCBITaxon:9606", "length": 397,
+        "sequence_sha256": hashlib.sha256(REFERENCE.encode()).hexdigest(),
+    }
+    assert result["protein"] == {
+        "entity": "2", "author_chain": "A", "label_chain": "B", "reference_span": [109, 196],
+        "author_span": [109, 196], "label_span": [22, 109], "excluded_tag_label_span": [1, 21],
+        "matched_residues": 88, "segment_sha256": hashlib.sha256(SEGMENT.encode()).hexdigest(),
+        "assayed_isoform": None,
+    }
+    assert result["rna"] == {
+        "entity": "1", "author_chain": "B", "label_chain": "A", "label_span": [1, 7],
+        "author_span": [197, 203], "synthetic": True, "transcript": None,
+        "sequence_sha256": hashlib.sha256(RNA.encode()).hexdigest(),
+    }
     assert all(s not in out.read_text() for s in (RNA, SEGMENT))
     for name, raw in data.items():
         (directory / name).write_bytes(b"changed")

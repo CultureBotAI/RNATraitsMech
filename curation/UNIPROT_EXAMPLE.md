@@ -29,13 +29,20 @@ sequence, version 2. This is one structural example for
 
 | 2ERR polymer | Entity | Author chain and positions | Archive label chain and positions | Sequence provenance |
 |---|---|---|---|---|
-| RNA | 1 | B, 197–203 | A, 1–7 | Synthetic RNA from this entry. No transcript or taxon assigned. |
+| RNA | 1 | B, 197–203 | A, 1–7 | Synthetic RNA with a PDB self-reference. No transcript accession or structured source taxon. |
 | Protein segment | 2 | A, 109–196 | B, 22–109 | Q9NWB1 sequence version 2, 109–196. The isoform used in the experiment is unresolved. |
+
+The depositor notes that the RNA sequence occurs naturally in humans.
+The synthetic-source taxonomy field is unknown (`?`). Entity 1 refers
+back to 2ERR itself. Neither the note nor this self-reference identifies
+an endogenous transcript. Keep the human protein taxon on entity 2.
 
 All ranges are one-based and inclusive. The protein polymer has 109
 positions. The first 21 are annotated as an expression tag. Exclude
 them before comparing the remaining positions to the reference. Verify
-the author and label identifiers in every model. A shared segment
+the author and label identifiers and both residue names in every model.
+Check both reference rows, both alignments and the highest structure
+revision, regardless of revision row order. A shared segment
 does not uniquely identify an isoform. Leave full-length behavior,
 endogenous occupancy and residue-level contacts unassigned.
 

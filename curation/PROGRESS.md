@@ -7,12 +7,14 @@ explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
 **Next step** — Check the [protein material for RNAcompete RNCMPT00168](https://github.com/CultureBotAI/RNATraitsMech/issues/214) against a versioned reference. The [2ERR example](UNIPROT_EXAMPLE.md) establishes the protein segment for a separate study.
+
+**RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
+
 Keep the [2QWY family assignment](SAM_II_FAMILY.md) open under [#101](https://github.com/CultureBotAI/RNATraitsMech/issues/101).
 Keep [isoform-specific cleavage](POLYA_EVIDENCE.md) unresolved for ENST00000484859.1.
 Keep the [bpRNA length discrepancy](BPRNA_LENGTH.md) open under [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and withhold position mappings.
 Keep [bpRNA citation fields](BPRNA_CITATION.md) unresolved under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124).
 Keep [oRNAment V1 site mapping](ORNAMENT_ORIGINS.md) on hold under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
-Keep the [RMDB attribution conflict](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open pending independent sample evidence.
 Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
 Review the proposed UNCG class before adding more Rfam motifs.
 
@@ -64,7 +66,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [oRNAment #112](https://github.com/CultureBotAI/RNATraitsMech/issues/112) | [All nine V1 display rows](ORNAMENT_ORIGINS.md) cover eight distinct intervals. Both origin pairs fit. GENCODE 31 confirmed a plus-strand reference, but the V1 search returned HTTP 403. All 101 focused tests passed after [PR #195](https://github.com/CultureBotAI/RNATraitsMech/pull/195) review. Both assessments stayed unchanged on repeat. | Keep #112 open pending a field definition or a matching V1 control. |
 | 2026-12-29 | [2QWY family #101](https://github.com/CultureBotAI/RNATraitsMech/issues/101) | [Rfam 15.0 and 15.2 and RNA 3D Hub](SAM_II_FAMILY.md) had no row for either target. The RNA3DB 2026-01-05 cluster groups three chains. Verified 156 positions against 2QWY 1.2. All 164 focused tests passed after [PR #202](https://github.com/CultureBotAI/RNATraitsMech/pull/202) review. Repetition preserved all three assessments. | Keep #101 open pending an explicit, versioned chain interval. Count the primary study once. |
 | 2026-12-29 | [RMDB #87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) | [Published Figure 3C](RMDB_ATTRIBUTION.md#check-the-panel-labels) distinguishes receptor labels without identifying deposit revisions. Replayed the original comparison. Both preprint PDF requests returned HTTP 429. | Keep the publication attribution open. |
-| 2026-12-29 | [UniProtKB #213](https://github.com/CultureBotAI/RNATraitsMech/issues/213) | [UniProtKB 2026_04 and 2ERR 1.4](UNIPROT_EXAMPLE.md) connect the synthetic RNA to Q9NWB1 positions 109–196. All 166 focused tests passed. Repetition preserved the same file. | Verify the protein tested in RNAcompete under #214. |
+| 2026-12-29 | [UniProtKB #213](https://github.com/CultureBotAI/RNATraitsMech/issues/213) | [UniProtKB 2026_04 and 2ERR 1.4](UNIPROT_EXAMPLE.md) connect the synthetic RNA to Q9NWB1 positions 109–196. All 183 focused tests passed after [PR #215](https://github.com/CultureBotAI/RNATraitsMech/pull/215) review. Repetition preserved the same file. | Verify the protein tested in RNAcompete under #214. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

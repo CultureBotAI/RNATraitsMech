@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: uniprot-example
+  path: curation/UNIPROT_EXAMPLE.md
+session:
+  id: 2026-12-29T215852Z-codex-d7af8a
+  timestamp: '2026-12-29T21:58:52Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/213
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/215
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify both polymer sources and all residue identities
+  details: 'Follow-up to 2026-12-29T214735Z-codex-b8a3cf for #218 through #223. Verified all references,
+    the synthetic source, both component names and the highest unique revision. Isolated the field and
+    saved output tests. All 183 focused tests passed. Repetition preserved the private result.'
