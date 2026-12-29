@@ -39,10 +39,11 @@ Use the explicit label pairs below to account for capitalization.
 1. Check the [Comprehensive V50 track](https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=wgEncodeGencodeV50)
    for chr1 [141473, 141482). The query returns 16 transcript spans.
    Only ENST00000484859.1 has its minus-strand 3′ boundary at 141473.
-   Its terminal exon contains both features. This comparison counts
-   only exact boundary matches. A model ending inside the site at
-   141474 or containing both features in a longer exon would have a
-   different boundary. A span can also cross the window through an intron.
+   Its terminal exon contains both features. On this strand the lower
+   genomic boundary of the terminal exon determines an exact match.
+   A model ending at 141474 would fall inside the site and miss the
+   match. Changing only the upper boundary would preserve the match.
+   A transcript span can also cross the window through an intron.
 2. Read the [UCSC intervals](https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/)
    as zero-based, half-open. The first exon in transcript order is
    [146385, 149707), spanning 3,322 bases. The last is [141473, 143011),
