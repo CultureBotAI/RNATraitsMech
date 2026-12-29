@@ -69,9 +69,10 @@ returned twelve models. Exactly one matched the stable ID
 The [release table](https://www.gencodegenes.org/human/releases.html)
 pairs release 31 with Ensembl 97. Query bounds only select records.
 
-On 2026-12-29 UTC the public [V1 transcript form](https://rnabiology.ircm.qc.ca/oRNAment/search_by_transcripts/)
-loaded. The human transcript lookup using the unsuffixed ID and the
-species-specific option returned HTTP 403. No results page was saved.
+On 2026-12-29 UTC the [transcript search linked by the V1 tutorial](https://rnabiology.ircm.qc.ca/oRNAment/search_by_transcripts/)
+loaded with the expected fields. These fields alone cannot verify
+the release of a live result. The human transcript lookup using the
+unsuffixed ID and the species-specific option returned HTTP 403. No results page was saved.
 This response is inconclusive about coverage. We obtained **zero
 plus-strand display rows** for the comparison. The reference model
 by itself cannot resolve the origins.
@@ -81,7 +82,7 @@ by itself cannot resolve the origins.
 Keep all inputs and the assessment outside Git and public outputs.
 Follow the [source terms](SOURCE_RIGHTS.md). Use a trusted checkout,
 `umask 077`, real directories with no redirected ancestors and an
-owner-writable `.temp/` with no group or other write bits. Use mode
+owner-writable `.temp/` that you own, with no group or other write bits. Use mode
 0700 for the two working directories and 0600 for their files. Preserve
 existing files. Review changed inputs in a separate worktree.
 
@@ -125,7 +126,8 @@ original assessment matched the #111 dry run byte for byte.
 
 The [optional lookup](../scripts/adhoc/query_ornament_v1.py) is separate
 from the offline checks. `just query-ornament-v1` previews the fixed
-query. `--check-form` reads the public form. `--fetch` submits the
+query. Use the full option names. `--check-form` reads the public
+form. `--fetch` submits the
 single database lookup. The helper discards response pages. An ID
 in HTML alone cannot establish a result. If access returns, verify
 the actual V1 table and preserve a separately reviewed observation

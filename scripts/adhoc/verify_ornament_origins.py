@@ -8,6 +8,7 @@ No site mapping or imputation of a missing plus-strand observation.
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -58,7 +59,8 @@ def overview_rows(text: str, anchor: tuple[dict[str, int], int, int]) -> list[tu
             raise ValueError("Check V1 overview identifier, coordinates and inclusive width")
         rows.append((transcript, int(position), int(left), int(right)))
     positions, left, right = anchor
-    expected = [(name, positions[name], left, right) for name in pilot.VERSIONS]
+    # read_pair preserves the two lines in the digest-verified original file.
+    expected = [(name, position, left, right) for name, position in positions.items()]
     if [rows[0], rows[7]] != expected:
         raise ValueError("Rows 1 and 8 disagree with the original transcription")
     if len(set(rows)) != len(rows):
@@ -115,8 +117,9 @@ def run(original: Path, directory: Path, *, apply: bool = False) -> dict:
             or workspace.resolve(strict=True) != workspace.absolute()
         ):
             raise ValueError("Use a workspace without redirected ancestors")
-        if workspace.stat().st_mode & 0o022:
-            raise ValueError("Use an owner-writable workspace without shared write access")
+        info = workspace.lstat()
+        if info.st_uid != os.getuid() or not info.st_mode & 0o200 or info.st_mode & 0o022:
+            raise ValueError("Use a workspace owned by you with owner-only write access")
         check_private(folder, directory=True)
     for name in (pilot.FIGURE, pilot.PAIR, pilot.REFERENCE):
         check_private(original / name)
@@ -154,8 +157,12 @@ def run(original: Path, directory: Path, *, apply: bool = False) -> dict:
     return result
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--apply", action="store_true", help="save the private comparison once")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(json.dumps(run(pilot.PILOT, DIRECTORY, apply=args.apply), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

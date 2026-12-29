@@ -1,0 +1,31 @@
+history_version: 1
+target:
+  kind: report
+  slug: ornament-origins
+  path: curation/ORNAMENT_ORIGINS.md
+session:
+  id: 2026-12-29T202227Z-codex-fd5d32
+  timestamp: '2026-12-29T20:22:27Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/112
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/196
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/197
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/198
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/199
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/200
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/201
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/195
+events:
+- type: EDIT
+  outcome: changed
+  summary: Require explicit actions and distinguish form availability from V1 evidence
+  details: 'Follow-up to 2026-12-29T201145Z-codex-a98abf. Check the private workspace owner and write
+    access, use the original pair order and test independent form constants, HTTP responses and exact
+    flags. All 101 focused tests passed. The outcome for #112 is unchanged.'

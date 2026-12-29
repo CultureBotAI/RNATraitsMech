@@ -22,8 +22,11 @@ FIELDS = {
 
 
 def read_page(response: requests.Response, limit: int) -> bytes:
-    if response.status_code != 200 or response.headers.get("Content-Type", "").split(";")[0] != "text/html":
-        raise ValueError(f"Expected HTML with HTTP 200, received HTTP {response.status_code}")
+    if response.status_code != 200:
+        raise ValueError(f"Expected HTTP 200, received HTTP {response.status_code}")
+    media_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+    if media_type != "text/html":
+        raise ValueError(f"Expected text/html, received media type {media_type[:80]!r}")
     data = bytearray()
     for chunk in response.iter_content(64 * 1024):
         data.extend(chunk)
@@ -52,7 +55,7 @@ def query(*, fetch: bool) -> None:
         session.trust_env = False
         with session.get(FORM, timeout=20, allow_redirects=False, stream=True) as response:
             token = form_token(read_page(response, 64 * 1024))
-        print("Verified the V1 transcript form and public query fields", flush=True)
+        print("Form fields matched. Verify the release and results display separately.", flush=True)
         if not fetch:
             return
         with session.post(
@@ -65,15 +68,19 @@ def query(*, fetch: bool) -> None:
     print("Identifier present in HTML. Inspect the live table manually before drawing any conclusion.")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-form", action="store_true", help="read the form without submitting it")
     mode.add_argument("--fetch", action="store_true", help="run the single public database search")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(RESULTS, FIELDS)
     if args.check_form or args.fetch:
         try:
             query(fetch=args.fetch)
         except (ValueError, requests.RequestException) as exc:
             raise SystemExit(f"Lookup failed. {exc}") from None
+
+
+if __name__ == "__main__":
+    main()

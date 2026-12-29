@@ -341,36 +341,127 @@ def test_origins_private_workspace(followup, target):
     assert not (directory / "assessment.json").exists() and not (original / "absent").exists()
 
 
-def test_public_lookup_form_and_failure(monkeypatch):
-    fields = "".join(
-        f'<input name="{key}" value="{value}">' for key, value in lookup.FIELDS.items() if key != "search"
-    )
-    form = (
-        f'<form method="POST" action="results/">{fields}<textarea name="search"></textarea>'
-        '<input name="csrfmiddlewaretoken" value="synthetic"></form>'
-    ).encode()
-    assert lookup.form_token(form) == "synthetic"
-    for field in (b"results/", b"search", b"ENST", b"csrfmiddlewaretoken"):
-        with pytest.raises(ValueError, match="form|choices"):
-            lookup.form_token(form.replace(field, b"changed"))
+def test_anchor_order_tracks_the_pair(monkeypatch):
+    text = display()
+    rows = text.splitlines()
+    anchor = pilot.read_pair(PAIR)
+    monkeypatch.setattr(pilot, "VERSIONS", dict(reversed(list(pilot.VERSIONS.items()))))
+    assert len(origins.overview_rows(text, anchor)) == 9
+    rows[1], rows[8] = rows[8], rows[1]
+    with pytest.raises(ValueError, match="Rows 1 and 8"):
+        origins.overview_rows("\n".join(rows), anchor)
 
+
+@pytest.mark.parametrize("mode", [0o500, 0o770, 0o707])
+def test_workspace_parent_write_access(followup, mode):
+    original, directory = followup
+    workspace = original / "workspace"
+    workspace.mkdir(mode=0o700)
+    directory = directory.rename(workspace / directory.name)
+    before = workspace.stat().st_mode & 0o777
+    try:
+        workspace.chmod(mode)
+        with pytest.raises(ValueError, match="owner-only write"):
+            origins.run(original, directory, apply=True)
+    finally:
+        workspace.chmod(before)
+    assert not (directory / "assessment.json").exists()
+
+
+def test_workspace_owner(followup, monkeypatch):
+    original, directory = followup
+    other = original.parent.stat().st_uid + 1
+    monkeypatch.setattr(origins.os, "getuid", lambda: other)
+    with pytest.raises(ValueError, match="owned by you"):
+        origins.run(original, directory, apply=True)
+    assert not (directory / "assessment.json").exists()
+
+
+def test_symlinked_workspace_parent(followup):
+    original, directory = followup
+    link = original / "link"
+    link.symlink_to(directory.parent, target_is_directory=True)
+    with pytest.raises(ValueError, match="ancestors"):
+        origins.run(original, link / directory.name, apply=True)
+    assert not (directory / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("flag", ["--c", "--check", "--f", "--fet", "--a", "--app"])
+def test_prefixes_never_trigger_a_request_or_write(monkeypatch, flag):
+    def fail(*args, **kwargs):
+        pytest.fail("No side effects expected")
+
+    monkeypatch.setattr(lookup, "query", fail)
+    monkeypatch.setattr(origins, "run", fail)
+    with pytest.raises(SystemExit) as failure:
+        (origins if flag.startswith("--a") else lookup).main([flag])
+    assert failure.value.code == 2
+
+
+FORM_URL = "https://rnabiology.ircm.qc.ca/oRNAment/search_by_transcripts/"
+FORM_PAGE = (
+    b'<form method="POST" action="results/">'
+    b'<input name="speciesRadio" value="Homo_sapiens">'
+    b'<input name="StatusRadio" value="1">'
+    b'<input name="IDtypeRadio" value="ENST">'
+    b'<textarea name="search"></textarea>'
+    b'<input name="csrfmiddlewaretoken" value="synthetic"></form>'
+)
+
+
+def test_public_lookup_form():
+    assert lookup.form_token(FORM_PAGE) == "synthetic"
+    for field in (b"results/", b"search", b"ENST", b"csrfmiddlewaretoken", b"Homo_sapiens", b"StatusRadio"):
+        with pytest.raises(ValueError, match="form|choices"):
+            lookup.form_token(FORM_PAGE.replace(field, b"changed"))
+
+
+def response_page(content, status=200, media="text/html"):
+    response = lookup.requests.Response()
+    response.headers["Content-Type"] = media
+    response.status_code = status
+    response._content = content
+    response._content_consumed = True
+    return response
+
+
+def test_content_type_and_size_limits():
+    assert lookup.read_page(response_page(b"ok", media="Text/HTML ; charset=utf-8"), 2) == b"ok"
+    with pytest.raises(ValueError, match="media type 'text/plain'"):
+        lookup.read_page(response_page(b"ok", media="text/plain"), 2)
+    with pytest.raises(ValueError, match="exceeds"):
+        lookup.read_page(response_page(b"abc"), 2)
+
+
+@pytest.mark.parametrize(("status", "body", "error"), [
+    (403, b"denied", "HTTP 403"), (200, b"nothing", "did not include"), (200, b"ENST00000229239", None),
+])
+def test_status_only_query(monkeypatch, capsys, status, body, error):
     calls = []
 
     def request(session, method, url, **kwargs):
         calls.append((method, url))
         assert kwargs["allow_redirects"] is False and session.trust_env is False
-        response = lookup.requests.Response()
-        response.headers["Content-Type"] = "text/html"
-        response.status_code = 200 if method == "GET" else 403
-        response._content = form
-        response._content_consumed = True
-        if method == "POST":
-            assert kwargs["data"] == {**lookup.FIELDS, "csrfmiddlewaretoken": "synthetic"}
-        return response
+        if method == "GET":
+            return response_page(FORM_PAGE)
+        assert kwargs["headers"]["Referer"] == FORM_URL
+        assert kwargs["data"] == {
+            "speciesRadio": "Homo_sapiens", "StatusRadio": "1", "IDtypeRadio": "ENST",
+            "search": "ENST00000229239", "csrfmiddlewaretoken": "synthetic",
+        }
+        assert kwargs["data"]["search"] == origins.CONTROL_ID
+        return response_page(body, status)
 
     monkeypatch.setattr(lookup.requests.Session, "request", request)
-    lookup.query(fetch=False)
-    assert calls == [("GET", lookup.FORM)]
-    with pytest.raises(ValueError, match="HTTP 403"):
-        lookup.query(fetch=True)
-    assert calls[1:] == [("GET", lookup.FORM), ("POST", lookup.RESULTS)]
+    lookup.main([])
+    assert not calls
+    lookup.main(["--check-form"])
+    assert calls == [("GET", FORM_URL)]
+    assert "Verify the release and results display separately" in capsys.readouterr().out
+    if error:
+        with pytest.raises(SystemExit, match=error):
+            lookup.main(["--fetch"])
+    else:
+        lookup.main(["--fetch"])
+        assert "Inspect the live table manually" in capsys.readouterr().out
+    assert calls[1:] == [("GET", FORM_URL), ("POST", FORM_URL + "results/")]
