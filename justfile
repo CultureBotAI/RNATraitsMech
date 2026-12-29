@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Distinguish two pinned MODOMICS chemical forms in a private lookup.
+verify-modomics *args:
+    uv run python -m scripts.adhoc.verify_modomics "$@"
+
 # Check a single RNA3DB cluster against two archived PDB entries.
 verify-rna3db *args:
     uv run python -m scripts.adhoc.verify_rna3db "$@"

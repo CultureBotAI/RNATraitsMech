@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: modomics-identity
+  path: curation/MODOMICS.md
+session:
+  id: 2026-12-29T033813Z-codex-ef8aa2
+  timestamp: '2026-12-29T03:38:13Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/140
+events:
+- type: CREATE
+  outcome: changed
+  summary: Distinguish two MODOMICS chemical forms with a shared abbreviation.
+  details: Verified the names and IDs of 118 and 185, checked the reciprocal catalogue links and kept
+    both responses private. All 17 focused tests passed. Repeating the comparison preserved the original
+    assessment. Track class eligibility in issue 141.
