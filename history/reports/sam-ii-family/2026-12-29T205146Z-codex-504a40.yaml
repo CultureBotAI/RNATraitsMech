@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: sam-ii-family
+  path: curation/SAM_II_FAMILY.md
+session:
+  id: 2026-12-29T205146Z-codex-504a40
+  timestamp: '2026-12-29T20:51:46Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/101
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check 2QWY chain numbering and direct SAM-II assignments
+  details: Checked 156 positions for three copies in revision 1.2. Rfam 15.0, Rfam 15.2 and RNA 3D Hub
+    lack both targets. RNA3DB groups the chains. Keep the assignment unresolved. All 125 focused tests
+    passed. Repetition preserved both assessments.

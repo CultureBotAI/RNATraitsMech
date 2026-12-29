@@ -113,10 +113,23 @@ def pinned(directory: Path, name: str) -> bytes:
     return data
 
 
-def rfam_check(symbols: str, regions: str) -> dict:
-    """Check family identifiers separately from the missing structure assignment."""
+def check_symbols(symbols: str) -> None:
     if symbols.splitlines() != ["RF00162\tSAM", "RF00521\tSAM_alpha"]:
         raise ValueError("Reassess Rfam symbols")
+
+
+def rfam_check(symbols: str, regions: str) -> dict:
+    """Check family identifiers separately from the missing structure assignment."""
+    check_symbols(symbols)
+    total, control, _ = region_counts(regions)
+    return {
+        "release": "15.2", "region_rows": total, "RF00162_rows": control,
+        "RF00521_rows": 0, "2QWY_rows": 0, "assignment": "unresolved",
+    }
+
+
+def region_counts(regions: str) -> tuple[int, int, int]:
+    """Check both flag values in the 15.0 or 15.2 table for #101, 2026-12-29 UTC."""
     control = 0
     significant = 0
     records = regions.splitlines()
@@ -133,10 +146,7 @@ def rfam_check(symbols: str, regions: str) -> dict:
             significant += row[10] == "1"
     if not significant:
         raise ValueError("Missing significant SAM-I positive control")
-    return {
-        "release": "15.2", "region_rows": len(records), "RF00162_rows": control,
-        "RF00521_rows": 0, "2QWY_rows": 0, "assignment": "unresolved",
-    }
+    return len(records), control, significant
 
 
 def sam_structure(cif: dict) -> dict:
