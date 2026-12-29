@@ -185,6 +185,7 @@ def test_reference_shape_and_coordinates(records, monkeypatch, change):
 
 @pytest.mark.parametrize(("pair_frame", "control_frame"), [
     (1, True), (True, 1), ("zero-based", "zero-based"),
+    ("zero-based", "one-based inclusive"), ("one-based inclusive", "zero-based"),
 ])
 def test_requalified_frames_require_the_documented_convention(
     records, monkeypatch, pair_frame, control_frame

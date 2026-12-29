@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: partner-example
+  path: curation/PARTNER_EXAMPLE.md
+session:
+  id: 2026-12-29T232911Z-codex-bbebab
+  timestamp: '2026-12-29T23:29:11Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/226
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/240
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/234
+events:
+- type: EDIT
+  outcome: changed
+  summary: Test each coordinate guard independently
+  details: Follows 2026-12-29T232223Z-codex-d3de43. Tested a wrong frame on each side with its counterpart
+    held valid. All 218 focused tests passed. No change to the validator or private result.
