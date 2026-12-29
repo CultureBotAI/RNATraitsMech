@@ -47,9 +47,10 @@ def insert(data: bytes) -> str:
             raise ValueError(f"Expected a single literal cell at {coord}")
         cell = cells[0]
         values = cell.findall(NS + "v")
-        if len(values) != 1 or not (values[0].text or "").isascii() or not values[0].text.isdecimal():
+        raw = values[0].text if len(values) == 1 else None
+        if not raw or not raw.isascii() or not raw.isdecimal():
             raise ValueError(f"Expected an integer at {coord}")
-        index = int(values[0].text)
+        index = int(raw)
         if cell.get("t", "n") == "n" and coord == "J145":
             return str(index)
         if cell.get("t") != "s" or index >= len(strings):
@@ -96,24 +97,41 @@ def comparison(entry: dict, segment: str) -> dict:
         if (key in changes or left["modifier"] != "EXACT" or right["modifier"] != "EXACT"
                 or not 1 <= left["value"] <= right["value"] <= len(reference)):
             raise ValueError("Review alternative sequence locations")
-        changes[key] = left["value"] <= end and right["value"] >= start
+        changes[key] = [left["value"], right["value"]]
     products = [iso for note in entry["comments"] if note["commentType"] == "ALTERNATIVE PRODUCTS"
-                for iso in note["isoforms"] if iso["isoformSequenceStatus"] == "Described"]
-    overlap = {}
+                for iso in note["isoforms"]]
+    spans = {}
     for iso in products:
+        status = iso["isoformSequenceStatus"]
+        if status == "Displayed":
+            continue  # Already validated by displayed_reference.
+        if status != "Described":
+            raise ValueError("Review alternative product status")
         name, = iso["isoformIds"]
         ids = iso["sequenceIds"]
-        if name in overlap or not ids or not changes.keys() >= set(ids):
+        if name in spans or not ids or not set(ids) <= changes.keys():
             raise ValueError("Review alternative products")
-        overlap[name] = any(changes[key] for key in ids)
-    if overlap != {"Q9NWB1-2": False, "Q9NWB1-3": True, "Q9NWB1-4": False, "Q9NWB1-5": False}:
-        raise ValueError("Reassess isoform ambiguity")
+        spans[name] = sorted(changes[key] for key in ids)
+    if spans != {
+        "Q9NWB1-2": [[1, 9], [302, 310]],
+        "Q9NWB1-3": [[226, 253]],
+        "Q9NWB1-4": [[1, 9], [302, 310], [358, 383]],
+        "Q9NWB1-5": [[1, 9], [302, 310], [332, 397]],
+    }:
+        raise ValueError("Reassess alternative sequence spans")
+    overlap = {
+        name: any(left <= end and right >= start for left, right in intervals)
+        for name, intervals in spans.items()
+    }
     return {
         "accession": "UniProtKB:Q9NWB1", "displayed": "Q9NWB1-1", "release": uniprot.RELEASE,
-        "entry_version": 200, "sequence_version": 2, "length": len(reference), "taxon": "NCBITaxon:9606",
+        "entry_version": entry["entryAudit"]["entryVersion"],
+        "sequence_version": entry["entryAudit"]["sequenceVersion"],
+        "length": len(reference), "taxon": "NCBITaxon:9606",
         "sequence_sha256": hashlib.sha256(reference.encode("ascii")).hexdigest(),
         "reference_span": [start, end], "coordinates": "one-based inclusive",
-        "matched_residues": len(segment), "alternative_change_overlaps_span": overlap,
+        "matched_residues": len(segment), "alternative_change_spans": spans,
+        "alternative_change_overlaps_span": overlap,
     }
 
 

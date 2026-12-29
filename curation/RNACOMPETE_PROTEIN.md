@@ -32,8 +32,9 @@ transcript, a site or the full-length isoform of origin.
    confirm the composition of the experimental preparation.
 4. Check alternative product annotations in that same entry. All annotated
    changes for Q9NWB1-2, -4 and -5 lie outside the matched interval. The
-   change for Q9NWB1-3 spans 226–253 and overlaps it. We tested overlap in
-   displayed coordinates only. The insert cannot distinguish several
+   change for Q9NWB1-3 spans 226–253 and overlaps it. The checker verifies
+   and records each alternative product’s change intervals in displayed
+   coordinates. The insert cannot distinguish several
    isoforms. We did not assess specificity across paralogs.
 
 The [2ERR complex](UNIPROT_EXAMPLE.md) covers a different segment
@@ -44,7 +45,7 @@ for release review. No trait record or public sequence is added.
 
 ## Reproduce the comparison privately
 
-Create `.temp/rnacompete214/` with mode 0700 under an owner-controlled
+Start with a fresh `.temp/rnacompete214/` with mode 0700 under an owner-controlled
 `.temp/` in a trusted checkout. Place four regular files there with mode
 0600, each with one link. Keep the exact names and digests. Reuse the
 [archive and experiment report](ATTRACT.md#reproduce-the-private-check)
@@ -71,6 +72,7 @@ checks the pinned files, reuses the ATtRACT checks and reads only static
 cells from the master list. Review the legend, sheet name, study attribution
 and tag context manually. The first command prints a summary. Only the
 full `--apply` flag saves `assessment.json` in the private directory. On
-M5 the preview matched the saved bytes and a repeat preserved the same
-file. A conflicting output stops the run. Keep inputs, raw sequences
+M5 the preview matched all 2,476 saved bytes and a repeat preserved the same
+file. If you ran the initial PR version, preserve its result separately
+before replaying. A conflicting output stops the run. Keep inputs, raw sequences
 and the assessment out of Git, Pages and exports.

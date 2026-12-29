@@ -53,12 +53,14 @@ def workbook(*, replace=None, edit=None):
 def reference():
     products = [{"isoformIds": ["Q9NWB1-1"], "isoformSequenceStatus": "Displayed"}]
     features = []
-    for i, (start, end) in enumerate([(1, 68), (237, 253), (238, 310), (321, 397)], 2):
+    for i, ids in enumerate([["a", "c"], ["b"], ["a", "c", "e"], ["a", "c", "d"]], 2):
         products.append({
-            "isoformIds": [f"Q9NWB1-{i}"], "isoformSequenceStatus": "Described", "sequenceIds": [str(i)]
+            "isoformIds": [f"Q9NWB1-{i}"], "isoformSequenceStatus": "Described", "sequenceIds": ids
         })
+    locations = [(1, 9), (226, 253), (302, 310), (332, 397), (358, 383)]
+    for key, (start, end) in zip("abcde", locations, strict=True):
         features.append({
-            "type": "Alternative sequence", "featureId": str(i),
+            "type": "Alternative sequence", "featureId": key,
             "location": {"start": {"modifier": "EXACT", "value": start},
                          "end": {"modifier": "EXACT", "value": end}},
         })
@@ -88,6 +90,7 @@ def test_conflicting_or_malformed_data(change):
 
 
 @pytest.mark.parametrize("edit", [
+    lambda _: '<c r="G145" t="s"><v/></c>',
     lambda cell: cell * 2, lambda _: "", lambda cell: cell.replace("<v>", "<f>1</f><v>"),
     lambda cell: cell.replace("<v>", "<v>-"), lambda cell: cell.replace("<v>", "<v>999"),
     lambda cell: cell.replace('t="s"', 't="str"'),
@@ -108,10 +111,29 @@ def test_require_complete_unique_match(seq):
         pilot.comparison(entry, SEGMENT)
 
 
+def test_overlapping_matches_at_the_expected_start():
+    entry = reference()
+    entry["sequence"]["value"] = "M" * 68 + "A" * 169 + "Y" * 160
+    assert pilot.comparison(entry, "A" * 169)["reference_span"] == [69, 237]
+    entry["sequence"]["value"] = "M" * 68 + "A" * 170 + "Y" * 159
+    with pytest.raises(ValueError, match="unique complete match"):
+        pilot.comparison(entry, "A" * 169)
+
+
+@pytest.mark.parametrize("status", ["Not described", "External"])
+def test_unhandled_extra_product(status):
+    entry = reference()
+    entry["comments"][0]["isoforms"].append({"isoformIds": ["other"], "isoformSequenceStatus": status})
+    with pytest.raises(ValueError, match="product status"):
+        pilot.comparison(entry, SEGMENT)
+
+
 @pytest.mark.parametrize("mutation", [
     lambda e: e["entryAudit"].update(sequenceVersion=3),
     lambda e: e["features"][0]["location"]["end"].update(value=69),
     lambda e: e["features"][1]["location"]["start"].update(value=238),
+    lambda e: e["features"][1]["location"]["start"].update(value=237),
+    lambda e: e["comments"][0]["isoforms"][2]["sequenceIds"].append("a"),
     lambda e: e["features"][0]["location"]["end"].update(modifier="UNKNOWN"),
     lambda e: e["features"].pop(),
     lambda e: e["features"].append(e["features"][0]),
@@ -131,19 +153,25 @@ def inputs(tmp_path, monkeypatch):
     folder.mkdir(mode=0o700)
     (folder / pilot.BOOK).write_bytes(workbook())
     (folder / pilot.uniprot.UNIPROT).write_text(json.dumps(reference()))
-    for name in pilot.DIGESTS:
-        path = folder / name
-        monkeypatch.setitem(pilot.DIGESTS, name, hashlib.sha256(path.read_bytes()).hexdigest())
-    for name in pilot.attract.DIGESTS:
-        (folder / name).touch()
-    for path in folder.iterdir():
-        path.chmod(0o600)
-
-    def study(directory, *, apply=False):
-        assert directory == folder and not apply
-        return {"evidence_scope": "in vitro preference", "transcript_binding": "unresolved"}
-
-    monkeypatch.setattr(pilot.attract, "run", study)
+    label = "RNCMPT00168 / RBFOX1 (Species:Hs)"
+    (folder / pilot.attract.REPORT).write_text(
+        f"<title>{label}</title><h1>RNAcompete results for {label}</h1>"
+    )
+    rows = ["\t".join(pilot.attract.HEADER)]
+    for i in range(4):
+        rows.append(
+            f"RBFOX1\tENSG00000078328\tno\tHomo_sapiens\tdummy-{i}\t7\tRNAcompete\tC\t23846655"
+            "\tRNAcompete\tRRM\tM159_0.6\tunused"
+        )
+    with ZipFile(folder / pilot.attract.ARCHIVE, "w") as archive:
+        archive.writestr("README.txt", "synthetic")
+        archive.writestr("ATtRACT_db.txt", "\n".join(rows))
+        archive.writestr("pwm.txt", ">M159_0.6\t7\n" + "1\t2\t3\t4\n" * 7)
+    for pins in (pilot.DIGESTS, pilot.attract.DIGESTS):
+        for name in pins:
+            path = folder / name
+            path.chmod(0o600)
+            monkeypatch.setitem(pins, name, hashlib.sha256(path.read_bytes()).hexdigest())
     monkeypatch.setattr(pilot, "DIRECTORY", folder)
     return folder
 
@@ -155,13 +183,32 @@ def test_one_private_result(inputs, capsys):
     assert not output.exists()
     assert SEGMENT not in preview and "2ERR" not in preview
     data = json.loads(preview)
-    assert data["study"]["transcript_binding"] == "unresolved"
-    assert data["reference"]["reference_span"] == [69, 237]
-    assert data["reference"]["matched_residues"] == 169
-    assert data["reference"]["alternative_change_overlaps_span"]["Q9NWB1-3"]
-    assert data["material"]["assayed_isoform"] is None
-    assert data["material"]["insert_sha256"] == hashlib.sha256(SEGMENT.encode()).hexdigest()
-    assert data["material"]["experiment"] == EXPERIMENT
+    study = data["study"]
+    assert study["experiment_checked_by_study_and_protein"] == EXPERIMENT
+    assert study["attract_matrix"] == "M159_0.6" and study["motif_rows"] == 4
+    assert study["primary_pmids"] == ["23846655"] and study["gene"] == "ENSG00000078328"
+    assert study["evidence_scope"] == "in vitro preference" and study["transcript_binding"] == "unresolved"
+    assert study["sha256"] == pilot.attract.DIGESTS and data["source_sha256"] == pilot.DIGESTS
+    assert data["reference"] == {
+        "accession": "UniProtKB:Q9NWB1", "displayed": "Q9NWB1-1", "release": "2026_04",
+        "entry_version": 200, "sequence_version": 2, "length": 397, "taxon": "NCBITaxon:9606",
+        "sequence_sha256": hashlib.sha256(REFERENCE.encode()).hexdigest(),
+        "reference_span": [69, 237], "coordinates": "one-based inclusive", "matched_residues": 169,
+        "alternative_change_spans": {
+            "Q9NWB1-2": [[1, 9], [302, 310]], "Q9NWB1-3": [[226, 253]],
+            "Q9NWB1-4": [[1, 9], [302, 310], [358, 383]], "Q9NWB1-5": [[1, 9], [302, 310], [332, 397]],
+        },
+        "alternative_change_overlaps_span": {
+            "Q9NWB1-2": False, "Q9NWB1-3": True, "Q9NWB1-4": False, "Q9NWB1-5": False,
+        },
+    }
+    assert data["material"] == {
+        "experiment": EXPERIMENT, "sheet": "Master List--Plasmid Info", "row": 145,
+        "field": "Construct_AA_seq", "type": "RBR", "plasmid_id": "pTH8136", "hybridization_id": 638,
+        "insert_length": 169, "insert_sha256": hashlib.sha256(SEGMENT.encode()).hexdigest(),
+        "expression_tag": "outside insert comparison, boundaries unresolved",
+        "assayed_isoform": None, "paralog_specificity": "unassessed",
+    }
     pilot.main(["--apply"])
     inode = output.stat().st_ino
     pilot.main(["--apply"])
@@ -173,7 +220,16 @@ def test_one_private_result(inputs, capsys):
     assert output.read_text() == "conflict"
 
 
-@pytest.mark.parametrize("name", pilot.DIGESTS)
+def test_wrong_study_report_stops_before_save(inputs, monkeypatch):
+    path = inputs / pilot.attract.REPORT
+    path.write_text(path.read_text().replace("Hs", "Mm"))
+    monkeypatch.setitem(pilot.attract.DIGESTS, path.name, hashlib.sha256(path.read_bytes()).hexdigest())
+    with pytest.raises(ValueError, match="species"):
+        pilot.main(["--apply"])
+    assert not (inputs / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("name", [*pilot.DIGESTS, *pilot.attract.DIGESTS])
 def test_reject_new_bytes(inputs, name):
     (inputs / name).write_bytes(b"unverified")
     with pytest.raises(ValueError, match="SHA-256"):
