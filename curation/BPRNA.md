@@ -25,7 +25,7 @@ catalogue as a second experiment would double-count the same evidence.
 | Question | bpRNA source | Independent check | Decision |
 |---|---|---|---|
 | Can we map positions? | The archive and indexed page give length 41. | RCSB reports 40 deposited residues. The paper describes a 40-mer. | The [January 2017 archive check](BPRNA_LENGTH.md) also gives 40 polymer residues. Keep [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) open. Withhold positions, offsets and a causal explanation. |
-| Which publication is linked? | The row has `NA` in `rna_OriginPubMedID` and `8700212` in `rna_OriginPubMedCentralID`. The indexed page calls the number a PubMed ID. | RCSB and PubMed establish PMID 8700212 and DOI 10.1038/382183a0. | Use the RCSB primary citation. Keep the original columns intact under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124). Never construct a PMCID from this value. |
+| Which publication is linked? | The row has `NA` in `rna_OriginPubMedID` and `8700212` in `rna_OriginPubMedCentralID`. The indexed page calls the number a PubMed ID. | RCSB and PubMed establish PMID 8700212 and DOI 10.1038/382183a0. | The [Perl input](BPRNA_CITATION.md) agrees with the SQL row. Use the RCSB primary citation. Keep the original columns intact under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124). Never construct a PMCID from this value. |
 
 This [rank 16 pilot](https://github.com/CultureBotAI/RNATraitsMech/issues/122)
 covers one annotation. Keep this lookup separate from trait records,
