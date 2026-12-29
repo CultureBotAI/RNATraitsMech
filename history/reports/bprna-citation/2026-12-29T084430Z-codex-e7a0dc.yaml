@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-citation
+  path: curation/BPRNA_CITATION.md
+session:
+  id: 2026-12-29T084430Z-codex-e7a0dc
+  timestamp: '2026-12-29T08:44:30Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/183
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/184
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/179
+events:
+- type: EDIT
+  outcome: changed
+  summary: Assert exact swaps and stop before a failed loader check can trigger the table request
+  details: Swapped fields by position and checked both names across the three loader lists and header.
+    Chained the standalone fallback with pipefail. Missing and mismatched checksum probes stopped before
+    continuation. Both saved inputs and all 101 focused tests passed.

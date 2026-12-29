@@ -124,13 +124,17 @@ run the corresponding download pipeline. Check the saved loader
 before retrieving the table. Stop on a missing file or digest mismatch.
 
 ```bash
-url='https://raw.githubusercontent.com/hendrixlab/bpRNA/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m/Load_bpRNA_1m_Perl%20.zip'
-curl -fsS --max-filesize 3924 --range 80917617-80921540 "$url" |
-  just extract-bprna-citation loader --apply
-echo '302e3e6cc278d93d7a7bd3f5ceccc957235ef104528bc29ec2f796ab58d2bb46  .temp/citation124/loader.pl.txt' | shasum -a 256 -c -
-curl -fsS --max-filesize 7486786 --range 73430831-80917616 "$url" |
-  just extract-bprna-citation table --apply
-echo '02b1435db9d8b94339ac1bbe69332a2c2e9750c13301f44e805900d63f2b29d1  .temp/citation124/perl-row.tsv' | shasum -a 256 -c -
+(
+  set -o pipefail
+  umask 077
+  url='https://raw.githubusercontent.com/hendrixlab/bpRNA/e775a612b72894b912b8cfa7c8ab191d86922b44/bpRNA_1m/Load_bpRNA_1m_Perl%20.zip'
+  curl -fsS --max-filesize 3924 --range 80917617-80921540 "$url" |
+    just extract-bprna-citation loader --apply &&
+  echo '302e3e6cc278d93d7a7bd3f5ceccc957235ef104528bc29ec2f796ab58d2bb46  .temp/citation124/loader.pl.txt' | shasum -a 256 -c - &&
+  curl -fsS --max-filesize 7486786 --range 73430831-80917616 "$url" |
+    just extract-bprna-citation table --apply &&
+  echo '02b1435db9d8b94339ac1bbe69332a2c2e9750c13301f44e805900d63f2b29d1  .temp/citation124/perl-row.tsv' | shasum -a 256 -c -
+)
 ```
 
 Run the [citation check](../scripts/adhoc/verify_bprna_citation.py)

@@ -40,11 +40,13 @@ def test_inflate_only_pinned_member():
         archive.inflate(broken, "test.txt", len(broken), digest(broken))
 
 
-def loader():
+def loader(*, transpose=False):
     names = [f"f{i}" for i in range(27)]
     names[:2] = ["rna_ID", "rna_Name"]
     names[12], names[14] = "rna_OriginName", "rna_OriginURL"
     names[13], names[15] = citation.CITATION
+    if transpose:
+        names[13], names[15] = names[15], names[13]
     names[20] = "rna_CreationDate"
     variables = ["$" + name for name in names]
     values = ", ".join(["?"] * 20 + ["NOW()"] + ["?"] * 4)
@@ -55,15 +57,18 @@ def loader():
     return "\n".join(lines)
 
 
-def transpose_citation_names(text):
-    first, second = citation.CITATION
-    assert first in text and second in text and "TEMP_FIELD" not in text
-    return text.replace(first, "TEMP_FIELD").replace(second, first).replace("TEMP_FIELD", second)
-
-
 def test_transposed_loader_fields_even_when_all_three_lists_agree():
+    altered = loader(transpose=True)
+    original = loader().splitlines()
+    lines = altered.splitlines()
+    for index, prefix in ((58, ""), (60, "$"), (69, "$")):
+        expected = original[index].split(",")
+        expected[13], expected[15] = expected[15], expected[13]
+        assert lines[index].split(",") == expected
+        assert expected[13] == prefix + "rna_OriginPubMedCentralID"
+        assert expected[15] == prefix + "rna_OriginPubMedID"
     with pytest.raises(ValueError, match="input order"):
-        citation.loader_fields(transpose_citation_names(loader()))
+        citation.loader_fields(altered)
 
 
 def test_static_field_order_and_broken_statement():
@@ -92,7 +97,10 @@ def input_line():
 
 
 def test_transposed_table_header():
-    header = transpose_citation_names(table_header().decode("ascii")).encode("ascii")
+    names = table_header().split(b"\t")
+    names[13], names[15] = names[15], names[13]
+    assert (names[13], names[15]) == (b"rna_OriginPubMedCentralID", b"rna_OriginPubMedID")
+    header = b"\t".join(names)
     with pytest.raises(ValueError, match="citation columns"):
         archive.select_row(header + input_line())
 
