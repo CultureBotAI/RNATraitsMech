@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: polya-primary-evidence
+  path: curation/POLYA_EVIDENCE.md
+session:
+  id: 2026-12-29T061408Z-codex-1ef025
+  timestamp: '2026-12-29T06:14:08Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/154
+events:
+- type: CREATE
+  outcome: changed
+  summary: Review published RNA ends and leave cleavage unresolved for the chromosome 1 example.
+  details: Compared Figures 5 and 6 of PMID 34728536 with the GENCODE 50 attribution question. The paper
+    reports a different locus and selects reads near annotated sites. Checked the abstract and versioned
+    XML against both private library copies. Added no trait, mapping or occurrence.

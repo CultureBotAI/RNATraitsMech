@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: polya-primary-evidence
+  path: curation/POLYA_EVIDENCE.md
+session:
+  id: 2026-12-29T062458Z-codex-8320cb
+  timestamp: '2026-12-29T06:24:58Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/167
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/162
+events:
+- type: EDIT
+  outcome: changed
+  summary: Distinguish the UCSC transcript boundary from the displayed terminal base.
+  details: Checked the zero-based txStart of the minus-strand transcript against the archived Comprehensive
+    V50 response. Added the equivalent one-based terminal position and the UCSC coordinate guide.
