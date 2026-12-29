@@ -23,7 +23,7 @@ which the measurement was made.
 | [MODOMICS 118](https://modomics.genesilico.pl/modomics/modifications/118/) names the free nucleoside pseudouridine. | Use it to identify the chemical form. It cannot establish incorporation into RNA. |
 | [MODOMICS 185](https://modomics.genesilico.pl/modomics/modifications/185/) names the nucleotide pseudouridine 5′-monophosphate. | Keep its ID separate from 118 despite their [shared abbreviation](MODOMICS.md). Neither ID identifies a polymer residue at a position. |
 | A sample contains Ψ but the measurement does not distinguish the RNAs in it. | Leave membership of each particular RNA unresolved. |
-| A study distinguishes a Ψ signal from background and assigns it to a residue of a named RNA. | This supports the presence of modified RNA in that sample. Preserve the study’s scope and uncertainty. |
+| A study distinguishes a Ψ signal from background and assigns it to a residue of a named RNA in a specified sample. | This supports the presence of modified RNA in that sample. Preserve the study’s scope and uncertainty. |
 | A modifying enzyme has a known activity. | Keep the activity with the enzyme. Its annotation alone establishes neither modification of a particular substrate nor catalytic activity of that RNA. |
 
 ## Primary evidence from human 5.8S rRNA
@@ -92,10 +92,12 @@ compare the read-only output with the original file. Run from the
 repository root in Bash.
 
 ```bash
-set -eo pipefail
-just verify-modomics | cmp - .temp/modomics140/assessment.json
-wc -c .temp/modomics140/assessment.json
-shasum -a 256 .temp/modomics140/assessment.json
+(
+  set -eo pipefail
+  just verify-modomics | cmp - .temp/modomics140/assessment.json
+  wc -c .temp/modomics140/assessment.json
+  shasum -a 256 .temp/modomics140/assessment.json
+)
 ```
 
 At 2026-12-29 07:27:07 UTC the output matched all 1,029 bytes of
