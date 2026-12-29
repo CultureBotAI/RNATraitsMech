@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Compare GENCODE transcript models and a separate PolyA track, offline.
+verify-gencode *args:
+    uv run python -m scripts.adhoc.verify_gencode "$@"
+
 # Distinguish two pinned MODOMICS chemical forms in a private lookup.
 verify-modomics *args:
     uv run python -m scripts.adhoc.verify_modomics "$@"

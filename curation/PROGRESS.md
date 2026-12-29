@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check GENCODE human release 50 reuse terms, transcript versions and coordinate conventions on GRCh38.p14 before comparing isoforms.
+**Next step** — Review [polyA feature attribution](https://github.com/CultureBotAI/RNATraitsMech/issues/148) before proposing a transcript example. Rank 19 is the last active source in this round.
 Keep [modification class criteria](https://github.com/CultureBotAI/RNATraitsMech/issues/141) open for scientific review.
 Keep [bpRNA_PDB_9 length](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and [citation fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) unresolved.
 Keep the [human MIR-1 5p cross-reference](https://github.com/CultureBotAI/RNATraitsMech/issues/118) unresolved.
@@ -33,7 +33,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once and keep position mapping unresolved. |
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. |
-| 19 | GENCODE human | Verify transcript coordinates and isoform identity. |
+| 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. |
 | 20 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -53,6 +53,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [bpRNA-1m #122](https://github.com/CultureBotAI/RNATraitsMech/issues/122) | [The archived row](BPRNA.md) links to 1AM0. RCSB revision 1.4 identifies PMID 8700212. A repeat run preserved one private assessment. All 49 focused tests passed after [PR #125](https://github.com/CultureBotAI/RNATraitsMech/pull/125) review. | Resolve [41 versus 40](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and [publication fields](https://github.com/CultureBotAI/RNATraitsMech/issues/124) before mapping or automating attribution. |
 | 2026-12-29 | [RNA3DB #135](https://github.com/CultureBotAI/RNATraitsMech/issues/135) | [2026-01-05-full-release](RNA3DB.md) used Rfam 15.0. Three chain identifiers in one cluster traced to 1HR2 and 2R8S, both revision 1.3. All 53 focused tests passed after [PR #136](https://github.com/CultureBotAI/RNATraitsMech/pull/136) review. Repetition preserved one private assessment. | Review experimental independence per claim. Keep the generated files private pending clarification of redistribution terms. |
 | 2026-12-29 | [MODOMICS #140](https://github.com/CultureBotAI/RNATraitsMech/issues/140) | [API names and curator review of two detail pages](MODOMICS.md) distinguish nucleoside 118 from nucleotide 185. Release unknown. All 26 focused tests passed after [PR #142](https://github.com/CultureBotAI/RNATraitsMech/pull/142) review. Repetition preserved one private assessment. | Decide [class eligibility](https://github.com/CultureBotAI/RNATraitsMech/issues/141) before extending the schema. Keep site and enzyme evidence separate. |
+| 2026-12-29 | [GENCODE #147](https://github.com/CultureBotAI/RNATraitsMech/issues/147) | [Releases 31 and 50](GENCODE.md) differ at one selected transcript end. The release 50 PolyA track returned zero rows in the chrX window and all three expected chr1 controls. All 43 focused tests passed after the [duplicate fix](https://github.com/CultureBotAI/RNATraitsMech/issues/149). Repetition preserved one private assessment. | Keep [feature attribution](https://github.com/CultureBotAI/RNATraitsMech/issues/148) and the [oRNAment origin](https://github.com/CultureBotAI/RNATraitsMech/issues/112) unresolved. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.
