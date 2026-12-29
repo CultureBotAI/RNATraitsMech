@@ -77,7 +77,9 @@ returned HTTP 200 with type `gff3` and contained ASCII text.
 For a public reproduction, use the download links in the table if the
 pinned files are unavailable locally. Start with an empty private
 workspace under the repository root. Use real directories for
-`.temp/`, `.temp/mirgene117/` and `.temp/mir1-118/`. Use owner-only
+`.temp/`, `.temp/mirgene117/` and `.temp/mir1-118/`. Start from a
+trusted checkout, use a path without symlinked ancestors and ensure
+only the owner can write to `.temp/`. Use owner-only
 permissions for both comparison directories (0700) and files (0600).
 Set `umask 077` before creating them. Leave existing files untouched.
 Fetch [the human MirGeneDB file](https://mirgenedb.org/gff/hsa?all=1&sort=pos)

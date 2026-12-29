@@ -249,8 +249,13 @@ def test_mir1_disjoint_products(old, new, arm):
 
 
 def test_mir1_single_shared_base_is_overlap():
-    newer = mirbase_snapshot("23.1").replace("71\t90", "31\t70")
-    assert not mir1.compare(snapshot(), mirbase_snapshot("22"), newer)["same_product_interval"]
+    text = mirbase_snapshot("23.1")
+    assert text.count("71\t90") == 1
+    newer = text.replace("71\t90", "31\t70")
+    result = mir1.compare(snapshot(), mirbase_snapshot("22"), newer)
+    assert result["mirbase_23_1_length_nt"] == 40
+    assert result["mirgenedb_3prime_extension_nt"] == -39
+    assert not result["same_5prime_boundary"]
 
 
 def test_mir1_requires_distinct_release_annotations():
@@ -307,6 +312,32 @@ def test_mir1_redirected_workspace(tmp_path, mir1_inputs):
     with pytest.raises(ValueError, match="without redirection"):
         mir1.run(original, workspace / current.name, apply=True)
     assert not (current / "assessment.json").exists()
+
+
+def test_mir1_redirected_ancestor(tmp_path, mir1_inputs):
+    original, current, _ = mir1_inputs
+    real = tmp_path / "real"
+    redirected = tmp_path / "link"
+    real.mkdir(mode=0o700)
+    redirected.symlink_to(real, target_is_directory=True)
+    workspace = real / "work"
+    workspace.mkdir(mode=0o700)
+    current.rename(workspace / current.name)
+    with pytest.raises(ValueError, match="without redirection"):
+        mir1.run(original, redirected / "work" / current.name, apply=True)
+    assert not (workspace / current.name / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("mode", [0o720, 0o702])
+def test_mir1_writable_workspace(tmp_path, mir1_inputs, mode):
+    original, current, _ = mir1_inputs
+    workspace = tmp_path / "work"
+    workspace.mkdir(mode=0o700)
+    target = current.rename(workspace / current.name)
+    workspace.chmod(mode)
+    with pytest.raises(ValueError, match="writable only by its owner"):
+        mir1.run(original, target, apply=True)
+    assert not (target / "assessment.json").exists()
 
 
 def test_mir1_private_assessment(mir1_inputs):

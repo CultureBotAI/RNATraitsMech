@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: mir1-5p
+  path: curation/MIR1_5P.md
+session:
+  id: 2026-12-29T093408Z-codex-bddb6a
+  timestamp: '2026-12-29T09:34:08Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/118
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/191
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/192
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/185
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify the single-base boundary and check workspace ancestry
+  details: Follow-up to 2026-12-29T092538Z-codex-252dcb. Assert that the test changes one product and
+    verifies its length and endpoints. Reject workspace redirection and group or other write bits on the
+    immediate parent. All 108 focused tests passed. Dry run and apply matched the saved assessment.

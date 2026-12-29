@@ -125,8 +125,11 @@ def compare(human: str, older: str, newer: str) -> dict:
 
 def run(original: Path, directory: Path, *, apply: bool = False) -> dict:
     for folder in (original, directory):
-        if folder.parent.is_symlink():
+        workspace = folder.parent
+        if workspace.resolve(strict=True) != workspace.absolute():
             raise ValueError("Expected a private workspace without redirection")
+        if workspace.stat().st_mode & 0o022:
+            raise ValueError("Expected a workspace writable only by its owner")
         check_private(folder, directory=True)
     texts = {}
     for filename, digest in DIGESTS.items():
