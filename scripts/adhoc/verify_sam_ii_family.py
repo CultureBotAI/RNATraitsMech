@@ -174,7 +174,7 @@ def check_file(path: Path, *, optional: bool = False) -> None:
         raise
     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
             or info.st_mode & 0o077 or info.st_nlink != 1):
-        raise ValueError(f"Expected an private regular file with one link at {path}")
+        raise ValueError(f"Expected a private regular file you own with one link at {path}")
 
 
 def run(directory: Path, *, apply: bool = False) -> dict:

@@ -281,8 +281,9 @@ def test_unsafe_existing_assessment(workspace, case):
         preserved = output.rename(folder / "other")
         output.symlink_to(preserved if case == "symlink" else folder / "absent")
     before = output.lstat()
-    with pytest.raises(ValueError, match="private regular"):
+    with pytest.raises(ValueError) as error:
         pilot.run(folder, apply=True)
+    assert str(error.value) == f"Expected a private regular file you own with one link at {output}"
     assert output.lstat() == before
     assert not (folder / "absent").exists()
     assert preserved.read_bytes() == expected
