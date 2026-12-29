@@ -1,0 +1,31 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-provenance
+  path: curation/BPRNA.md
+session:
+  id: 2026-12-29T012754Z-codex-48eeda
+  timestamp: '2026-12-29T01:27:54Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/126
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/127
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/128
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/129
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/130
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/131
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/132
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/125
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify private input handling and document the limits of the indexed pages.
+  details: Added an extractor recipe for shared environments and checked the persisted row before the
+    API lookup. Rejected extra statements, interrupted responses and conflicting IDs. The original assessment
+    remained unchanged. All 45 focused tests passed with both local and shared environments.

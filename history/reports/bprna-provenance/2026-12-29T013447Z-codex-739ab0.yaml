@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-provenance
+  path: curation/BPRNA.md
+session:
+  id: 2026-12-29T013447Z-codex-739ab0
+  timestamp: '2026-12-29T01:34:47Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/133
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/134
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/125
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check one archive value list and exercise the API stream size limit.
+  details: Restricted the inert text reader to the value forms present in this catalogue. Tested the CLI
+    with truncated, exact and oversized inputs. All 49 focused tests passed. Rechecked the pinned real
+    sources through the CLI and verified the original private result.

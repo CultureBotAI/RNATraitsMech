@@ -306,6 +306,14 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Extract one private bpRNA catalogue row from the pinned archive range on stdin.
+extract-bprna-row *args:
+    uv run python -m scripts.adhoc.extract_bprna_row "$@"
+
+# Check one bpRNA-1m annotation against the primary citation for PDB 1AM0.
+verify-bprna *args:
+    uv run python -m scripts.adhoc.verify_bprna "$@"
+
 # Compare a mature accession with its precursor annotations in each species.
 verify-mirgenedb *args:
     uv run python -m scripts.adhoc.verify_mirgenedb "$@"

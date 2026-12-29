@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-provenance
+  path: curation/BPRNA.md
+session:
+  id: 2026-12-29T011838Z-codex-76d3a7
+  timestamp: '2026-12-29T01:18:38Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/122
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/123
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/124
+events:
+- type: CREATE
+  outcome: changed
+  summary: Trace the catalogue flag for bpRNA_PDB_9 to one archived entry and primary study.
+  details: Checked one bpRNA-1m row against RCSB 1AM0 revision 1.4. Preserved both the length and publication
+    field discrepancies. Kept the catalogue flag separate from experimental evidence. All 41 focused tests
+    passed and a repeat run preserved the private assessment.
