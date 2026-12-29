@@ -82,6 +82,8 @@ def test_catalogue_identity_and_unresolved_fields(change):
     row() + row(), row().replace("rna_Desc", "rna_Name"), row().replace("rna_Desc,", ""),
     row().replace("rna_Length", "other"), "<html>503</html>",
     row(extra="ignored").replace("'ignored'", "1); INSERT INTO RNA (x) VALUES (2"),
+    row(a=1, b=2).replace(",1,2);", ",1),(2);"),
+    row(extra="ignored").replace("'ignored'", "1) ON DUPLICATE KEY UPDATE rna_Length=abs(2"),
 ])
 def test_malformed_rows(text):
     with pytest.raises(ValueError):
@@ -106,6 +108,11 @@ def test_entry_conflicts(block, key, value):
     data[block][key] = value
     with pytest.raises(ValueError):
         pilot.assess(row(), data)
+
+
+def test_archive_creation_timestamp_is_inert():
+    text = row(rna_ID=42, rna_CreationDate="date").replace("'date'", "NOW()")
+    assert pilot.catalogue_fields(text) == pilot.CATALOGUE
 
 
 def test_conflicting_top_level_id():
@@ -221,6 +228,31 @@ def test_retry_api_response_without_partial_files(files):
     with pytest.raises(ValueError, match="conflicting"):
         pilot.run(files, entry_data=data, apply=True)
     assert path.read_bytes() == b"prior input"
+
+
+def test_entry_cli_size_and_persistence(files, monkeypatch):
+    path = files / "entry.json"
+    data = path.read_bytes().ljust(9_895, b" ")
+    path.unlink()
+    monkeypatch.setitem(pilot.DIGESTS, "entry.json", digest(data))
+    monkeypatch.setattr(pilot, "PILOT", files)
+
+    def invoke(payload, *args):
+        monkeypatch.setattr(sys, "argv", ["verify_bprna", "--entry-stdin", *args])
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(payload)))
+        pilot.main()
+
+    for bad in (data[:-1], data + b"X"):
+        with pytest.raises(ValueError, match="entry size"):
+            invoke(bad, "--apply")
+        assert not path.exists()
+        assert not (files / "assessment.json").exists()
+    invoke(data)
+    assert not path.exists()
+    assert not (files / "assessment.json").exists()
+    invoke(data, "--apply")
+    assert path.read_bytes() == data
+    assert json.loads((files / "assessment.json").read_bytes()) == pilot.run(files)
 
 
 def test_private_output(files):

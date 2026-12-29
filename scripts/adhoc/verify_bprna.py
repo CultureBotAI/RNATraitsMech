@@ -15,6 +15,10 @@ from pathlib import Path
 from scripts.adhoc.extract_bprna_row import PILOT, ROW_SHA256
 from scripts.adhoc.pilot_io import save_once
 
+# In this row the creation timestamp is the literal token NOW(). It is never evaluated.
+VALUE = r"(?:'[^'\r\n]*'|[0-9]+|NOW\(\))"
+VALUES = re.compile(rf"{VALUE}(?:,{VALUE})*")
+ENTRY_SIZE = 9_895
 DIGESTS = {
     "catalogue.txt": ROW_SHA256,
     "entry.json": "37922fb39438d79e63bfd3fade292e96875c30f3cb0779b0647a054a751b303d",
@@ -34,7 +38,7 @@ CATALOGUE = {
 def catalogue_fields(text: str) -> dict[str, str]:
     """Read the named fields of this one INSERT line as inert text, including quoted commas."""
     match = re.fullmatch(r"INSERT INTO RNA \(([\w,]+)\) VALUES \(([^\r\n]+)\);\r?\n?", text)
-    if not match or ";" in match[2]:
+    if not match or not VALUES.fullmatch(match[2]):
         raise ValueError("Expected one RNA table line")
     names = match[1].split(",")
     values = next(csv.reader([match[2]], quotechar="'", strict=True))
@@ -120,11 +124,17 @@ def run(directory: Path, *, apply: bool = False, entry_data: bytes | None = None
     return result
 
 
-if __name__ == "__main__":
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="save validated private inputs and assessment")
     parser.add_argument("--entry-stdin", action="store_true", help="check a fresh RCSB response on stdin")
     args = parser.parse_args()
     # Limit the stream before checking its digest, including one extra byte to catch trailing data.
-    incoming = sys.stdin.buffer.read(9_895 + 1) if args.entry_stdin else None
+    incoming = sys.stdin.buffer.read(ENTRY_SIZE + 1) if args.entry_stdin else None
+    if incoming is not None and len(incoming) != ENTRY_SIZE:
+        raise ValueError("Unexpected RCSB entry size")
     print(json.dumps(run(PILOT, apply=args.apply, entry_data=incoming), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
