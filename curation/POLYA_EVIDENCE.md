@@ -4,17 +4,22 @@
 [GENCODE 50 comparison](POLYA.md) places a polyA site and a signal at
 the annotated end of this transcript. The [primary study](https://doi.org/10.1261/rna.078703.121)
 reviewed for [#154](https://github.com/CultureBotAI/RNATraitsMech/issues/154)
-illustrates how to evaluate reads from one sample. Its example concerns
-a different gene.
+reports a candidate *ADGRE1* isoform in human GM12878 cells and
+compares it with cDNA reads from human peripheral blood mononuclear
+cells. Both observations concern a different gene from the target.
 
 ## Check the transcript first
 
-The [UCSC V50 response](https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeGencodeCompV50;chrom=chr1;start=141473;end=141482)
+The [UCSC Comprehensive V50 transcript track](https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeGencodeCompV50;chrom=chr1;start=141473;end=141482)
 pairs `name` ENST00000484859.1 with `name2` ENSG00000241860 on
-chromosome 1. The two-base site covers genomic bases 141474–141475
-on GRCh38.p14, counting from one and including both ends. Only one
-of the 16 transcript spans in the query shares the exact annotated
-3′ boundary. This count says nothing about which RNAs a sample contains.
+chromosome 1. Of the 16 transcript spans returned, only this model has
+its minus-strand 3′ boundary at 141473 in UCSC coordinates.
+
+The separate [UCSC PolyA V50 feature track](https://api.genome.ucsc.edu/getData/track?genome=hg38;track=wgEncodeGencodePolyaV50;chrom=chr1;start=134956;end=141482)
+lists site 383461 at the zero-based, half-open interval [141473, 141475).
+On GRCh38.p14 these are bases 141474–141475, counting from one and
+including both ends. The [catalogue overlap](POLYA.md) cannot tell
+us which RNAs a sample contains.
 
 On 2026-12-29 UTC a [targeted Europe PMC search](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22ENST00000484859%22%20OR%20%22ENST00000484859.1%22%20OR%20%22ENSG00000241860%22%29%20AND%20%28polyadenylation%20OR%20%22cleavage%20site%22%20OR%20%22poly%28A%29%20site%22%29&format=json)
 returned zero hits. It combined the versioned transcript, its stem or the
@@ -24,11 +29,10 @@ rule out an observation.
 
 ## Read the evidence in context
 
-Mulroney et al. (2022), [RNA 28, 162–176](https://pubmed.ncbi.nlm.nih.gov/34728536/),
-report a candidate *ADGRE1* isoform. [NCBI Gene 2015](https://www.ncbi.nlm.nih.gov/gene/2015/)
+[NCBI Gene 2015](https://www.ncbi.nlm.nih.gov/gene/2015/)
 places *ADGRE1* on chromosome 19. Use the example to assess the strength
-of the evidence within that locus. It provides no crosswalk to the
-chromosome 1 transcript.
+of the evidence within that locus. [Mulroney et al. (2022)](https://pubmed.ncbi.nlm.nih.gov/34728536/)
+provide no crosswalk from the candidate to the chromosome 1 transcript.
 
 | Question | What the paper shows | What a curator can conclude |
 |---|---|---|

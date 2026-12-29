@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: polya-primary-evidence
+  path: curation/POLYA_EVIDENCE.md
+session:
+  id: 2026-12-29T061948Z-codex-15b2c6
+  timestamp: '2026-12-29T06:19:48Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/163
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/164
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/165
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/166
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/162
+events:
+- type: EDIT
+  outcome: changed
+  summary: Separate the two loci, sample contexts and UCSC tracks in the evidence review.
+  details: Named both sample contexts, tied each coordinate claim to its source and identified the versioned
+    XML in the progress log. The study supplies no cleavage assignment for the chromosome 1 example.
