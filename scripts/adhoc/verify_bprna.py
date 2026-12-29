@@ -35,7 +35,7 @@ CATALOGUE = {
 }
 
 
-def catalogue_fields(text: str) -> dict[str, str]:
+def parse_row(text: str) -> dict[str, str]:
     """Read the named fields of this one INSERT line as inert text, including quoted commas."""
     match = re.fullmatch(r"INSERT INTO RNA \(([\w,]+)\) VALUES \(([^\r\n]+)\);\r?\n?", text)
     if not match or not VALUES.fullmatch(match[2]):
@@ -45,6 +45,12 @@ def catalogue_fields(text: str) -> dict[str, str]:
     fields = dict(zip(names, values, strict=True))
     if len(fields) != len(names) or any(fields.get(k) != v for k, v in CATALOGUE.items()):
         raise ValueError("Recheck bpRNA metadata, including the two publication fields")
+    return fields
+
+
+def catalogue_fields(text: str) -> dict[str, str]:
+    """Keep the original #122 projection free of sequence and description fields."""
+    fields = parse_row(text)
     return {key: fields[key] for key in CATALOGUE}
 
 
@@ -103,8 +109,8 @@ def assess(text: str, entry: dict) -> dict:
     }
 
 
-def run(directory: Path, *, apply: bool = False, entry_data: bytes | None = None) -> dict:
-    """Validate both inputs before saving a streamed API response or the assessment."""
+def read_inputs(directory: Path, entry_data: bytes | None = None) -> tuple[str, dict]:
+    """Check the original #122 bytes before parsing them for either private assessment."""
     inputs = {}
     for filename, digest in DIGESTS.items():
         if filename == "entry.json" and entry_data is not None:
@@ -114,7 +120,12 @@ def run(directory: Path, *, apply: bool = False, entry_data: bytes | None = None
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Check SHA-256 for {filename}")
         inputs[filename] = data
-    result = assess(inputs["catalogue.txt"].decode("ascii"), json.loads(inputs["entry.json"]))
+    return inputs["catalogue.txt"].decode("ascii"), json.loads(inputs["entry.json"])
+
+
+def run(directory: Path, *, apply: bool = False, entry_data: bytes | None = None) -> dict:
+    """Validate both inputs before saving a streamed API response or the assessment."""
+    result = assess(*read_inputs(directory, entry_data))
     result["sha256"] = DIGESTS.copy()
     if apply:
         if entry_data is not None:

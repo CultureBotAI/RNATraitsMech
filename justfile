@@ -330,6 +330,10 @@ extract-bprna-row *args:
 verify-bprna *args:
     uv run python -m scripts.adhoc.verify_bprna "$@"
 
+# Compare private bpRNA length metadata with the January 2017 PDB archive.
+verify-bprna-length *args:
+    uv run python -m scripts.adhoc.verify_bprna_length "$@"
+
 # Compare a mature accession with its precursor annotations in each species.
 verify-mirgenedb *args:
     uv run python -m scripts.adhoc.verify_mirgenedb "$@"

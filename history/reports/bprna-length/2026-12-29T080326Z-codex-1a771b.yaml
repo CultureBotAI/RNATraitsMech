@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: bprna-length
+  path: curation/BPRNA_LENGTH.md
+session:
+  id: 2026-12-29T080326Z-codex-1a771b
+  timestamp: '2026-12-29T08:03:26Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/175
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/176
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/177
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/178
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/174
+events:
+- type: EDIT
+  outcome: changed
+  summary: Protect both private destinations and clarify which snapshot was compared
+  details: Check prior content and access before saving. Keep string comparison outcomes private. Distinguish
+    the January wwPDB snapshot from the June input in the queue and guide. Six regression cases failed
+    before the fixes and passed afterwards. Both assessments reproduced byte for byte.
