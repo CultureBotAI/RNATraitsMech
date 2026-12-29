@@ -306,6 +306,10 @@ verify-rmdb-measurement *args:
 verify-rmdb-attribution:
     uv run python -m scripts.adhoc.verify_rmdb_attribution
 
+# Check one GENCODE 50 transcript-to-feature association, offline.
+verify-polya *args:
+    uv run python -m scripts.adhoc.verify_polya "$@"
+
 # Compare GENCODE transcript models and a separate PolyA track, offline.
 verify-gencode *args:
     uv run python -m scripts.adhoc.verify_gencode "$@"

@@ -63,8 +63,9 @@ The control confirms that the track returned known features on chr1.
 It cannot establish coverage on chrX. The empty chrX array tells us
 only what UCSC returned in this window. It leaves cleavage, transcript
 usage and the presence of any particular sequence pattern unassessed.
-Before assigning a feature to a transcript, review direct attribution
-and primary evidence under [#148](https://github.com/CultureBotAI/RNATraitsMech/issues/148).
+The [chr1 follow-up](POLYA.md) verifies a provider-listed overlap
+with one versioned transcript. Review [primary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/154)
+before asserting cleavage.
 Keep observations separate from classes under [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2).
 
 ## Reproduce the lookup
