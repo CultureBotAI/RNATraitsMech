@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: gencode-transcripts
+  path: curation/GENCODE.md
+session:
+  id: 2026-12-29T050443Z-codex-028a77
+  timestamp: '2026-12-29T05:04:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/151
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/152
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/153
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/150
+events:
+- type: EDIT
+  outcome: changed
+  summary: Limit the comparison to exon boundaries and validate retrieval order.
+  details: Exercised mixed, internal and five-prime boundary changes, coordinated control shifts, disjoint
+    models and invalid IDs. Rejected paired download timestamps earlier than track data. All 52 focused
+    tests passed. Repetition preserved the revised private assessment.

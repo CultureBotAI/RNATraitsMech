@@ -54,6 +54,7 @@ def response(key):
         "trackType": "genePred",
         "downloadTime": "2026:01:01T00:00:00Z",
         "downloadTimeStamp": 1767225600,
+        "dataTimeStamp": 1767225599,
         track: rows,
     }
     if rows:
@@ -132,6 +133,7 @@ def test_duplicate_key(inputs):
         ("chrom", "chr1", "Check UCSC query"),
         ("start", 100626001, "Check UCSC query"),
         ("end", 100638000.0, "Check UCSC query"),
+        ("dataTimeStamp", True, "Invalid UCSC data timestamp"),
         ("itemsReturned", False, "Check item count"),
         ("itemsReturned", 1, "Check item count"),
         ("downloadTimeStamp", 1767225601, "Inconsistent UCSC"),
@@ -187,12 +189,12 @@ def test_minus_strand_versions_and_boundaries(inputs, monkeypatch):
     result = pilot.run(inputs)
     first, second = result["comparisons"]
     assert first["same_exon_intervals"]
-    assert not first["only_three_prime_end_changed"]
+    assert not first["only_three_prime_exon_boundary_changed"]
     assert first["spliced_length_change"] == 0
     assert first["release_31"]["transcript"] == "ENST00000373020.8"
     assert first["release_50"]["transcript"] == "ENST00000373020.9"
     assert not second["same_exon_intervals"]
-    assert second["only_three_prime_end_changed"]
+    assert second["only_three_prime_exon_boundary_changed"]
     assert second["spliced_length_change"] == -1
     assert second["release_31"]["spliced_length"] == 110
     assert second["release_50"] == {
@@ -227,6 +229,7 @@ def test_fresh_response_preserves_annotation_and_records_new_bytes(inputs):
     [
         ("name", "ENST00000373020.999", "Duplicate or unexpected version"),
         ("name", "unrelated", "Missing selected isoform"),
+        ("name", 123, "Missing transcript identifier"),
         ("name2", "other", "Unexpected chromosome"),
         ("chrom", "chr1", "Unexpected chromosome"),
         ("strand", "+", "Unexpected chromosome"),
@@ -261,3 +264,47 @@ def test_partial_model_coverage(inputs, monkeypatch):
     data[data["track"]][0] = model(pilot.VERSIONS["comp50"][0], 100638001)
     stage(inputs, monkeypatch, "comp50", data)
     reject(inputs, "Reassess coverage")
+
+
+def test_download_predates_track_with_unchanged_annotation(inputs):
+    path = inputs / "comp50.json"
+    data = json.loads(path.read_bytes())
+    data.update(downloadTime="2025:12:31T23:59:58Z", downloadTimeStamp=1767225598)
+    assert pilot.annotation_digest(data) == pilot.DIGESTS["comp50"]
+    path.write_text(json.dumps(data))
+    reject(inputs, "Download predates track data for comp50")
+
+
+def test_coordinated_control_shift(inputs, monkeypatch):
+    data = response("control50")
+    data[pilot.POLYA][0].update(txEnd=134963, exonEnds="134963,")
+    stage(inputs, monkeypatch, "control50", data)
+    reject(inputs, "Check PolyA sample IDs, labels and intervals")
+
+
+def test_disjoint_reference_model(inputs, monkeypatch):
+    data = response("comp31")
+    data[data["track"]][0].update(txStart=100629811, exonStarts="100629811,100630000,")
+    stage(inputs, monkeypatch, "comp31", data)
+    reject(inputs, "Model outside the lookup")
+
+
+@pytest.mark.parametrize(
+    ("low", "internal", "high", "three_prime_only", "change"),
+    [
+        (100629799, 100629820, 100630080, True, 1),
+        (100629800, 100629820, 100630081, False, 1),
+        (100629799, 100629821, 100630080, False, 2),
+        (100629799, 100629820, 100630081, False, 2),
+    ],
+)
+def test_changes_at_other_boundaries(inputs, monkeypatch, low, internal, high, three_prime_only, change):
+    data = response("comp50")
+    data[data["track"]][0].update(
+        txStart=low, txEnd=high, exonStarts=f"{low},100630000,", exonEnds=f"{internal},{high},"
+    )
+    stage(inputs, monkeypatch, "comp50", data)
+    comparison = pilot.run(inputs)["comparisons"][0]
+    assert not comparison["same_exon_intervals"]
+    assert comparison["only_three_prime_exon_boundary_changed"] is three_prime_only
+    assert comparison["spliced_length_change"] == change

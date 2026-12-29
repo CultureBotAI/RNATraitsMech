@@ -33,7 +33,10 @@ annotation release to interpret a position near the transcript end.
    in transcript order. Compare all blocks before attributing a length
    difference to a single boundary.
 
-The selected release 50 models have 3′ boundaries one base apart.
+The private flag `only_three_prime_exon_boundary_changed` describes
+the exon intervals alone. It says nothing about changes to coding
+boundaries or other annotations. The selected release 50 models have
+3′ boundaries one base apart.
 These are annotation coordinates. This check compares no nucleotide
 strings and makes no claim about measured RNA ends. The suffixes
 belong to the GENCODE references. They cannot establish which sequences
@@ -102,7 +105,8 @@ just test -q tests/test_gencode.py
 
 The [checker](../scripts/adhoc/verify_gencode.py) records each raw
 digest. For a fresh download it requires consistent `downloadTime`
-and `downloadTimeStamp` fields. It excludes only those two fields
+and `downloadTimeStamp` fields. The download time must be at or after
+the track's `dataTimeStamp`. The checker excludes only the download fields
 from the annotation digest, using the [same normalization as #111](ORNAMENT.md).
 The code pins the resulting hashes, including query bounds, track
 metadata and row order. A missing file, changed annotation, duplicate

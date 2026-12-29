@@ -57,6 +57,11 @@ def read_track(path: Path, key: str) -> tuple[list[dict], dict]:
     if annotation_digest(data) != DIGESTS[key]:
         raise ValueError(f"Unexpected annotation digest for {key}")
 
+    if type(data.get("dataTimeStamp")) is not int:
+        raise ValueError(f"Invalid UCSC data timestamp for {key}")
+    if epoch < data["dataTimeStamp"]:
+        raise ValueError(f"Download predates track data for {key}")
+
     track, chrom, start, end = QUERIES[key]
     if (
         data.get("genome") != "hg38"
@@ -164,7 +169,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
                 "release_31": left,
                 "release_50": right,
                 "same_exon_intervals": before == after,
-                "only_three_prime_end_changed": (
+                "only_three_prime_exon_boundary_changed": (
                     before[0][0] != after[0][0] and before[0][1] == after[0][1] and before[1:] == after[1:]
                 ),
                 "spliced_length_change": right["spliced_length"] - left["spliced_length"],
