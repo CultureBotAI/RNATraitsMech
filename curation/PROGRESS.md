@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Check the [protein material for RNAcompete RNCMPT00168](https://github.com/CultureBotAI/RNATraitsMech/issues/214) against a versioned reference. The [2ERR example](UNIPROT_EXAMPLE.md) establishes the protein segment for a separate study.
+**Next step** — Validate [one private example with a protein partner](https://github.com/CultureBotAI/RNATraitsMech/issues/226) under #2. Use [2ERR](UNIPROT_EXAMPLE.md) for the bound RNA. Test that [RNAcompete](RNACOMPETE_PROTEIN.md) supports only an in vitro preference.
 
 **RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
 
@@ -29,14 +29,14 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 8 | Gene Ontology | [Ribonuclease P](GO_ACTIVITY.md) qualifies a descriptor using separate evidence for RNA catalysis and cleavage position. |
 | 9 | RNA Mapping Database | [One RMDB profile](RMDB_MEASUREMENT.md) pairs four measurements with their reported errors. The [C72 comparison](RMDB_ATTRIBUTION.md) leaves the publication sample unresolved. Keep 2R8S separate. |
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from the [unresolved SAM-II assignment](SAM_II_FAMILY.md). |
-| 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. Limit use to manual lookup of an in vitro preference. |
+| 13 | ATtRACT | [RBFOX1](ATTRACT.md) has four rows for one matrix and one primary study. The [protein match](RNACOMPETE_PROTEIN.md) supports a manual preference lookup. Transcript binding remains unresolved. |
 | 14 | oRNAment | [The V1 overview](ORNAMENT_ORIGINS.md) has nine visible rows on two minus-strand isoforms. Both coordinate interpretations fit. Manual lookup only. |
 | 15 | MirGeneDB | [MIR-1 comparison](MIRGENEDB.md) finds two precursors per mature 3p accession in each of two species. The [human P1 5p intervals](MIR1_5P.md) differ at the 3′ end. Manual discovery only. |
 | 16 | bpRNA-1m | [One annotation](BPRNA.md) traces to PDB 1AM0. Count the study once. The [January 2017 wwPDB snapshot](BPRNA_LENGTH.md) lists 40 polymer residues. Withhold positions and [automated attribution](BPRNA_CITATION.md). |
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Protein partner for 2ERR](UNIPROT_EXAMPLE.md). All 88 aligned residues match Q9NWB1 sequence version 2. Leave the assayed isoform and natural transcript unresolved. |
+| 20 | UniProtKB | [Protein partner for 2ERR](UNIPROT_EXAMPLE.md). All 88 aligned residues match Q9NWB1 sequence version 2. [RNAcompete](RNACOMPETE_PROTEIN.md) matches a different segment. Leave the assayed isoform and natural transcript unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -67,6 +67,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [2QWY family #101](https://github.com/CultureBotAI/RNATraitsMech/issues/101) | [Rfam 15.0 and 15.2 and RNA 3D Hub](SAM_II_FAMILY.md) had no row for either target. The RNA3DB 2026-01-05 cluster groups three chains. Verified 156 positions against 2QWY 1.2. All 164 focused tests passed after [PR #202](https://github.com/CultureBotAI/RNATraitsMech/pull/202) review. Repetition preserved all three assessments. | Keep #101 open pending an explicit, versioned chain interval. Count the primary study once. |
 | 2026-12-29 | [RMDB #87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) | [Published Figure 3C](RMDB_ATTRIBUTION.md#check-the-panel-labels) distinguishes receptor labels without identifying deposit revisions. Replayed the original comparison. Both preprint PDF requests returned HTTP 429. | Keep the publication attribution open. |
 | 2026-12-29 | [UniProtKB #213](https://github.com/CultureBotAI/RNATraitsMech/issues/213) | [UniProtKB 2026_04 and 2ERR 1.4](UNIPROT_EXAMPLE.md) connect the synthetic RNA to Q9NWB1 positions 109–196. All 183 focused tests passed after [PR #215](https://github.com/CultureBotAI/RNATraitsMech/pull/215) review. Repetition preserved the same file. | Verify the protein tested in RNAcompete under #214. |
+| 2026-12-29 | [RNAcompete #214](https://github.com/CultureBotAI/RNATraitsMech/issues/214) | [Ray workbook and UniProtKB 2026_04](RNACOMPETE_PROTEIN.md). RNCMPT00168 matches Q9NWB1 positions 69–237, sequence version 2. All 165 focused tests passed after [PR #227](https://github.com/CultureBotAI/RNATraitsMech/pull/227) review. A repeat preserved the private assessment. | Check a private example under #226 without assigning a transcript or isoform. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

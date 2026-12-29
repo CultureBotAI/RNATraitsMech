@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: rnacompete-protein
+  path: curation/RNACOMPETE_PROTEIN.md
+session:
+  id: 2026-12-29T224107Z-codex-2cbe60
+  timestamp: '2026-12-29T22:41:07Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/214
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify the RNAcompete RBFOX1 insert against UniProtKB
+  details: 'Matched all 169 residues in the Ray workbook to Q9NWB1 version 2 positions 69–237. Isoform
+    and transcript remain unresolved. All 156 focused tests passed. The private assessment matched the
+    preview and kept its inode on repeat. Track one private RNA example in #226.'

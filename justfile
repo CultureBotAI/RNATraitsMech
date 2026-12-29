@@ -378,6 +378,10 @@ verify-sam-ii-family *args:
 verify-uniprot-example *args:
     uv run python -m scripts.adhoc.verify_uniprot_example "$@"
 
+# Compare the complete RNAcompete RBFOX1 insert with the displayed UniProtKB sequence.
+verify-rnacompete-protein *args:
+    uv run python -m scripts.adhoc.verify_rnacompete_protein "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh

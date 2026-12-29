@@ -1,0 +1,31 @@
+history_version: 1
+target:
+  kind: report
+  slug: rnacompete-protein
+  path: curation/RNACOMPETE_PROTEIN.md
+session:
+  id: 2026-12-29T224954Z-codex-1e771e
+  timestamp: '2026-12-29T22:49:54Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/214
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/228
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/229
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/230
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/231
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/232
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/233
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/227
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify alternative product intervals and test all four sources together
+  details: Follows 2026-12-29T224107Z-codex-2cbe60. Added tests for duplicate matches, private metadata,
+    the ATtRACT reader, product intervals, status and empty cells. All 165 focused tests passed. Only
+    the alternative product spans changed in the private result.
