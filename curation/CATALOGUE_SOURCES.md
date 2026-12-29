@@ -80,7 +80,9 @@ The catalogue adds a way to find the study and zero additional studies.
    One structure can contribute multiple rows. A missing row cannot
    exclude membership. [Issue #101](https://github.com/CultureBotAI/RNATraitsMech/issues/101)
    tracks the missing chain evidence. Leave the assignment unresolved
-   and do not transfer binding to an entire family.
+   and do not transfer binding to an entire family. The [follow-up
+   check](SAM_II_FAMILY.md) compares two releases, RNA 3D Hub and
+   RNA3DB and verifies the numbering of all three RNA chains.
 
 ## Repeat privately on M5 or another checkout
 

@@ -370,6 +370,10 @@ verify-attract *args:
 verify-catalogue-sources *args:
     uv run python -m scripts.adhoc.verify_catalogue_sources "$@"
 
+# Check the 2QWY chain identifiers and search published family assignments.
+verify-sam-ii-family *args:
+    uv run python -m scripts.adhoc.verify_sam_ii_family "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh
