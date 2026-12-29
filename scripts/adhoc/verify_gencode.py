@@ -43,6 +43,11 @@ CONTROL = [
 
 
 def read_track(path: Path, key: str) -> tuple[list[dict], dict]:
+    return read_ucsc(path, key, QUERIES[key], DIGESTS[key])
+
+
+def read_ucsc(path: Path, key: str, query: tuple[str, str, int, int], digest: str) -> tuple[list[dict], dict]:
+    """Check one UCSC genePred response against its query and normalized digest."""
     raw = path.read_bytes()
     data = json.loads(raw, object_pairs_hook=unique_keys)
     if not isinstance(data, dict):
@@ -54,7 +59,7 @@ def read_track(path: Path, key: str) -> tuple[list[dict], dict]:
     stamp = datetime.strptime(clock, pattern).replace(tzinfo=UTC)
     if stamp.strftime(pattern) != clock or stamp.timestamp() != epoch:
         raise ValueError("Inconsistent UCSC download time")
-    if annotation_digest(data) != DIGESTS[key]:
+    if annotation_digest(data) != digest:
         raise ValueError(f"Unexpected annotation digest for {key}")
 
     if type(data.get("dataTimeStamp")) is not int:
@@ -62,7 +67,7 @@ def read_track(path: Path, key: str) -> tuple[list[dict], dict]:
     if epoch < data["dataTimeStamp"]:
         raise ValueError(f"Download predates track data for {key}")
 
-    track, chrom, start, end = QUERIES[key]
+    track, chrom, start, end = query
     if (
         data.get("genome") != "hg38"
         or data.get("trackType") != "genePred"
@@ -83,13 +88,18 @@ def read_track(path: Path, key: str) -> tuple[list[dict], dict]:
         "track": track,
         "downloaded_utc": stamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sha256": hashlib.sha256(raw).hexdigest(),
-        "annotation_sha256": DIGESTS[key],
+        "annotation_sha256": digest,
     }
 
 
 def check_polya(target: list[dict], control: list[dict]) -> None:
     if target:
         raise ValueError("Review new PolyA rows in the chrX window")
+    check_control(control)
+
+
+def check_control(control: list[dict]) -> None:
+    """Verify the three chr1 PolyA schema examples shared with the attribution check."""
     seen = []
     for row in control:
         start, end = row.get("txStart"), row.get("txEnd")

@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: polya-attribution
+  path: curation/POLYA.md
+session:
+  id: 2026-12-29T053811Z-codex-080025
+  timestamp: '2026-12-29T05:38:11Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/148
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify a release 50 polyA site and signal against one versioned transcript.
+  details: Checked the release metadata, chr1 control and all 16 model spans in the query. Both projected
+    intervals matched the catalogue. Left cleavage unresolved under issue 154. All 30 new tests and 52
+    GENCODE regression tests passed. Two saves preserved one private assessment.

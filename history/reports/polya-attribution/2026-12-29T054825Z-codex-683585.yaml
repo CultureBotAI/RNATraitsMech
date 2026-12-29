@@ -1,0 +1,29 @@
+history_version: 1
+target:
+  kind: report
+  slug: polya-attribution
+  path: curation/POLYA.md
+session:
+  id: 2026-12-29T054825Z-codex-683585
+  timestamp: '2026-12-29T05:48:25Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/156
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/157
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/158
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/159
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/155
+events:
+- type: EDIT
+  outcome: changed
+  summary: Clarify exact endpoint sharing and verify the documented exon projection.
+  details: Preserved ascending genomic exon bounds in the private result and required gaps in this example.
+    Added tests for the published coordinates, a different endpoint within the site and abutting blocks.
+    Restored the queue note on unassessed sequence matching. All 33 focused tests and 52 earlier GENCODE
+    tests passed.
