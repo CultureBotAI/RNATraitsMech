@@ -175,8 +175,11 @@ A fragment such as `<i !=x>` can also be an element with an attribute
 named `!`. For both operators the checker looks across inline formatting
 for a complete number or an adjacent single-letter variable. A digit
 in an identifier such as `U2` does not count as a separate number.
-Check more complex expressions, ambiguous nesting and mixed encodings
-manually.
+The check stops at a paragraph boundary even after decoding.
+If a word such as “See” follows the apparent operator tag, the checker
+also tests the reading in which the tag is a wrapper. A number or a
+single letter after the tag still favors a comparison. Review ambiguous
+cases, more complex expressions, nesting and mixed encodings manually.
 
 When nested elements with attributes surround bare tags of the
 same name, the checker retains those possible words until all the

@@ -22,6 +22,10 @@ _SEARCH = "search/search_index.json"
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+# Keep paragraph boundaries when decoded text goes through the parser again.
+_PARAGRAPH = "\u2029"
+# Whitespace within a block followed by a word beginning with a letter.
+_PROSE = re.compile(r"[^\S\u2029]*[^\W\d_]\w+")
 _BLOCKS = {
     "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
     "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
@@ -55,6 +59,7 @@ _FLAGS = {
 
 def _has_left_operand(text: str) -> bool:
     """Accept a complete number or an adjacent one-letter variable."""
+    text = text.rpartition(_PARAGRAPH)[2]
     match = re.search(r"\b(\w+)\s*\Z", text)
     if not match:
         return False
@@ -138,6 +143,8 @@ class _Page(HTMLParser):
         self.field = field
         self.text: list[str] = []
         self.operand_start = 0
+        self.operators: dict[tuple[int, int], int] = {}
+        self.wrappers: set[tuple[int, int]] = set()
         self.literal: list[str] = []
         self.extra: list[str] = []
         self.ambiguous = relative in (None, _SEARCH)
@@ -172,6 +179,7 @@ class _Page(HTMLParser):
         # Join only the current run, and only for an operator candidate.
         equality = (
             not self_closed and _EQUALITY.fullmatch(raw) is not None
+            and self.getpos() not in self.wrappers
             and _has_left_operand("".join(self.text[self.operand_start:]))
         )
         if not equality:
@@ -189,9 +197,11 @@ class _Page(HTMLParser):
             for name, value in attrs
         )
         if tag in _BLOCKS:
-            self.text.append(" ")
+            self.text.append(_PARAGRAPH)
             if not comparison:
-                self.literal.append(" ")
+                self.literal.append(_PARAGRAPH)
+        if equality and self.ambiguous:
+            self.operators[self.getpos()] = len(self.text)
         if comparison or tag in _BLOCKS:
             self.operand_start = len(self.text)
         if comparison:
@@ -230,7 +240,7 @@ class _Page(HTMLParser):
                 for slot in opening.pending_children:
                     self.literal[slot] = ""
         if tag in _BLOCKS:
-            self.handle_data(" ")
+            self.handle_data(_PARAGRAPH)
             self.operand_start = len(self.text)
 
     def handle_data(self, data):
@@ -252,6 +262,26 @@ def _parts(field: str, relative: str | None) -> Iterator[str]:
     if literal != visible:
         yield literal
     yield from page.extra
+
+    if not page.operators:
+        return
+    # "0 <i !=x>See <i> note</i>" may contain a wrapper and a literal
+    # "i note". Try the wrapper reading only before prose. Reinterpreting
+    # "0<i != j>0" too would put a later formatted credit inside that i.
+    offsets = list(accumulate(map(len, page.text), initial=0))
+    wrappers = {
+        pos for pos, index in page.operators.items() if _PROSE.match(visible, offsets[index])
+    }
+    if wrappers:
+        markup = _Page(relative, field)
+        markup.wrappers = wrappers
+        markup.feed(field)
+        markup.close()
+        # Only the literal reading can gain words. Keep the original
+        # attributes so a comparison operand retains its credit.
+        alternate = "".join(markup.literal)
+        if alternate not in (visible, literal):
+            yield alternate
 
 
 def _strings(value: object) -> Iterator[str]:

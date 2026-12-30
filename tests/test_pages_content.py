@@ -540,3 +540,40 @@ def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operat
             rejected(site, name, operand)
         else:
             docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("prefix, lead", [
+    ("<p>0</p><p>", "See"), ("<p>0</p><p>", "1"), ("<p>0 ", "See"), ("<p>0 ", " <b>S</b>ee"),
+])
+def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, lead):
+    set_evidence(site, {"snippet": "i note"})
+    for paired in (False, True):
+        wrapper = f"<i {operator}x>{lead} <i> note</i>" + ("</i>" if paired else "")
+        if name == SEARCH:
+            page = json.dumps({"docs": [{"text": f"{prefix}{wrapper}</p>"}]})
+        else:
+            escaped = wrapper.replace("<", "&lt;").replace(">", "&gt;")
+            page = f"{prefix}{escaped}</p>"
+        write_page(site, name, page)
+        if paired:
+            docs.check_public_files(site)
+        else:
+            rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("field, snippet", [
+    ("0<i {}folded&#32;RNA&#32;motif>0", "folded RNA motif"),
+    ("0<a {}&#115;tem-loop-energy>x</a>", "stem-loop-energy"),
+    ("0<i {}alpha&amp;beta-motif>0", "alpha&beta-motif"),
+])
+def test_comparison_operand_with_character_references(site, name, operator, field, snippet):
+    set_evidence(site, {"snippet": snippet})
+    text = field.format(operator)
+    if name == SEARCH:
+        text = json.dumps({"docs": [{"text": text}]})
+    write_page(site, name, text)
+    rejected(site, name, snippet)
