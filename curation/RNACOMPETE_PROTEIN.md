@@ -40,7 +40,7 @@ transcript, a site or the full-length isoform of origin.
 The [2ERR complex](UNIPROT_EXAMPLE.md) covers a different segment
 (109–196) in a separate study. Its synthetic RNA, tag and chain coordinates
 provide no evidence about RNAcompete. [#226](https://github.com/CultureBotAI/RNATraitsMech/issues/226)
-will check the distinction in a private example under #2. Keep #4 open
+checks the distinction in a [private example](PARTNER_EXAMPLE.md) under #2. Keep #4 open
 for release review. No trait record or public sequence is added.
 
 ## Reproduce the comparison privately

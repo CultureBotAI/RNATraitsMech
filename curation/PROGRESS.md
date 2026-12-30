@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Validate [one private example with a protein partner](https://github.com/CultureBotAI/RNATraitsMech/issues/226) under #2. Use [2ERR](UNIPROT_EXAMPLE.md) for the bound RNA. Test that [RNAcompete](RNACOMPETE_PROTEIN.md) supports only an in vitro preference.
+**Next step** — Under [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2), test whether the [RNAcentral sequence and Rfam interval](RFAM_RNACENTRAL.md) can retain independent evidence in a private example. Keep the RNA type question in [#62](https://github.com/CultureBotAI/RNATraitsMech/issues/62).
 
 **RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
 
@@ -36,7 +36,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Protein partner for 2ERR](UNIPROT_EXAMPLE.md). All 88 aligned residues match Q9NWB1 sequence version 2. [RNAcompete](RNACOMPETE_PROTEIN.md) matches a different segment. Leave the assayed isoform and natural transcript unresolved. |
+| 20 | UniProtKB | [Protein partner for 2ERR](UNIPROT_EXAMPLE.md). All 88 aligned residues match Q9NWB1 sequence version 2. The [private example](PARTNER_EXAMPLE.md) excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. Leave the assayed isoform and natural transcript unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -68,6 +68,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [RMDB #87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) | [Published Figure 3C](RMDB_ATTRIBUTION.md#check-the-panel-labels) distinguishes receptor labels without identifying deposit revisions. Replayed the original comparison. Both preprint PDF requests returned HTTP 429. | Keep the publication attribution open. |
 | 2026-12-29 | [UniProtKB #213](https://github.com/CultureBotAI/RNATraitsMech/issues/213) | [UniProtKB 2026_04 and 2ERR 1.4](UNIPROT_EXAMPLE.md) connect the synthetic RNA to Q9NWB1 positions 109–196. All 183 focused tests passed after [PR #215](https://github.com/CultureBotAI/RNATraitsMech/pull/215) review. Repetition preserved the same file. | Verify the protein tested in RNAcompete under #214. |
 | 2026-12-29 | [RNAcompete #214](https://github.com/CultureBotAI/RNATraitsMech/issues/214) | [Ray workbook and UniProtKB 2026_04](RNACOMPETE_PROTEIN.md). RNCMPT00168 matches Q9NWB1 positions 69–237, sequence version 2. All 165 focused tests passed after [PR #227](https://github.com/CultureBotAI/RNATraitsMech/pull/227) review. A repeat preserved the private assessment. | Check a private example under #226 without assigning a transcript or isoform. |
+| 2026-12-29 | [RNA partner #226](https://github.com/CultureBotAI/RNATraitsMech/issues/226) | [One private observation](PARTNER_EXAMPLE.md) passed against 2ERR revision 1.4 and UniProtKB 2026_04. RNCMPT00168 passed its study checks and failed the pair test as expected. All 218 focused tests passed after [PR #234](https://github.com/CultureBotAI/RNATraitsMech/pull/234) review. A repeat preserved all 2,970 bytes. | Keep family assignment and natural occurrences separate under #2. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

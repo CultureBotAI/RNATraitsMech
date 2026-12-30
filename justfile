@@ -382,6 +382,10 @@ verify-uniprot-example *args:
 verify-rnacompete-protein *args:
     uv run python -m scripts.adhoc.verify_rnacompete_protein "$@"
 
+# Validate a private RNA–protein example and reject a preference as pair evidence.
+verify-partner-example *args:
+    uv run python -m scripts.adhoc.verify_partner_example "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh
