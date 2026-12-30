@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T042023Z-codex-00d74e
+  timestamp: '2026-12-30T04:20:23Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/79
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check citation-only HTML and search results before Pages upload
+  details: Reproduced the record paragraph failure with synthetic evidence. Tested the search index, public
+    guides, cache passages, nested requests and preserved citations. Recorded the limits of matching and
+    retained the release hold under issue 4.

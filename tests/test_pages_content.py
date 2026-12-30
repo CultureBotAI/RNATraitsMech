@@ -1,0 +1,138 @@
+"""Synthetic release checks for #79. No real publication text or network required."""
+
+import json
+
+import pytest
+import yaml
+
+from rnatraitsmech import docs, paths, validate
+
+SEARCH = "search/search_index.json"
+TITLE = "A credited study of distinctive folded molecules in the archive"
+
+
+@pytest.fixture
+def site(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    root.mkdir()
+    record = tmp_path / "record.yaml"
+    citation = {
+        "reference": "PMID:123",
+        "reference_title": TITLE,
+        "snippet": "Synthetic evidence about folded molecules ... another independently quoted passage",
+        "full_text_request": {"note": "Review this unpublished sample"},
+    }
+    data = {"mechanisms": [{"downstream": [{"evidence": [citation]}]}]}
+    record.write_text(yaml.safe_dump(data), encoding="utf-8")
+    monkeypatch.setattr(validate, "iter_records", lambda: [record])
+    monkeypatch.setattr(paths, "REFERENCES_DIR", tmp_path / "references_cache")
+    return root
+
+
+def write_page(site, name, text):
+    path = site / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def rejected(site, name, secret):
+    with pytest.raises(ValueError, match="Pages") as error:
+        docs.check_public_files(site)
+    assert name in str(error.value)
+    assert secret not in str(error.value)
+
+
+def test_paragraph_in_record_blocks_upload_without_reference_cache(site):
+    name = "records/records/loop.html"
+    write_page(site, name, "<p>Synthetic evi<em>dence</em> about&nbsp;folded\nmolecules</p>")
+    rejected(site, name, "Synthetic")
+
+
+def cache_source():
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "PMID_123.md").write_text(
+        f"---\nreference_id: PMID:123\ntitle: {TITLE}\n---\n# {TITLE}\n**Authors:** Authors\n\n"
+        "## Content\n\nThe prefix and suffix of this abstract are absent from the page. "
+        "A distinctive synthetic cache passage about uncommon observations in a private sample. "
+        f"This final sentence is absent too.\n\n{TITLE}\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize("name", ["records/records/example.html", "guide/index.html", SEARCH])
+@pytest.mark.parametrize("material", [
+    "ANOTHER independently <b>quoted</b>\u2009passage",
+    "Review this <i>unpublished</i> sample",
+    "Synthetic cache <em>passage</em>\nabout uncommon&nbsp;observations in a private sample",
+])
+def test_rejects_nested_evidence_requests_and_partial_cached_text(site, name, material):
+    cache_source()
+    page = f"<p>{material}</p>"
+    if name == SEARCH:
+        page = json.dumps({"docs": [{"location": "guide/", "text": page, "title": TITLE}]})
+    write_page(site, name, page)
+    rejected(site, name, material.split()[0])
+
+
+@pytest.mark.parametrize("html", [
+    "<BlOcKqUoTe>unrecognized quotation</BlOcKqUoTe>",
+    '<span class="access extra badge">abstract only</span>',
+    '<div class="ft-request">a request</div>',
+    '<a data-search="another independently quoted passage">link</a>',
+    "<!-- another independently quoted passage -->",
+    '<a href="../references_cache/PMID_123.md">source</a>',
+])
+def test_review_material_in_record_markup(site, html):
+    name = "records/index.html"
+    write_page(site, name, html)
+    rejected(site, name, "another independently")
+
+
+@pytest.mark.parametrize("payload", [
+    "{broken",
+    '{"docs": {}}',
+    '{"docs": [null]}',
+    '{"docs": [{"text": "another independently quoted passage", "text": "ok"}]}',
+    json.dumps({"docs": [{"text": "another &lt;b&gt;independently&lt;/b&gt; quoted passage"}]}),
+    json.dumps({"docs": [{"title": "another independently quoted passage"}]}),
+    json.dumps({"docs": [{"text": "Caf\u00e9 &amp; synthetic cache notes"}]}),
+    json.dumps({"docs": [{"text": '<span class="badge access">cached</span>'}]}),
+])
+def test_search_must_be_readable_and_free_of_private_material(site, payload):
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "plain.md").write_text("Cafe\u0301 & synthetic cache notes", encoding="utf-8")
+    write_page(site, SEARCH, payload)
+    rejected(site, SEARCH, "synthetic cache")
+
+
+def test_preserves_public_links_credit_and_schema_examples(site):
+    cache_source()
+    example = validate.load(docs.EXAMPLE)["mechanisms"][0]["downstream"][0]["evidence"][0]["snippet"]
+    html = (f'<a href="https://pubmed.ncbi.nlm.nih.gov/123">{TITLE}</a>'
+            f'<pre>snippet: {example}</pre><p>references_cache/ and full_text_request</p>')
+    write_page(site, "records/records/example.html", html)
+    write_page(site, "elements/classes/index.html", html)
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": TITLE, "text": html}]}))
+    docs.check_public_files(site)
+
+
+def test_partial_title_still_checked_against_cached_text(site):
+    cache_source()
+    name = "guide/index.html"
+    write_page(site, name, "<p>A credited study of distinctive folded molecules in the</p>")
+    rejected(site, name, "distinctive")
+
+
+def test_symlink_to_allowed_file_still_fails(site):
+    source = site.parent / "private.html"
+    source.write_text("Local preview", encoding="utf-8")
+    (site / "index.html").symlink_to(source)
+    with pytest.raises(ValueError, match="symbolic link"):
+        docs.check_public_files(site)
+
+
+def test_redirected_cache_entry_is_not_read(site):
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "ref.md").symlink_to(site.parent / "unrelated.md")
+    with pytest.raises(ValueError, match="redirected cache"):
+        docs.check_public_files(site)
