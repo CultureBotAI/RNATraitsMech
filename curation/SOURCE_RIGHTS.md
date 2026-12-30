@@ -153,6 +153,14 @@ complete record excerpt must start and end at word boundaries. A match
 wholly inside a credited title is allowed. The same words elsewhere
 still receive the full check.
 
+In search fields and decoded text, the checker also reads an unmatched
+bare opening tag such as `<data>` as a possible word
+([#282](https://github.com/CultureBotAI/RNATraitsMech/issues/282)).
+It treats paired tags such as `<data>archive</data>` as formatting.
+Void elements such as `<br>` and elements with optional end tags such
+as `<li>` can stand alone in HTML. Inspect those names manually when
+they occur as literal words.
+
 Shorter fragments, uncached passages, paraphrases and material in images
 still need human inspection under
 [#65](https://github.com/CultureBotAI/RNATraitsMech/issues/65).

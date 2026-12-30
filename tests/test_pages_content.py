@@ -205,6 +205,8 @@ def test_short_complete_quotation_still_blocks_upload(site):
 
 @pytest.mark.parametrize("formatted", [
     "<em>archive</em>",
+    "<data>archive</data>",
+    "&lt;data&gt;archive&lt;/data&gt;",
     '<b class="title">archive</b>',
     "&lt;em&gt;archive&lt;/em&gt;",
 ])
@@ -257,3 +259,68 @@ def test_bracketed_word_in_source_text_is_not_lost(site, name):
 def test_search_tag_with_review_attributes_is_not_a_bare_example(site, example):
     write_page(site, SEARCH, json.dumps({"docs": [{"text": example}]}))
     rejected(site, SEARCH, "cached" if "cached" in example else "request")
+
+
+@pytest.mark.parametrize("name, field", [
+    ("guide/index.html", "<p>&lt;data&gt; note</p>"),
+    ("guide/index.html", '<a title="&lt;data&gt; note">credit</a>'),
+    ("guide/index.html", "<p>&#60;DATA&#62; n<em>o</em>te</p>"),
+    (SEARCH, "<data> note"),
+    (SEARCH, "&lt;data&gt; note"),
+    (SEARCH, "Before <data> note <data>after</data>"),
+    (SEARCH, '<data> note <data value="x">after</data>'),
+    (SEARCH, "<data>before</data> <data> note"),
+])
+def test_unmatched_html_name_can_be_source_text(site, name, field):
+    set_evidence(site, {"snippet": "data note"})
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("tag", ["em", "time", "script", "style", "title", "textarea"])
+def test_literal_search_words_include_html_text_elements(site, tag):
+    set_evidence(site, {"snippet": f"{tag} note"})
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": f"<{tag}> note"}]}))
+    rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("field", [
+    "<data>note</data>",
+    '<data value="x">note</data>',
+    "<data><data>note</data></data>",
+    "<data/> note",
+    "&lt;data&gt;note&lt;/data&gt;",
+])
+def test_matched_elements_do_not_contribute_tag_names(site, field):
+    set_evidence(site, {"snippet": "data note"})
+    write_page(site, "guide/index.html", field)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    docs.check_public_files(site)
+
+
+def test_html_and_search_interpret_the_same_unclosed_tag_in_context(site):
+    set_evidence(site, {"snippet": "data note"})
+    write_page(site, "guide/index.html", "<data> note")
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": "<data> note"}]}))
+    rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("field", [
+    "<br> note", "<input> note", "<track> note", "<p> note", "<li> note", "<option> note",
+])
+def test_void_and_optional_end_tags_do_not_add_words(site, field):
+    set_evidence(site, {"snippet": field})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    docs.check_public_files(site)
+
+
+def test_credited_data_title_does_not_exempt_a_second_literal_occurrence(site):
+    set_evidence(site, {"reference_title": "A data note", "snippet": "data note"})
+    credit = "A <data>data</data> note"
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": credit}]}))
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{credit}. Also <data> note"}]}))
+    rejected(site, SEARCH, "note")

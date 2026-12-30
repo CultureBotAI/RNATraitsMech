@@ -26,13 +26,17 @@ _BLOCKS = {
 }
 
 
-# A bare word in angle brackets can also be literal scientific text.
-# Keep a second reading for tags outside the site's normal HTML vocabulary.
-_MARKUP = _BLOCKS | {
-    "a", "abbr", "audio", "b", "bdi", "bdo", "body", "button", "cite", "code", "data", "del", "dfn",
-    "em", "head", "html", "i", "img", "input", "ins", "kbd", "label", "link", "mark", "meta", "noscript",
-    "picture", "q", "rp", "rt", "ruby", "s", "samp", "script", "select", "small", "source", "span",
-    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video", "wbr",
+# Missing end tags are normal for these elements, even in well-formed fragments.
+_NO_REQUIRED_END = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
+    "track", "wbr", "html", "head", "body", "li", "dt", "dd", "p", "rt", "rp", "optgroup", "option",
+    "colgroup", "thead", "tbody", "tfoot", "tr", "td", "th",
+}
+_MARKUP = _BLOCKS | _NO_REQUIRED_END | {
+    "a", "abbr", "audio", "b", "bdi", "bdo", "button", "cite", "code", "data", "del", "dfn",
+    "em", "i", "ins", "kbd", "label", "mark", "noscript",
+    "picture", "q", "ruby", "s", "samp", "script", "select", "small", "span",
+    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video",
 }
 
 
@@ -105,6 +109,13 @@ class _Page(HTMLParser):
         self.text: list[str] = []
         self.literal: list[str] = []
         self.extra: list[str] = []
+        self.ambiguous = relative in (None, _SEARCH)
+        self.openings: dict[str, list[int | None]] = {}
+        if self.ambiguous:
+            # An unmatched <script> or <title> can otherwise swallow the rest
+            # of a text field. Keep the standard parser modes for HTML files.
+            self.CDATA_CONTENT_ELEMENTS = ()
+            self.RCDATA_CONTENT_ELEMENTS = ()
 
     def handle_starttag(self, tag, attrs):
         classes = set((dict(attrs).get("class") or "").casefold().split())
@@ -123,6 +134,13 @@ class _Page(HTMLParser):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
         if tag in _BLOCKS:
             self.handle_data(" ")
+        if self.ambiguous and tag in _MARKUP and tag not in _NO_REQUIRED_END:
+            # A bare <data> could be a word in a search field or decoded text.
+            # Reserve its place until we know whether it has a matching end.
+            # Attributed elements still count for nesting of the same name.
+            self.openings.setdefault(tag, []).append(None if attrs else len(self.literal))
+            if not attrs:
+                self.literal.append(f" {tag} ")
         # An inequality like n<k ... >2 can parse the intervening words
         # as valueless attributes. Keep a second reading of that text
         # without mixing unrelated formatting tags into credited titles.
@@ -131,6 +149,10 @@ class _Page(HTMLParser):
         self.extra.extend(value for _, value in attrs if value)
 
     def handle_endtag(self, tag):
+        if self.openings.get(tag):
+            slot = self.openings[tag].pop()
+            if slot is not None:
+                self.literal[slot] = ""
         if tag in _BLOCKS:
             self.handle_data(" ")
 
@@ -147,9 +169,11 @@ def _parts(field: str, relative: str | None) -> Iterator[str]:
     page = _Page(relative, field)
     page.feed(field)
     page.close()
-    yield "".join(page.text)
-    if page.literal != page.text:
-        yield "".join(page.literal)
+    visible = "".join(page.text)
+    yield visible
+    literal = "".join(page.literal)
+    if literal != visible:
+        yield literal
     yield from page.extra
 
 
