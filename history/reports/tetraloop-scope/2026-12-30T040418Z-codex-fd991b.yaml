@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: tetraloop-scope
+  path: docs/DOMAIN.md
+session:
+  id: 2026-12-30T040418Z-codex-fd991b
+  timestamp: '2026-12-30T04:04:18Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/268
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/270
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/258
+events:
+- type: EDIT
+  outcome: changed
+  summary: Name the sequence classes covered by the structural survey
+  details: PMID:28673616 reports on GNRA and UNCG sequences. The individual GAAA and UCCG observations
+    come from Figure 1 of PMID:27999116. To clarify the wording of 2026-12-30T035510Z-codex-e41a4d, both
+    docs/DOMAIN.md and docs/guide.md replaced generic contact wording with hydrogen bonds within the loop.
+    Neither guide classifies other contacts.

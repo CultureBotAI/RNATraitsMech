@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: tetraloop-scope
+  path: docs/guide.md
+session:
+  id: 2026-12-30T035510Z-codex-e41a4d
+  timestamp: '2026-12-30T03:55:10Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/262
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/263
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/264
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/258
+events:
+- type: EDIT
+  outcome: changed
+  summary: Clarify the public guidance on hairpin loops and observed turns
+  details: Follows 2026-12-30T034317Z-codex-7a9032. Both docs/guide.md and docs/DOMAIN.md now distinguish
+    hydrogen bonds within the loop from other contacts. The domain guide identifies the two observed turns
+    in Figure 1 of PMID:27999116 and leaves exact and hierarchical mappings unset in both directions.
