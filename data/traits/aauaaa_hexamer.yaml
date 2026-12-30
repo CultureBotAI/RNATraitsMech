@@ -1,0 +1,79 @@
+id: rnatraitsmech:0658e7f8-c23d-4cf4-961e-cb9e384c11c7
+name: AAUAAA hexamer
+description: An RNA segment matches this motif when its six consecutive nucleotides read AAUAAA from 5′ to 3′. A change at any position gives a different hexamer.
+description_evidence:
+  - reference: PMID:822353
+    reference_title: 3' non-coding region sequences in eukaryotic messenger RNA.
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The sequence A-A-U-A-A-A is present in six different purified messenger RNA molecules
+    explanation: Proudfoot and Brownlee found the same ordered bases in several mRNAs. Their observation supports recurrence without making a transcript or a position part of the definition.
+  - reference: PMID:19032167
+    reference_title: Identification and characterization of polyadenylation signal (PAS) variants in human genomic sequences based on modified EST clustering.
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: AAUAAA hexamer and its 11 single-nucleotide variants
+    explanation: Kamasawa and Horiuchi distinguished the exact string from sequences with a substitution. Their search for candidate signals supplies an independent sequence criterion.
+status: PROPOSED
+trait_axis: SEQUENCE
+trait_category: SEQ_MOTIF
+synonyms:
+  - AAUAAA sequence motif
+sequence_features:
+  - preferred_term: AAUAAA hexamer
+    term:
+      id: SO:0000714
+      label: nucleotide_motif
+    notes: The SO search for nucleotide_motif narrowed sequence_motif to nucleotide patterns. This trait requires only the exact AAUAAA sequence. RNA_motif requires activity in RNA, and polyA_signal_sequence requires a role in cleavage and polyadenylation. A sequence match alone establishes neither.
+    evidence:
+      - reference: PMID:19032167
+        reference_title: Identification and characterization of polyadenylation signal (PAS) variants in human genomic sequences based on modified EST clustering.
+        supports: SUPPORT
+        evidence_source: COMPUTATIONAL
+        snippet: The most canonical AAUAAA hexamer and its 11 single-nucleotide variants
+        explanation: The search treats AAUAAA as a distinct six-base pattern. The variants were separate search terms.
+creation_date: '2026-12-30'
+updated_date: '2026-12-30'
+curation_history:
+  - timestamp: '2026-12-30T09:42:13+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-30T09:42:46+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Bound the exact six-base pattern to the broader SO motif descriptor and separated sequence recognition from processing.
+  - timestamp: '2026-12-30T09:43:04+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:19032167 to sequence_features[0].
+  - timestamp: '2026-12-30T09:43:06+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:822353 to description.
+  - timestamp: '2026-12-30T09:43:08+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:19032167 to description.
+  - timestamp: '2026-12-30T09:43:36+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Proposed the sequence-only definition after checking the two primary reports and validating the draft.
+  - timestamp: '2026-12-30T11:21:27+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Changed the AAUAAA descriptor from SO:0001683 to its child SO:0000714 and clarified why the sequence alone meets the criterion.

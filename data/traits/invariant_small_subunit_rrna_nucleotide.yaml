@@ -1,0 +1,61 @@
+id: rnatraitsmech:1e21ef5f-54db-4c27-abd5-2af59aba061c
+name: Invariant small-subunit rRNA nucleotide
+description: A position in small-subunit rRNA is invariant when the same nucleotide occupies the corresponding position in every species in a specified alignment spanning multiple lineages. The claim applies to the species compared.
+description_evidence:
+  - reference: PMID:35115361
+    reference_title: The universally conserved nucleotides of the small subunit ribosomal RNAs.
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: entire phylogenetic spectrum ... 140 that are absolutely invariant among the 1961 species in our alignment
+    explanation: Noller, Donohue and Gutell reported 140 positions with no variation in their cross-lineage comparison. The sample defines the scope of the result. A different alignment requires a fresh comparison.
+status: PROPOSED
+trait_axis: EVOLUTION
+trait_category: EVO_CONSERVATION
+synonyms:
+  - Invariant SSU rRNA position
+sequence_features:
+  - preferred_term: Invariant position in aligned small-subunit rRNAs
+    term:
+      id: SO:0000334
+      label: nc_conserved_region
+    notes: SO searches for conserved_site, conserved_nucleotide and conserved_region led to a broader term for conserved noncoding sequence. Here the unit is one homologous position and the test requires complete identity. An isolated sequence cannot establish conservation.
+    evidence:
+      - reference: PMID:35115361
+        reference_title: The universally conserved nucleotides of the small subunit ribosomal RNAs.
+        supports: SUPPORT
+        evidence_source: COMPUTATIONAL
+        snippet: structure-based alignments of sequences of the small-subunit rRNAs ... absolutely invariant
+        explanation: The alignment places corresponding bases in the same column. The SO descriptor covers the conserved sequence, while this trait requires identity at a single position.
+creation_date: '2026-12-30'
+updated_date: '2026-12-30'
+curation_history:
+  - timestamp: '2026-12-30T09:42:17+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-30T09:42:49+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Bound the conserved noncoding feature to SO and specified how to compare a single position across lineages.
+  - timestamp: '2026-12-30T09:44:39+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:35115361 to sequence_features[0].
+  - timestamp: '2026-12-30T09:44:41+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:35115361 to description.
+  - timestamp: '2026-12-30T09:45:08+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Proposed the comparative definition after validating the draft. Restricted invariance to the sampled alignment and left individual sites and functions unassigned.

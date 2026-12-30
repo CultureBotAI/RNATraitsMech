@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_catalyzed_ribonuclease_p_activity
+  path: data/traits/rna_catalyzed_ribonuclease_p_activity.yaml
+session:
+  id: 2026-12-30T112150Z-codex-50dc53
+  timestamp: '2026-12-30T11:21:50Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/306
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - description_evidence
+  summary: Restored the subject of the cleavage rescue in the RNase P evidence.
+  details: Read the PMID:12756331 abstract and verified the corrected excerpt with just add-evidence.
+    Kept the site locator and restored the subject of the second span so the quotation and explanation
+    both identify the compensatory mutations. Retained the activity definition, GO:0004526 and PROPOSED
+    status.

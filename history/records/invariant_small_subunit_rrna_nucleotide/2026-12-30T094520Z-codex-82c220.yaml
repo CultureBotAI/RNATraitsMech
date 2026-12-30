@@ -1,0 +1,21 @@
+history_version: 1
+target:
+  kind: record
+  slug: invariant_small_subunit_rrna_nucleotide
+  path: data/traits/invariant_small_subunit_rrna_nucleotide.yaml
+session:
+  id: 2026-12-30T094520Z-codex-82c220
+  timestamp: '2026-12-30T09:45:20Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Proposed invariance at a small-subunit rRNA position across lineages.
+  details: Noller, Donohue and Gutell (PMID:35115361) identified invariant positions in an alignment of
+    1,961 species. Defined the trait relative to the alignment and verified the broader SO:0000334 descriptor
+    and its ancestry. Both stages passed just validate. No particular nucleotide, function or unsampled
+    lineage was assigned.

@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: record
+  slug: aauaaa_hexamer
+  path: data/traits/aauaaa_hexamer.yaml
+session:
+  id: 2026-12-30T112149Z-codex-fa37ca
+  timestamp: '2026-12-30T11:21:49Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/305
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - sequence_features
+  summary: Refined the AAUAAA descriptor to nucleotide_motif.
+  details: Rechecked the exact sequence against PMID:822353 and PMID:19032167. Verified the label, direct
+    parent SO:0001683 and ancestry of SO:0000714 under SO:0000110 in OLS. The RNA_motif and polyA_signal_sequence
+    definitions require functional evidence beyond a six-base match. Preserved the sequence-only criterion
+    and PROPOSED status.

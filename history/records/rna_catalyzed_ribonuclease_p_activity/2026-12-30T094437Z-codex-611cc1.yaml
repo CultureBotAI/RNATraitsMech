@@ -1,0 +1,21 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_catalyzed_ribonuclease_p_activity
+  path: data/traits/rna_catalyzed_ribonuclease_p_activity.yaml
+session:
+  id: 2026-12-30T094437Z-codex-611cc1
+  timestamp: '2026-12-30T09:44:37Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Proposed RNA-catalyzed ribonuclease P activity.
+  details: Verified GO:0004526 and its ancestry. Distinguished catalysis by isolated RNA (Guerrier-Takada
+    et al., PMID:6197186) from correct cleavage in RNA-alone reactions (Zahler et al., PMID:12756331).
+    Niland et al. (PMID:28694328) specify leader removal and compare RNA with the intact enzyme. Validated
+    both stages with just validate. No family-wide or in vivo assignment was made.

@@ -1,0 +1,109 @@
+id: rnatraitsmech:3b99ff20-07d4-4808-9ef6-93f5defd2c37
+name: RNA-catalyzed ribonuclease P activity
+description: An RNA with this activity cleaves a precursor tRNA where the 5′ leader meets the mature tRNA. The RNA must catalyze this cut without a protein subunit under at least one tested condition in vitro.
+description_evidence:
+  - reference: PMID:6197186
+    reference_title: The RNA moiety of ribonuclease P is the catalytic subunit of the enzyme.
+    supports: SUPPORT
+    evidence_source: IN_VITRO
+    snippet: The RNA moieties of ribonuclease P ... can cleave tRNA precursor molecules ... The RNA acts as a true catalyst under these conditions
+    explanation: Guerrier-Takada and colleagues established catalysis by isolated RNA under specific conditions. This experiment alone does not locate the cut or establish RNA sufficiency in vivo.
+  - reference: PMID:12756331
+    reference_title: Recognition of the 5' leader of pre-tRNA substrates by the active site of ribonuclease P.
+    supports: SUPPORT
+    evidence_source: IN_VITRO
+    snippet: N(-1), the substrate nucleotide immediately 5' of the cleavage site ... Compensatory mutations at N(-1) restore correct cleavage in both the RNA-alone and holoenzyme reactions
+    explanation: In the substrates Zahler and colleagues tested, compensatory changes at N(-1) restored cleavage at the correct site by both the isolated RNA and the intact enzyme.
+  - reference: PMID:28694328
+    reference_title: The contribution of the C5 protein subunit of Escherichia coli ribonuclease P to specificity for precursor tRNA is modulated by proximal 5' leader sequences.
+    supports: SUPPORT
+    evidence_source: IN_VITRO
+    snippet: RNase P is an endonuclease that removes 5' leaders from precursor tRNAs
+    explanation: This identifies the cleavage that counts for membership. Cutting elsewhere in the precursor would leave the wrong 5′ end.
+status: PROPOSED
+trait_axis: FUNCTION
+trait_category: FUNC_CATALYSIS
+synonyms:
+  - RNA-catalyzed RNase P activity
+molecular_functions:
+  - preferred_term: Cleavage of the pre-tRNA 5′ leader by RNA alone
+    term:
+      id: GO:0004526
+      label: ribonuclease P activity
+    notes: GO describes the reaction irrespective of the catalyst. This trait requires an RNA-alone assay. Activity of the intact enzyme or membership in an RNA family cannot establish that criterion.
+    evidence:
+      - reference: PMID:28694328
+        reference_title: The contribution of the C5 protein subunit of Escherichia coli ribonuclease P to specificity for precursor tRNA is modulated by proximal 5' leader sequences.
+        supports: SUPPORT
+        evidence_source: IN_VITRO
+        snippet: RNase P is an endonuclease that removes 5' leaders from precursor tRNAs ... processing by the E. coli P RNA subunit alone
+        explanation: Niland and colleagues identify the reaction in the GO definition and measure processing separately with the isolated RNA. The GO term alone does not identify the catalyst.
+      - reference: PMID:12756331
+        reference_title: Recognition of the 5' leader of pre-tRNA substrates by the active site of ribonuclease P.
+        supports: SUPPORT
+        evidence_source: IN_VITRO
+        snippet: Compensatory mutations at N(-1) restore correct cleavage in both the RNA-alone and holoenzyme reactions
+        explanation: The RNA alone can cleave at the correct site in the tested substrate. This result does not imply that every cut is correct.
+creation_date: '2026-12-30'
+updated_date: '2026-12-30'
+curation_history:
+  - timestamp: '2026-12-30T09:42:15+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: CREATE
+    description: Scaffolded with `just new-record`.
+  - timestamp: '2026-12-30T09:42:47+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Bound the reaction to GO and required separate evidence for catalytic activity of the isolated RNA.
+  - timestamp: '2026-12-30T09:43:50+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:28694328 to molecular_functions[0].
+  - timestamp: '2026-12-30T09:43:52+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:12756331 to molecular_functions[0].
+  - timestamp: '2026-12-30T09:43:54+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:6197186 to description.
+  - timestamp: '2026-12-30T09:43:56+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:12756331 to description.
+  - timestamp: '2026-12-30T09:43:59+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:28694328 to description.
+  - timestamp: '2026-12-30T09:44:25+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Proposed the activity after validating the draft and distinguishing evidence for the cleavage site from evidence for RNA catalysis.
+  - timestamp: '2026-12-30T11:21:45+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:12756331 to description.
+  - timestamp: '2026-12-30T11:21:47+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Replaced the shortened PMID:12756331 quotation with the checked excerpt that identifies compensatory mutations at N(-1) as the cause of restored cleavage. Clarified the accompanying explanation.
