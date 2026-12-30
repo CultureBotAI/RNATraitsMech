@@ -172,8 +172,10 @@ The checker also recognizes `0<i == j>0` and `0<i != j>0` when the
 operator stands alone before one unquoted operand
 ([#298](https://github.com/CultureBotAI/RNATraitsMech/issues/298)).
 A fragment such as `<i !=x>` can also be an element with an attribute
-named `!`. A matching end tag normally indicates formatting. Check
-ambiguous nested markup and mixed encodings manually.
+named `!`. For `!=` the checker looks for a preceding number or a
+single-letter variable immediately before the opening angle bracket.
+Check more complex expressions, ambiguous nesting and mixed encodings
+manually.
 
 When nested elements with attributes surround bare tags of the
 same name, the checker retains those possible words until all the

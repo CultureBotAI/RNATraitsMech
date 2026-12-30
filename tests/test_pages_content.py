@@ -212,6 +212,7 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i data-label!=y>archive</i>',
     '<i !="x">archive</i>',
     "<i !=x>archive</i>",
+    "<i><i !=x>archive</i></i>",
     "<i>arch<i !=x />ive</i>",
     "<i != 'x'>archive</i>",
     '<i data-token="==" title="!=">archive</i>',
@@ -417,6 +418,9 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("When 0<i == j>0 holds", "When 0<i == j>0 holds", True),
     ("When 0<i != j>0 holds", "When 0<i != j>0 holds", True),
+    ("When 0 <i != j>0 holds", "When 0 <i != j>0 holds", True),
+    ("When n<i != j>m holds", "When n<i != j>m holds", True),
+    ("When n<p != j>m holds", "When n<p != j>m holds", True),
     ("See <i>When 0<i == j>0</i> holds", "See When 0<i == j>0 holds", True),
     ("See <i>When 0<i != j>0</i> holds", "See When 0<i != j>0 holds", True),
     ("See <i>When 0<i <=j>0</i> holds", "See When 0<i <=j>0 holds", True),
@@ -464,3 +468,46 @@ def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator
     docs.check_public_files(site)
     write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{title}. Also {phrase}"}]}))
     rejected(site, SEARCH, "holds")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_punctuation_attribute_keeps_a_possible_inner_word(site, name):
+    set_evidence(site, {"snippet": "i note"})
+    field = "<i !=x>See <i> note</i>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("opening", ["<i>", "<i !=x>"])
+@pytest.mark.parametrize("private", ["credit", "comparison"])
+def test_comparison_and_later_credit_are_checked_independently(site, name, operator, opening, private):
+    phrase = f"When 0<i {operator} j>0 holds"
+    title = "Study of RNA folding motif"
+    field = f"{phrase}. Study of {opening}RNA folding</i> motif"
+    if opening == "<i !=x>":
+        field = f"<p>{phrase}</p><p>Study of {opening}RNA folding</i> motif</p>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    if private == "comparison":
+        set_evidence(site, {"reference_title": title, "snippet": phrase})
+        rejected(site, name, "holds")
+    else:
+        set_evidence(site, {"reference_title": title, "snippet": "RNA folding motif"})
+        docs.check_public_files(site)
+
+
+def test_article_before_punctuation_attribute_is_not_a_variable(site):
+    title = "Study of a folded RNA motif"
+    set_evidence(site, {"reference_title": title, "snippet": "folded RNA motif"})
+    field = "Study of a <i !=x>folded RNA</i> motif"
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": field}]}))
+    docs.check_public_files(site)

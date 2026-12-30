@@ -21,7 +21,7 @@ _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
-_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+_EQUALITY = re.compile(r"""<[^\s/>]+\s+(==|!=)\s*[^\s<>"'=]+\s*>""")
 _BLOCKS = {
     "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
     "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
@@ -51,6 +51,18 @@ _FLAGS = {
     "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required",
     "reversed", "selected",
 }
+
+
+def _is_equality(raw: str, left: str) -> bool:
+    """Distinguish comparison text from an attribute named '!'."""
+    match = _EQUALITY.fullmatch(raw)
+    if not match:
+        return False
+    if match[1] == "==":
+        return True
+    # For !=, look for a preceding number or an adjacent one-letter
+    # variable. In "Study of a <i !=x>title</i>", "a" is a separate word.
+    return left.rstrip()[-1:].isdecimal() or re.search(r"(?<!\w)\w\Z", left) is not None
 
 
 def _words(text: str) -> list[str]:
@@ -157,8 +169,7 @@ class _Page(HTMLParser):
             or {"badge", "access"} <= classes or "ft-request" in classes
         ):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
-        if tag in _BLOCKS:
-            self.handle_data(" ")
+        raw = self.get_starttag_text()
         self.extra.extend(value for _, value in attrs if value)
 
         # HTMLParser reads the operator in <i <= j> as an attribute named
@@ -170,13 +181,17 @@ class _Page(HTMLParser):
             or (value is not None and (name.endswith("<") or unescape(name) == "<"))
             for name, value in attrs
         )
-        raw = self.get_starttag_text()
-        equality = not self_closed and _EQUALITY.fullmatch(raw) is not None
-        if comparison or (equality and self.openings.get(tag)):
+        if not self_closed and _is_equality(raw, self.text[-1] if self.text else ""):
+            comparison = True
+        if tag in _BLOCKS:
+            self.text.append(" ")
+            if not comparison:
+                self.literal.append(" ")
+        if comparison:
             # In <i>0<i != j>0</i> the end still belongs to the outer i.
             self.literal.append(raw)
-            return
-        if self_closed:
+
+        if self_closed or comparison:
             return
 
         stack = self.openings.setdefault(tag, [])
@@ -189,9 +204,7 @@ class _Page(HTMLParser):
         if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
             opening.word = len(self.literal)
             self.literal.append(f" {tag} ")
-        elif equality or tag not in _MARKUP:
-            # A lone <i !=x> can also have an attribute named "!". Keep
-            # its literal reading only until a matching end confirms markup.
+        elif tag not in _MARKUP:
             opening.word = len(self.literal)
             self.literal.append(raw)
 
