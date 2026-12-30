@@ -207,6 +207,14 @@ def test_short_complete_quotation_still_blocks_upload(site):
     "<em>archive</em>",
     "<data>archive</data>",
     '<i title="x <= y">archive</i>',
+    '<i title="x == y">archive</i>',
+    '<i title="x != y">archive</i>',
+    '<i data-label!=y>archive</i>',
+    '<i !="x">archive</i>',
+    "<i !=x>archive</i>",
+    "<i>arch<i !=x />ive</i>",
+    "<i != 'x'>archive</i>",
+    '<i data-token="==" title="!=">archive</i>',
     '<i title="x &lt;= y">archive</i>',
     '<i data-label&lt;="y">archive</i>',
     '<i data-label&#60;="y">archive</i>',
@@ -372,6 +380,8 @@ def test_real_base_element_does_not_supply_a_word(site):
 @pytest.mark.parametrize("field", [
     "<p>When 0<p and q>1 holds</p>",
     "<p>When 0<p <= q>1 holds</p>",
+    "<p>When 0<p == q>1 holds</p>",
+    "<p>When 0<p != q>1 holds</p>",
     "<i>When 0<i and q>1 holds</i>",
     '<b class="x">When 0<b and q>1 holds</b>',
     "<li>When 0<li and q>1 holds</li>",
@@ -405,7 +415,15 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
     ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
     ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),
+    ("When 0<i == j>0 holds", "When 0<i == j>0 holds", True),
+    ("When 0<i != j>0 holds", "When 0<i != j>0 holds", True),
+    ("See <i>When 0<i == j>0</i> holds", "See When 0<i == j>0 holds", True),
+    ("See <i>When 0<i != j>0</i> holds", "See When 0<i != j>0 holds", True),
     ("See <i>When 0<i <=j>0</i> holds", "See When 0<i <=j>0 holds", True),
+    ("See <i>When 0<i ==j>0</i> holds", "See When 0<i ==j>0 holds", True),
+    ("See <i>When 0<i !=j>0</i> holds", "See When 0<i !=j>0 holds", True),
+    ("<data>archive 0<data == j>1</data>", "data archive", False),
+    ("<data>archive 0<data != j>1</data>", "data archive", False),
     ("See <i>When 0<i &lt;= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("See <i>When 0<i n<=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
     ("<data>archive 0<data <= j>1</data>", "data archive", False),
@@ -427,7 +445,22 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
         docs.check_public_files(site)
 
 
-def test_quoted_comparison_attribute_still_checked_for_source_text(site):
-    name = "guide/index.html"
-    write_page(site, name, '<i title="x <= y another independently quoted passage">credit</i>')
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["<=", "==", "!="])
+def test_quoted_comparison_attribute_still_checked_for_source_text(site, name, operator):
+    field = f'<i title="x {operator} y another independently quoted passage">credit</i>'
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
     rejected(site, name, "independently")
+
+
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator):
+    phrase = f"When 0<i {operator} j>0 holds"
+    title = f"Study of {phrase} in loops"
+    set_evidence(site, {"reference_title": title, "snippet": phrase})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": title}]}))
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{title}. Also {phrase}"}]}))
+    rejected(site, SEARCH, "holds")

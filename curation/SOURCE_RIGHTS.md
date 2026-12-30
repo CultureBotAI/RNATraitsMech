@@ -168,6 +168,13 @@ element's closing tag. A comparison in a quoted attribute remains
 part of the attribute and is checked separately
 ([#294](https://github.com/CultureBotAI/RNATraitsMech/issues/294)).
 
+The checker also recognizes `0<i == j>0` and `0<i != j>0` when the
+operator stands alone before one unquoted operand
+([#298](https://github.com/CultureBotAI/RNATraitsMech/issues/298)).
+A fragment such as `<i !=x>` can also be an element with an attribute
+named `!`. A matching end tag normally indicates formatting. Check
+ambiguous nested markup and mixed encodings manually.
+
 When nested elements with attributes surround bare tags of the
 same name, the checker retains those possible words until all the
 surrounding elements close.

@@ -19,6 +19,9 @@ from . import paths, validate
 _WINDOW = 40
 _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
+# HTMLParser drops the quotes in attribute values. Match the original text
+# so only a standalone operator followed by one unquoted operand qualifies.
+_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
 _BLOCKS = {
     "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
     "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
@@ -167,12 +170,13 @@ class _Page(HTMLParser):
             or (value is not None and (name.endswith("<") or unescape(name) == "<"))
             for name, value in attrs
         )
-        if comparison:
-            # A comparison has no end tag. In <p>0<p and q>1</p> the end
-            # still belongs to the paragraph.
-            self.literal.append(self.get_starttag_text())
-
-        if self_closed or comparison:
+        raw = self.get_starttag_text()
+        equality = not self_closed and _EQUALITY.fullmatch(raw) is not None
+        if comparison or (equality and self.openings.get(tag)):
+            # In <i>0<i != j>0</i> the end still belongs to the outer i.
+            self.literal.append(raw)
+            return
+        if self_closed:
             return
 
         stack = self.openings.setdefault(tag, [])
@@ -185,9 +189,11 @@ class _Page(HTMLParser):
         if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
             opening.word = len(self.literal)
             self.literal.append(f" {tag} ")
-        elif tag not in _MARKUP:
+        elif equality or tag not in _MARKUP:
+            # A lone <i !=x> can also have an attribute named "!". Keep
+            # its literal reading only until a matching end confirms markup.
             opening.word = len(self.literal)
-            self.literal.append(self.get_starttag_text())
+            self.literal.append(raw)
 
     def handle_endtag(self, tag):
         if stack := self.openings.get(tag):
