@@ -26,6 +26,16 @@ _BLOCKS = {
 }
 
 
+# A bare word in angle brackets can also be literal scientific text.
+# Keep a second reading for tags outside the site's normal HTML vocabulary.
+_MARKUP = _BLOCKS | {
+    "a", "abbr", "audio", "b", "bdi", "bdo", "body", "button", "cite", "code", "data", "del", "dfn",
+    "em", "head", "html", "i", "img", "input", "ins", "kbd", "label", "link", "mark", "meta", "noscript",
+    "picture", "q", "rp", "rt", "ruby", "s", "samp", "script", "select", "small", "source", "span",
+    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video", "wbr",
+}
+
+
 def _words(text: str) -> list[str]:
     text = unicodedata.normalize("NFKC", unescape(text)).casefold()
     return re.findall(r"[^\W_]+", text)
@@ -99,7 +109,13 @@ class _Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         classes = set((dict(attrs).get("class") or "").casefold().split())
         # A search field may be a literal opening tag from a code example.
-        example = self.relative == _SEARCH and self.field.strip() == self.get_starttag_text()
+        example = (
+            self.relative == _SEARCH
+            and len(attrs) == 1
+            and ((tag == "span" and classes == {"badge", "access"})
+                 or (tag == "div" and classes == {"ft-request"}))
+            and self.field.strip() == self.get_starttag_text()
+        )
         if self.relative and not example and (
             (tag == "blockquote" and self.relative.startswith("records/"))
             or {"badge", "access"} <= classes or "ft-request" in classes
@@ -110,7 +126,7 @@ class _Page(HTMLParser):
         # An inequality like n<k ... >2 can parse the intervening words
         # as valueless attributes. Keep a second reading of that text
         # without mixing unrelated formatting tags into credited titles.
-        if any(value is None for _, value in attrs):
+        if tag not in _MARKUP or any(value is None for _, value in attrs):
             self.literal.append(self.get_starttag_text())
         self.extra.extend(value for _, value in attrs if value)
 

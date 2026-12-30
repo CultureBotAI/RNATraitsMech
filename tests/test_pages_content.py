@@ -235,6 +235,25 @@ def test_short_quote_keeps_both_block_boundaries(site, html):
 def test_decoded_tag_example_in_search_has_no_review_content(site, tag):
     write_page(site, SEARCH, json.dumps({"docs": [{"text": tag}]}))
     docs.check_public_files(site)
-    populated = tag + ("cached</span>" if tag.startswith("<span") else "request</div>")
-    write_page(site, SEARCH, json.dumps({"docs": [{"text": populated}]}))
-    rejected(site, SEARCH, "cached")
+    secret, closing = ("cached", "</span>") if tag.startswith("<span") else ("request", "</div>")
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": tag + secret + closing}]}))
+    rejected(site, SEARCH, secret)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_bracketed_word_in_source_text_is_not_lost(site, name):
+    set_evidence(site, {"snippet": "private note"})
+    value = "<p>&lt;private&gt; note</p>"
+    if name == SEARCH:
+        value = json.dumps({"docs": [{"text": "<private> note"}]})
+    write_page(site, name, value)
+    rejected(site, name, "private")
+
+
+@pytest.mark.parametrize("example", [
+    '<span class="badge access" title="cached">',
+    '<div class="ft-request" data-note="request">',
+])
+def test_search_tag_with_review_attributes_is_not_a_bare_example(site, example):
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": example}]}))
+    rejected(site, SEARCH, "cached" if "cached" in example else "request")
