@@ -261,7 +261,7 @@ def workspace_snapshot(folder):
 
 def assert_private_refusal(folder, mode, reason):
     # Make an in-place rewrite of identical bytes visible even on coarse clocks.
-    for path in folder.iterdir():
+    for path in [folder, *folder.iterdir()]:
         if not path.is_symlink():
             os.utime(path, (1, 1))
     before = workspace_snapshot(folder)
@@ -270,11 +270,17 @@ def assert_private_refusal(folder, mode, reason):
     assert workspace_snapshot(folder) == before
 
 
-@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
+# Inputs must be private on both first use and replay. Only replay has an output to inspect.
+FILE_CASES = [(name, saved) for name in pilot.DIGESTS for saved in (False, True)]
+FILE_CASES.append(("occurrence.json", True))
+
+
+@pytest.mark.parametrize(("name", "saved"), FILE_CASES)
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
 @pytest.mark.parametrize("dangling", [False, True])
-def test_refuse_symlink(private_inputs, name, mode, dangling):
-    occ.run(private_inputs, apply=True)
+def test_refuse_symlink(private_inputs, name, saved, mode, dangling):
+    if saved:
+        occ.run(private_inputs, apply=True)
     path = private_inputs / name
     if dangling:
         path.unlink()
@@ -286,16 +292,17 @@ def test_refuse_symlink(private_inputs, name, mode, dangling):
 
 
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
-@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
-@pytest.mark.parametrize("permissions", [0o640, 0o604, 0o644])
-def test_refuse_readable_by_others(private_inputs, mode, name, permissions):
-    occ.run(private_inputs, apply=True)
+@pytest.mark.parametrize(("name", "saved"), FILE_CASES)
+@pytest.mark.parametrize("permissions", [0o640, 0o620, 0o610, 0o604, 0o602, 0o601, 0o644])
+def test_refuse_exposed_file(private_inputs, mode, name, saved, permissions):
+    if saved:
+        occ.run(private_inputs, apply=True)
     (private_inputs / name).chmod(permissions)
     assert_private_refusal(private_inputs, mode, "private regular file")
 
 
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
-@pytest.mark.parametrize("permissions", [0o750, 0o705, 0o755])
+@pytest.mark.parametrize("permissions", [0o740, 0o720, 0o710, 0o704, 0o702, 0o701, 0o750, 0o705, 0o755])
 @pytest.mark.parametrize("existing", [False, True])
 def test_refuse_insufficiently_private_workspace(private_inputs, mode, permissions, existing):
     if existing:
