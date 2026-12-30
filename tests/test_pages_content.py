@@ -208,6 +208,8 @@ def test_short_complete_quotation_still_blocks_upload(site):
     "<data>archive</data>",
     '<i title="x <= y">archive</i>',
     '<i title="x &lt;= y">archive</i>',
+    '<i data-label&lt;="y">archive</i>',
+    '<i data-label&#60;="y">archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
     "<rt hidden>archive</rt>",

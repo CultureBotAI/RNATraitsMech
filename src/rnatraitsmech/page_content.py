@@ -159,10 +159,12 @@ class _Page(HTMLParser):
         self.extra.extend(value for _, value in attrs if value)
 
         # HTMLParser reads the operator in <i <= j> as an attribute named
-        # "<" with value "j". A quoted value may legitimately contain "<=".
+        # "<" with value "j". It can also read n<=j as ("n<", "j").
+        # An encoded operator must stand alone. A custom name can end in
+        # "&lt;" and a quoted value can contain "<=" without being math.
         comparison = any(
             (value is None and name not in _FLAGS)
-            or (value is not None and unescape(name).endswith("<"))
+            or (value is not None and (name.endswith("<") or unescape(name) == "<"))
             for name, value in attrs
         )
         if comparison:

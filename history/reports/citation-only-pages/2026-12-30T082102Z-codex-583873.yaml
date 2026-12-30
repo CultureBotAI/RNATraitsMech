@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T082102Z-codex-583873
+  timestamp: '2026-12-30T08:21:02Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/297
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/296
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep encoded custom attribute names out of comparison text
+  details: Reproduced two false alarms with encoded name suffixes in formatted credits. Restricted decoding
+    to standalone comparison operators and kept the raw joined-operand cases. Tested in a local worktree
+    after losing the M5 connection.
