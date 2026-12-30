@@ -119,5 +119,5 @@ already exists, the writer refuses to replace it.
 The six identifiers agree. The Atlas supplies the hairpin annotation.
 The check confirms the deposited identities and positions without
 recalculating base-pair geometry. This private result remains outside
-the trait exports. [Issue #2](https://github.com/CultureBotAI/RNATraitsMech/issues/2)
-tracks review of the occurrence model before any broader import.
+the trait exports. The [family occurrence](FAMILY_OCCURRENCE.md) tests
+sequence evidence separately. Any broader import still needs review.

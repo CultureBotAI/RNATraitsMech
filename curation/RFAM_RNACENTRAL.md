@@ -95,6 +95,6 @@ On 2026-12-27 UTC the preview and both applications produced identical
 bytes on the M5. Repeating the write preserved the same file and
 modification time. Its SHA-256 was
 `0660cb13bc220a64e8004bc155f2aa5e7c3f4e48911ece13d6b6b3b2aa39b34c`.
-The comparison stays outside the class corpus and exports. Review the
-[occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2)
-before any broader import.
+The comparison stays outside the class corpus and exports. The
+[private occurrence](FAMILY_OCCURRENCE.md) replays this check and adds
+separate sequence digests and evidence for each placement.

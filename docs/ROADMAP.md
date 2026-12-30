@@ -10,7 +10,7 @@ tracks the procedures tested so far and the next sources to check.
 |---|---|---|
 | First | [Review the trait boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | A person evaluates each definition, the scope of its evidence and the ontology binding. Next, test sequence-only, activity and comparative traits before expanding the categories. |
 | First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | The [shared files](XMECH.md) are installed, and [CLAW pull request 1529](https://github.com/CultureBotAI/culturebotai-claw/pull/1529) admits the project for those files only. Each further capability needs its own decision. |
-| Before ingestion | [Model a release-specific occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | Show that an individual RNA, its family membership and a measured feature retain distinct identifiers, coordinates, evidence and source versions. Prove one dry run and one repeatable write. |
+| Before ingestion | [Model a release-specific occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | Private checks now separate sequence identity, family intervals, structural observations and measurements. A single-record replay does not qualify a source for bulk ingestion. Review each new source and coordinate system before expanding. |
 | Before release | [Review rights and supplementary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/4) | Run the [release checks](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/SOURCE_RIGHTS.md) at the candidate commit. The synthetic cell check leaves real assets subject to catalog review. Decide which outputs have clearance. |
 
 ## What stays compatible today

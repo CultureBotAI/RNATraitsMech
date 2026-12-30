@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Under [#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2), test whether the [RNAcentral sequence and Rfam interval](RFAM_RNACENTRAL.md) can retain independent evidence in a private example. Keep the RNA type question in [#62](https://github.com/CultureBotAI/RNATraitsMech/issues/62).
+**Next step** — Trace the [RNA type field in the SRPDB mapping](https://github.com/CultureBotAI/RNATraitsMech/issues/62) independently of the [verified family interval](FAMILY_OCCURRENCE.md). Preserve the original labels until their provenance is clear.
 
 **RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
 
@@ -15,7 +15,7 @@ Keep [isoform-specific cleavage](POLYA_EVIDENCE.md) unresolved for ENST000004848
 Keep the [bpRNA length discrepancy](BPRNA_LENGTH.md) open under [#123](https://github.com/CultureBotAI/RNATraitsMech/issues/123) and withhold position mappings.
 Keep [bpRNA citation fields](BPRNA_CITATION.md) unresolved under [#124](https://github.com/CultureBotAI/RNATraitsMech/issues/124).
 Keep [oRNAment V1 site mapping](ORNAMENT_ORIGINS.md) on hold under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
-Keep the pilot results private while the [occurrence model](https://github.com/CultureBotAI/RNATraitsMech/issues/2) is under review.
+Keep pilot results private under the [release review](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
 Review the proposed UNCG class before adding more Rfam motifs.
 
 ## Priorities in queue order
@@ -25,7 +25,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 1–2 | PubMed, Sequence Ontology (SO) | In use. Check quotes against the primary source and check feature labels and ancestry. |
 | 3 | Rfam motifs | [Manual lookup](RFAM_MOTIFS.md) for candidate classes. One proposal awaits human review. |
 | 4–5 | RNA 3D Motif Atlas, wwPDB archive | [One loop cross-check](ATLAS_2R8S.md) maps all six units between the two numbering systems. Count the observation once. |
-| 6–7 | Rfam families and clans, RNAcentral | [SRP family comparison](RFAM_RNACENTRAL.md) verified a 288-base family interval within a 299-base RNAcentral entry. The type field needs review. |
+| 6–7 | Rfam families and clans, RNAcentral | The [private occurrence](FAMILY_OCCURRENCE.md) retains separate evidence for the 299-base RNAcentral sequence and 288-base Rfam hit. The type field needs review. |
 | 8 | Gene Ontology | [Ribonuclease P](GO_ACTIVITY.md) qualifies a descriptor using separate evidence for RNA catalysis and cleavage position. |
 | 9 | RNA Mapping Database | [One RMDB profile](RMDB_MEASUREMENT.md) pairs four measurements with their reported errors. The [C72 comparison](RMDB_ATTRIBUTION.md) leaves the publication sample unresolved. Keep 2R8S separate. |
 | 10–12 | NAKB RNA Basepair Catalog, Ribocentre, Ribocentre-switch | [Three manual lookups](CATALOGUE_SOURCES.md) check one base pair, reuse one RNase P study and separate a ligand-bound structure from the [unresolved SAM-II assignment](SAM_II_FAMILY.md). |
@@ -69,6 +69,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [UniProtKB #213](https://github.com/CultureBotAI/RNATraitsMech/issues/213) | [UniProtKB 2026_04 and 2ERR 1.4](UNIPROT_EXAMPLE.md) connect the synthetic RNA to Q9NWB1 positions 109–196. All 183 focused tests passed after [PR #215](https://github.com/CultureBotAI/RNATraitsMech/pull/215) review. Repetition preserved the same file. | Verify the protein tested in RNAcompete under #214. |
 | 2026-12-29 | [RNAcompete #214](https://github.com/CultureBotAI/RNATraitsMech/issues/214) | [Ray workbook and UniProtKB 2026_04](RNACOMPETE_PROTEIN.md). RNCMPT00168 matches Q9NWB1 positions 69–237, sequence version 2. All 165 focused tests passed after [PR #227](https://github.com/CultureBotAI/RNATraitsMech/pull/227) review. A repeat preserved the private assessment. | Check a private example under #226 without assigning a transcript or isoform. |
 | 2026-12-29 | [RNA partner #226](https://github.com/CultureBotAI/RNATraitsMech/issues/226) | [One private observation](PARTNER_EXAMPLE.md) passed against 2ERR revision 1.4 and UniProtKB 2026_04. RNCMPT00168 passed its study checks and failed the pair test as expected. All 218 focused tests passed after [PR #234](https://github.com/CultureBotAI/RNATraitsMech/pull/234) review. A repeat preserved all 2,970 bytes. | Keep family assignment and natural occurrences separate under #2. |
+| 2026-12-30 | [Family occurrence #2](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | [RNAcentral 28.0 and Rfam 15.2](FAMILY_OCCURRENCE.md) map to different extents on ENA X01037.1. All 192 focused tests passed. Verification and a repeat preserved one private 2,272-byte occurrence. | Trace the RNA type under #62. Keep release review open under #4. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

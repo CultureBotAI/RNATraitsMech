@@ -8,9 +8,10 @@ RNA. The name P4–P6 cannot establish correspondence.
 
 The [rank 9 pilot](https://github.com/CultureBotAI/RNATraitsMech/issues/80)
 checks one 1M7 reactivity profile. It neither assigns a class or activity
-nor transfers values to another construct. The [observation model](https://github.com/CultureBotAI/RNATraitsMech/issues/2)
-and [publication attribution](https://github.com/CultureBotAI/RNATraitsMech/issues/87)
-remain open.
+nor transfers values to another construct. The [private occurrence](FAMILY_OCCURRENCE.md)
+keeps sequence evidence separate from measurements.
+[Publication attribution](https://github.com/CultureBotAI/RNATraitsMech/issues/87)
+remains open.
 
 ## Evidence and disagreement
 

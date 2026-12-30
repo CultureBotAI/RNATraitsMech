@@ -10,6 +10,7 @@ from Bio.SeqFeature import SeqFeature, SimpleLocation
 from Bio.SeqRecord import SeqRecord
 
 from scripts.adhoc import verify_family_interval as pilot
+from scripts.adhoc import verify_family_occurrence as occ
 
 # Distinct markers at the boundaries make a one-position error observable.
 NATIVE = "CCCC" + "T" + "A" * 287 + "G" * 11
@@ -127,3 +128,141 @@ def test_preserve_prior_result(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="X01037.1"):
         pilot.run(tmp_path, apply=True)
     assert path.read_text() == "other result"
+
+
+# #2, 2026-12-30 UTC. Exercise the private occurrence with the five synthetic files above.
+@pytest.fixture
+def private_inputs(tmp_path, monkeypatch):
+    folder = tmp_path / "private"
+    folder.mkdir(mode=0o700)
+    stage(folder, monkeypatch)
+    for path in folder.iterdir():
+        path.chmod(0o600)
+    legacy = pilot.run(folder)
+    monkeypatch.setattr(occ, "DIRECTORY", folder)
+    monkeypatch.setattr(occ, "COMPARISON_SHA256", hashlib.sha256(legacy.encode()).hexdigest())
+    return folder
+
+
+def test_occurrence_roles_and_replay(private_inputs, capsys):
+    folder = private_inputs
+    path = folder / "occurrence.json"
+    before = set(folder.iterdir())
+    occ.main([])
+    preview = capsys.readouterr().out
+    assert set(folder.iterdir()) == before and not path.exists()
+    assert NATIVE[5:292] not in preview
+    record = json.loads(preview)
+    normalized = NATIVE.replace("T", "U")
+    sha = pilot.DIGESTS
+    assert record == {
+        "format_version": 1,
+        "comparison_sha256": hashlib.sha256(pilot.run(folder).encode()).hexdigest(),
+        "coordinates": "one-based inclusive", "orientation": "as deposited",
+        "sequence_normalization": "uppercase ASCII with T replaced by U",
+        "ena": {
+            "accession": "X01037.1", "length": 303, "taxon": "9606",
+            "sequence_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
+            "evidence": "deposited sequence", "source_sha256": {pilot.SOURCE: sha[pilot.SOURCE]},
+            "assembly": None, "structure_chain": None,
+        },
+        "rnacentral": {
+            "release": "28.0", "urs": "URS00000478B7", "taxon": "9606",
+            "species_id": "URS00000478B7_9606", "length": 299,
+            "sequence_sha256": hashlib.sha256(normalized[4:].encode()).hexdigest(),
+            "srpdb_accession": "Homo.sapi._X01037", "evidence": "species FASTA entry and SRPDB mapping",
+            "source_sha256": {pilot.MAPPING: sha[pilot.MAPPING], pilot.SEQUENCES: sha[pilot.SEQUENCES]},
+        },
+        "family_hit": {
+            "release": "15.2", "family": "RF00017", "member": "X01037.1/5-292", "strand": "+",
+            "length": 288, "evidence": "Rfam family FASTA membership",
+            "sequence_sha256": hashlib.sha256(normalized[4:292].encode()).hexdigest(),
+            "source_sha256": {pilot.FAMILY: sha[pilot.FAMILY]},
+        },
+        "clan": {
+            "release": "15.2", "accession": "CL00003", "family_name": "Metazoa_SRP",
+            "evidence": "family name in Rfam clan table", "source_sha256": {pilot.CLANS: sha[pilot.CLANS]},
+        },
+        "placement": {
+            "evidence": "exact sequence comparison", "rnacentral_on_ena": [5, 303],
+            "rfam_on_ena": [5, 292], "rfam_on_rnacentral": [1, 288],
+            "same_extent": False, "uncovered_3prime": 11,
+        },
+        "rna_type": "unresolved",
+        "fold_evidence": {"prediction": None, "experimental_observation": None},
+    }
+    occ.main(["--apply"])
+    assert path.read_text() == preview and path.stat().st_mode & 0o777 == 0o600
+    inode, modified = path.stat().st_ino, path.stat().st_mtime_ns
+    occ.main(["--check"])
+    occ.main(["--apply"])
+    assert capsys.readouterr().out == preview * 3
+    assert path.read_text() == preview and set(folder.iterdir()) == before | {path}
+    assert (path.stat().st_ino, path.stat().st_mtime_ns) == (inode, modified)
+
+
+@pytest.mark.parametrize(("section", "key", "value"), [
+    ("rnacentral", "urs", "other"), ("rnacentral", "release", "29.0"),
+    ("rnacentral", "taxon", "10090"), ("rnacentral", "sequence_sha256", "0" * 64),
+    ("ena", "accession", "X01037.2"), ("ena", "assembly", "inferred"),
+    ("ena", "structure_chain", "A"), ("family_hit", "family", "CL00003"),
+    ("family_hit", "release", "15.0"), ("family_hit", "strand", "-"),
+    ("family_hit", "evidence", "experimental structure"), ("family_hit", "source_sha256", {}),
+    ("placement", "rfam_on_ena", [1, 288]), ("placement", "rfam_on_rnacentral", [5, 292]),
+    ("placement", "same_extent", True), ("placement", "same_extent", 0),
+    ("fold_evidence", "prediction", "inferred"), ("fold_evidence", "experimental_observation", "2ERR"),
+    (None, "coordinates", "zero-based"), (None, "rna_type", "circRNA"), (None, "trait", "assigned"),
+])
+def test_unsupported_occurrence_claim(private_inputs, section, key, value):
+    path = private_inputs / "occurrence.json"
+    data = occ.run(private_inputs, apply=True)
+    (data if section is None else data[section])[key] = value
+    changed = occ.encode(data)
+    path.write_bytes(changed)
+    with pytest.raises(ValueError, match="differs"):
+        occ.main(["--check"])
+    with pytest.raises(ValueError, match="conflicting"):
+        occ.main(["--apply"])
+    assert path.read_bytes() == changed
+
+
+@pytest.mark.parametrize("name", list(pilot.DIGESTS))
+def test_check_requires_intact_sources(private_inputs, name):
+    path = private_inputs / "occurrence.json"
+    occ.run(private_inputs, apply=True)
+    original = path.read_bytes()
+    (private_inputs / name).write_bytes(b"new bytes")
+    with pytest.raises(ValueError, match="SHA-256"):
+        occ.main(["--check"])
+    assert path.read_bytes() == original
+
+
+def test_reject_requalified_source_before_save(private_inputs, monkeypatch):
+    stage(private_inputs, monkeypatch, central=CENTRAL.replace("test description", "new label"))
+    with pytest.raises(ValueError, match="original family comparison"):
+        occ.main(["--apply"])
+    assert not (private_inputs / "occurrence.json").exists()
+
+
+@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
+def test_refuse_symlink(private_inputs, name):
+    path = private_inputs / name
+    path.unlink(missing_ok=True)
+    path.symlink_to(private_inputs / "missing")
+    with pytest.raises(ValueError, match="private regular file"):
+        occ.main(["--apply"])
+    assert not (private_inputs / "missing").exists()
+
+
+def test_check_cannot_create_or_repair(private_inputs):
+    with pytest.raises(FileNotFoundError):
+        occ.main(["--check"])
+    for args in (["--apply", "--check"], ["--app"]):
+        with pytest.raises(SystemExit):
+            occ.main(args)
+    with pytest.raises(ValueError, match="either"):
+        occ.run(private_inputs, apply=True, check=True)
+    private_inputs.chmod(0o755)
+    with pytest.raises(ValueError, match="private staging"):
+        occ.main(["--apply"])
+    assert not (private_inputs / "occurrence.json").exists()

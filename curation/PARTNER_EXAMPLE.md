@@ -50,8 +50,8 @@ from the evidence supporting the pair.
 
 This check validates a single reviewed observation. It cannot establish
 individual residue contacts, occupancy in cells, family membership or
-a reusable trait. Keep natural occurrences and family identity under
-[#2](https://github.com/CultureBotAI/RNATraitsMech/issues/2). The
+a reusable trait. The [family occurrence](FAMILY_OCCURRENCE.md) checks
+sequence and family identity for a different RNA. The
 [reuse limits](SOURCE_RIGHTS.md) and release review under
 [#4](https://github.com/CultureBotAI/RNATraitsMech/issues/4) still apply.
 
