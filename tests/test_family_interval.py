@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import os
 
 import pytest
 from Bio.Seq import Seq
@@ -244,52 +245,63 @@ def test_reject_requalified_source_before_save(private_inputs, monkeypatch):
     assert not (private_inputs / "occurrence.json").exists()
 
 
+def workspace_snapshot(folder):
+    """Compare file identity and contents without following links or counting reads."""
+    snapshot = {}
+    for path in [folder, *folder.iterdir()]:
+        info = path.lstat()
+        payload = None
+        if path.is_symlink():
+            payload = path.readlink()
+        elif path.is_file():
+            payload = path.read_bytes()
+        snapshot[path] = (info.st_ino, info.st_mode, info.st_mtime_ns, info.st_ctime_ns, payload)
+    return snapshot
+
+
+def assert_private_refusal(folder, mode, reason):
+    # Make an in-place rewrite of identical bytes visible even on coarse clocks.
+    for path in folder.iterdir():
+        if not path.is_symlink():
+            os.utime(path, (1, 1))
+    before = workspace_snapshot(folder)
+    with pytest.raises(ValueError, match=reason):
+        occ.main([mode])
+    assert workspace_snapshot(folder) == before
+
+
 @pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
-def test_refuse_dangling_symlink(private_inputs, name, mode):
+@pytest.mark.parametrize("dangling", [False, True])
+def test_refuse_symlink(private_inputs, name, mode, dangling):
     occ.run(private_inputs, apply=True)
     path = private_inputs / name
-    path.unlink()
-    path.symlink_to(private_inputs / "missing")
-    with pytest.raises(ValueError, match="private regular file"):
-        occ.main([mode])
-    assert path.is_symlink() and not (private_inputs / "missing").exists()
-
-
-@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
-@pytest.mark.parametrize("mode", ["--apply", "--check"])
-def test_refuse_symlink(private_inputs, name, mode):
-    occ.run(private_inputs, apply=True)
-    path = private_inputs / name
-    original = path.read_bytes()
-    target = path.rename(private_inputs / "valid")
-    path.symlink_to(target)
-    with pytest.raises(ValueError, match="private regular file"):
-        occ.main([mode])
-    assert path.is_symlink() and target.read_bytes() == original
+    if dangling:
+        path.unlink()
+        path.symlink_to(private_inputs / "missing")
+    else:
+        target = path.rename(private_inputs / "valid")
+        path.symlink_to(target)
+    assert_private_refusal(private_inputs, mode, "private regular file")
 
 
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
 @pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
-def test_refuse_readable_by_others(private_inputs, mode, name):
+@pytest.mark.parametrize("permissions", [0o640, 0o604, 0o644])
+def test_refuse_readable_by_others(private_inputs, mode, name, permissions):
     occ.run(private_inputs, apply=True)
-    path = private_inputs / name
-    original = path.read_bytes()
-    path.chmod(0o644)
-    with pytest.raises(ValueError, match="private regular file"):
-        occ.main([mode])
-    assert path.read_bytes() == original
+    (private_inputs / name).chmod(permissions)
+    assert_private_refusal(private_inputs, mode, "private regular file")
 
 
 @pytest.mark.parametrize("mode", ["--apply", "--check"])
-def test_refuse_insufficiently_private_workspace(private_inputs, mode):
-    occ.run(private_inputs, apply=True)
-    path = private_inputs / "occurrence.json"
-    original = path.read_bytes()
-    private_inputs.chmod(0o755)
-    with pytest.raises(ValueError, match="private staging"):
-        occ.main([mode])
-    assert path.read_bytes() == original
+@pytest.mark.parametrize("permissions", [0o750, 0o705, 0o755])
+@pytest.mark.parametrize("existing", [False, True])
+def test_refuse_insufficiently_private_workspace(private_inputs, mode, permissions, existing):
+    if existing:
+        occ.run(private_inputs, apply=True)
+    private_inputs.chmod(permissions)
+    assert_private_refusal(private_inputs, mode, "private staging")
 
 
 def test_check_cannot_create_or_repair(private_inputs):
@@ -300,7 +312,4 @@ def test_check_cannot_create_or_repair(private_inputs):
             occ.main(args)
     with pytest.raises(ValueError, match="either"):
         occ.run(private_inputs, apply=True, check=True)
-    private_inputs.chmod(0o755)
-    with pytest.raises(ValueError, match="private staging"):
-        occ.main(["--apply"])
     assert not (private_inputs / "occurrence.json").exists()
