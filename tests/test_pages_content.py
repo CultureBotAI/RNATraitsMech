@@ -206,6 +206,9 @@ def test_short_complete_quotation_still_blocks_upload(site):
 @pytest.mark.parametrize("formatted", [
     "<em>archive</em>",
     "<data>archive</data>",
+    "<output>archive</output>",
+    "<data hidden>archive</data>",
+    "<rt hidden>archive</rt>",
     "&lt;data&gt;archive&lt;/data&gt;",
     '<b class="title">archive</b>',
     "&lt;em&gt;archive&lt;/em&gt;",
@@ -309,9 +312,9 @@ def test_html_and_search_interpret_the_same_unclosed_tag_in_context(site):
 
 
 @pytest.mark.parametrize("field", [
-    "<br> note", "<input> note", "<track> note", "<p> note", "<li> note", "<option> note",
+    "<br> note", "<input> note", "<p> note", "<li> note",
 ])
-def test_void_and_optional_end_tags_do_not_add_words(site, field):
+def test_standalone_site_tags_do_not_add_words(site, field):
     set_evidence(site, {"snippet": field})
     write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
     docs.check_public_files(site)
@@ -324,3 +327,27 @@ def test_credited_data_title_does_not_exempt_a_second_literal_occurrence(site):
     docs.check_public_files(site)
     write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{credit}. Also <data> note"}]}))
     rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("word", ["base", "track", "option"])
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_standalone_names_outside_site_vocabulary_keep_literal_reading(site, word, name):
+    set_evidence(site, {"snippet": f"{word} pair"})
+    field = f"<p>&lt;{word}&gt; pair</p>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": f"<{word}> pair"}]})
+    write_page(site, name, field)
+    rejected(site, name, "pair")
+
+
+@pytest.mark.parametrize("field", ["<output>private note</output>", "<data hidden>private note</data>"])
+def test_paired_elements_still_expose_their_content(site, field):
+    set_evidence(site, {"snippet": "private note"})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    rejected(site, SEARCH, "note")
+
+
+def test_real_base_element_does_not_supply_a_word(site):
+    set_evidence(site, {"snippet": "base pair"})
+    write_page(site, "guide/index.html", '<base href="https://example.org/">pair')
+    docs.check_public_files(site)

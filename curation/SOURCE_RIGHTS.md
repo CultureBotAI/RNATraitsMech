@@ -157,9 +157,10 @@ In search fields and decoded text, the checker also reads an unmatched
 bare opening tag such as `<data>` as a possible word
 ([#282](https://github.com/CultureBotAI/RNATraitsMech/issues/282)).
 It treats paired tags such as `<data>archive</data>` as formatting.
-Void elements such as `<br>` and elements with optional end tags such
-as `<li>` can stand alone in HTML. Inspect those names manually when
-they occur as literal words.
+Common standalone tags in this site, including `<br>` and `<li>`,
+stay markup. Inspect those names manually when they occur as words.
+Other names such as `<base>` keep their literal reading in search and
+decoded text, even if HTML allows them to stand alone.
 
 Shorter fragments, uncached passages, paraphrases and material in images
 still need human inspection under

@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T052215Z-codex-a16bf5
+  timestamp: '2026-12-30T05:22:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/284
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/285
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/283
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep standalone words and paired citation formatting distinct
+  details: Reproduced six missed literal words and three rejected citation titles during review of PR
+    283. Restored detection of base, track and option in decoded text. Checked that paired elements preserve
+    full credits and that their contents remain subject to inspection.

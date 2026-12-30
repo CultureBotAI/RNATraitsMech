@@ -26,13 +26,14 @@ _BLOCKS = {
 }
 
 
-# Missing end tags are normal for these elements, even in well-formed fragments.
-_NO_REQUIRED_END = {
-    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
-    "track", "wbr", "html", "head", "body", "li", "dt", "dd", "p", "rt", "rp", "optgroup", "option",
-    "colgroup", "thead", "tbody", "tfoot", "tr", "td", "th",
+# These site elements often appear without an end tag. Keep the set narrow:
+# <base> pair, for instance, is a plausible phrase in decoded scientific text.
+_STANDALONE = {
+    "br", "hr", "img", "input", "link", "meta", "source", "wbr", "html", "head", "body", "li",
+    "dt", "dd", "p", "rt", "rp", "thead", "tbody", "tfoot", "tr", "td", "th",
 }
-_MARKUP = _BLOCKS | _NO_REQUIRED_END | {
+_MARKUP = _BLOCKS | _STANDALONE | {
+    "area", "base", "col", "embed", "param", "track", "optgroup", "option", "colgroup", "output",
     "a", "abbr", "audio", "b", "bdi", "bdo", "button", "cite", "code", "data", "del", "dfn",
     "em", "i", "ins", "kbd", "label", "mark", "noscript",
     "picture", "q", "ruby", "s", "samp", "script", "select", "small", "span",
@@ -134,18 +135,19 @@ class _Page(HTMLParser):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
         if tag in _BLOCKS:
             self.handle_data(" ")
-        if self.ambiguous and tag in _MARKUP and tag not in _NO_REQUIRED_END:
-            # A bare <data> could be a word in a search field or decoded text.
-            # Reserve its place until we know whether it has a matching end.
-            # Attributed elements still count for nesting of the same name.
-            self.openings.setdefault(tag, []).append(None if attrs else len(self.literal))
-            if not attrs:
-                self.literal.append(f" {tag} ")
-        # An inequality like n<k ... >2 can parse the intervening words
-        # as valueless attributes. Keep a second reading of that text
-        # without mixing unrelated formatting tags into credited titles.
-        if tag not in _MARKUP or any(value is None for _, value in attrs):
-            self.literal.append(self.get_starttag_text())
+        # Keep a possible literal word until a matching end tag establishes
+        # formatting. For inequalities like n<k ... >2 the parser may see
+        # valueless attributes, so preserve the whole unmatched expression.
+        candidate = ""
+        if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
+            candidate = f" {tag} "
+        elif tag not in _MARKUP or any(value is None for _, value in attrs):
+            candidate = self.get_starttag_text()
+        # Track every opening so an inner element cannot close an outer
+        # candidate, even when an attribute or optional end tag is involved.
+        self.openings.setdefault(tag, []).append(len(self.literal) if candidate else None)
+        if candidate:
+            self.literal.append(candidate)
         self.extra.extend(value for _, value in attrs if value)
 
     def handle_endtag(self, tag):
