@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T054249Z-codex-ef8b8e
+  timestamp: '2026-12-30T05:42:49Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/288
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/289
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/290
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/283
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep comparisons separate and defer sibling words until wrappers close
+  details: Reproduced ten missed passages or incorrect rejections across search and decoded HTML. Kept
+    comparisons and explicit self-closing tags off the open-element stack. Shared pending words across
+    attributed wrappers of the same name. Verified balanced controls and both sibling orders.

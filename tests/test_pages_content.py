@@ -300,6 +300,8 @@ def test_literal_search_words_include_html_text_elements(site, tag):
     '<data value="x">note</data>',
     "<data><data>note</data></data>",
     '<data value="x">See <data> note</data></data>',
+    '<data value="x">See <data> note</data> <data>after</data></data>',
+    '<data value="a"><data value="b">See <data> note</data></data></data>',
     '<data hidden>See <data> note</data></data>',
     "<data/> note",
     '<data value="x"><data/> note',
@@ -390,3 +392,25 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
         field = field.replace("<", "&lt;").replace(">", "&gt;")
     write_page(site, name, field)
     rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("field, snippet, reject", [
+    ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
+    ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
+    ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
+    ("<data>archive 0<data and q>1</data>", "data archive", False),
+    ('<data value="x"><data>archive</data> 0<data and q>1</data>', "data archive", False),
+    ("<data>archive 0<data and q/>1</data>", "data archive", False),
+])
+def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name, field, snippet, reject):
+    set_evidence(site, {"snippet": snippet})
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    if reject:
+        rejected(site, name, snippet)
+    else:
+        docs.check_public_files(site)

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import unicodedata
 from collections.abc import Iterator
-from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
 from itertools import accumulate
@@ -109,12 +109,12 @@ def _private_text(titles: set[str]) -> Iterator[str]:
             yield from _cached_passages(path)
 
 
-@dataclass
+@dataclasses.dataclass
 class _Opening:
     """Positions in the literal reading, retained until a matching close."""
 
     word: int | None = None
-    pending_child: int | None = None
+    pending_children: list[int] = dataclasses.field(default_factory=list)
 
 
 class _Page(HTMLParser):
@@ -135,7 +135,11 @@ class _Page(HTMLParser):
             self.CDATA_CONTENT_ELEMENTS = ()
             self.RCDATA_CONTENT_ELEMENTS = ()
 
-    def handle_starttag(self, tag, attrs):
+    def handle_startendtag(self, tag, attrs):
+        # Inspect attributes without consuming an enclosing element's end.
+        self.handle_starttag(tag, attrs, self_closed=True)
+
+    def handle_starttag(self, tag, attrs, *, self_closed=False):
         classes = set((dict(attrs).get("class") or "").casefold().split())
         # A search field may be a literal opening tag from a code example.
         example = (
@@ -154,17 +158,23 @@ class _Page(HTMLParser):
             self.handle_data(" ")
         self.extra.extend(value for _, value in attrs if value)
 
+        comparison = any(value is None and name not in _FLAGS for name, value in attrs)
+        if comparison:
+            # A comparison has no end tag. In <p>0<p and q>1</p> the end
+            # still belongs to the paragraph.
+            self.literal.append(self.get_starttag_text())
+
+        if self_closed or comparison:
+            return
+
         stack = self.openings.setdefault(tag, [])
         opening = _Opening()
+        if self.ambiguous and stack and stack[-1].word is None:
+            # Nested wrappers share one list, so each possible word is
+            # recorded and cleared once, regardless of the nesting depth.
+            opening.pending_children = stack[-1].pending_children
         stack.append(opening)
-        if any(value is None and name not in _FLAGS for name, value in attrs):
-            # In <p>0<p and q>1</p>, the paragraph end cannot erase the
-            # comparison. Preserve it independently of the element stack.
-            self.literal.append(self.get_starttag_text())
-        elif self.get_starttag_text().endswith("/>"):
-            # An explicit self-close cannot consume a parent's end tag.
-            return
-        elif not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
+        if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
             opening.word = len(self.literal)
             self.literal.append(f" {tag} ")
         elif tag not in _MARKUP:
@@ -174,19 +184,17 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag):
         if stack := self.openings.get(tag):
             opening = stack.pop()
-            if opening.pending_child is not None:
-                self.literal[opening.pending_child] = ""
-            if opening.word is not None:
-                # In <data class="x">See <data> note</data>, the only end
-                # tag might belong to the outer element. Keep the last bare
-                # child until a second end tag confirms the nesting.
-                if self.ambiguous and stack and stack[-1].word is None:
-                    parent = stack[-1]
-                    if parent.pending_child is not None:
-                        self.literal[parent.pending_child] = ""
-                    parent.pending_child = opening.word
-                else:
+            # In <data class="x">See <data> note</data>, the end tag
+            # might belong to the outer wrapper. Defer all sibling words
+            # until the last same-name wrapper has a matching end.
+            if self.ambiguous and stack and stack[-1].word is None:
+                if opening.word is not None:
+                    stack[-1].pending_children.append(opening.word)
+            else:
+                if opening.word is not None:
                     self.literal[opening.word] = ""
+                for slot in opening.pending_children:
+                    self.literal[slot] = ""
         if tag in _BLOCKS:
             self.handle_data(" ")
 

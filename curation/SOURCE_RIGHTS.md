@@ -163,9 +163,10 @@ Other names such as `<base>` keep their literal reading in search and
 decoded text, even if HTML allows them to stand alone.
 
 A comparison such as `0<p and q>1` can look like an opening tag.
-The checker keeps that text even inside a paragraph. When an element
-with attributes encloses a bare tag of the same name and only one
-closing tag follows, it also checks the inner name as a possible word.
+The checker keeps that text without consuming the paragraph's closing
+tag. When nested elements with attributes surround bare tags of the
+same name, the checker retains those possible words until all the
+surrounding elements close.
 
 Shorter fragments, uncached passages, paraphrases and material in images
 still need human inspection under
