@@ -298,6 +298,10 @@ verify-family-interval *args:
 verify-family-occurrence *args:
     uv run python -m scripts.adhoc.verify_family_occurrence "$@"
 
+# Compare one species-level RNA type with accession fields across RNAcentral mappings.
+verify-srpdb-type:
+    uv run python -m scripts.adhoc.verify_srpdb_type
+
 # Check one GO activity against pinned private primary evidence. Dry-run unless --apply.
 verify-go-activity *args:
     uv run python -m scripts.adhoc.verify_go_activity "$@"

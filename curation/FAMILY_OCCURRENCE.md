@@ -54,8 +54,9 @@ the complete [earlier comparison](RFAM_RNACENTRAL.md) to this check.
   for a different RNA. The [RMDB check](RMDB_MEASUREMENT.md) keeps
   measurements on the assayed construct. Neither can supply experimental
   evidence for this occurrence.
-- The [conflicting labels](RFAM_RNACENTRAL.md#unresolved-annotation)
-  remain unresolved under [#62](https://github.com/CultureBotAI/RNATraitsMech/issues/62).
+- The [RNAcentral type field](SRPDB_TYPE.md) is shared across the four
+  checked accession links. Its determining inputs remain open under
+  [#252](https://github.com/CultureBotAI/RNATraitsMech/issues/252).
   The occurrence assigns no topology, function, locus or trait class.
 
 ## Reproduce the private check
