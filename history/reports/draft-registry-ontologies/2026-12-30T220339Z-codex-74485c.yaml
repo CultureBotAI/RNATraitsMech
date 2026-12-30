@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: draft-registry-ontologies
+  path: registry/rnatraitsmech.md
+session:
+  id: 2026-12-30T220339Z-codex-74485c
+  timestamp: '2026-12-30T22:03:39Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/321
+events:
+- type: EDIT
+  outcome: changed
+  summary: Align the draft and source credits with seven proposed RNA traits
+  details: Checked six descriptor bindings and 23 evidence items across seven records. Added GO alongside
+    SO, distinguished vocabulary use from primary evidence and updated the six additional publication
+    credits. Matched the declared prefixes to the bound terms and retained the publication hold.

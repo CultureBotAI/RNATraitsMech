@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from rnatraitsmech import croissant
+from rnatraitsmech import croissant, validate
 from scripts.adhoc import check_release as release
 
 
@@ -30,6 +30,40 @@ def test_revision_and_private_inputs(tmp_path):
         release.check_checkout(tmp_path, head)
     with pytest.raises(ValueError, match="Private input"):
         release.check_inputs(tmp_path)
+
+
+def test_registry_credits_the_bound_vocabularies():
+    entry = croissant.registry_entry()
+    sources = croissant.registry_sources(entry)
+    used = {item["prov:label"]: item for item in sources["prov:used"]}
+    assert used["Gene Ontology"]["@id"] == "https://geneontology.org/"
+    assert "Gene Ontology Consortium" in used["Gene Ontology"]["description"]
+    assert used["Sequence Ontology"]["@id"] == "https://www.sequenceontology.org/"
+    assert "Rfam" in used
+    primary = {item["prov:label"] for item in sources["prov:hadPrimarySource"]}
+    assert "PubMed" in primary
+    assert not primary.intersection({"Gene Ontology", "Sequence Ontology"})
+
+
+def test_registry_matches_record_bindings():
+    records = {path: validate.load(path) for path in validate.iter_records()}
+    release.check_ontologies(croissant.registry_entry(), records)
+
+
+def test_registry_uses_only_bound_descriptor_prefixes(example):
+    record = next(iter(example.values()))
+    record.update({
+        "description_evidence": [{"reference": "PMID:123"}],
+        "mappings": [{"object_id": "Rfam:RM00029"}],
+        "sequence_features": [{"preferred_term": "unbound"}, {"term": {"id": "SO:0000714"}}],
+    })
+    release.check_ontologies({"ontologies": ["SO"]}, example)
+    record["molecular_functions"] = [{"term": {"id": "GO:0004526"}}]
+    release.check_ontologies({"ontologies": ["SO", "GO"]}, example)
+    release.check_ontologies({"ontologies": ["GO", "SO"]}, example)
+    for declared in (["SO"], ["GO"], ["SO", "GO", "PMID"], ["SO", "GO", "SO"], [], None):
+        with pytest.raises(ValueError, match="ontology"):
+            release.check_ontologies({"ontologies": declared}, example)
 
 
 def test_registry_drift():

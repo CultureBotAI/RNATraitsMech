@@ -9,8 +9,8 @@ The checks below run locally. They grant no publication permission.
 ## Current attribution review
 
 Updated 2026-12-30 UTC for [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
-Recheck this inventory against the candidate revision. The four proposed
-traits use 13 evidence items from five articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
+Recheck this inventory against the candidate revision. The seven proposed
+traits use 23 evidence items from 11 articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
 do not settle reuse of individual articles. Retain the title, authors,
 identifier and source link for each quotation.
 
@@ -21,11 +21,25 @@ identifier and source link for each quotation.
 | Tetraloop definition, descriptors and fold limits, PMID:28673616 | [Bottaro and Lindorff-Larsen (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/) | [Publisher terms](https://www.sciencedirect.com/science/article/pii/S0006349517306331) need review for this use. Hold excerpts and supporting PDFs. |
 | RNA Z-turn and the limits of GNRA and UNCG fold assignments, PMID:27999116 | [D’Ascenzo, Leonarski, Vicens and Auffinger (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/) | Article marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Include credit, source, license and a note of omissions or edits. Check each separate asset. |
 | UNCG definition and descriptor, PMID:24079463 | [Stancik and Brauns (2013)](https://doi.org/10.1021/jp408496z) | [American Chemical Society copyright notice](https://pubmed.ncbi.nlm.nih.gov/24079463/). Hold excerpts pending clearance. |
+| AAUAAA sequence, PMID:822353 | [Proudfoot and Brownlee (1976)](https://pubmed.ncbi.nlm.nih.gov/822353/) | Hold the excerpt pending reuse review. |
+| AAUAAA and its variants, PMID:19032167 | [Kamasawa and Horiuchi (2008)](https://pubmed.ncbi.nlm.nih.gov/19032167/) | Hold the excerpts pending reuse review. |
+| Invariant small-subunit rRNA positions, PMID:35115361 | [Noller, Donohue and Gutell (2022)](https://pubmed.ncbi.nlm.nih.gov/35115361/) | Hold the excerpts pending reuse review. |
+| RNase P catalysis by isolated RNA, PMID:6197186 | [Guerrier-Takada, Gardiner, Marsh, Pace and Altman (1983)](https://pubmed.ncbi.nlm.nih.gov/6197186/) | Keep the abstract excerpt under the [existing hold](GO_ACTIVITY.md). |
+| RNase P cleavage position, PMID:12756331 | [Zahler, Christian and Harris (2003)](https://pubmed.ncbi.nlm.nih.gov/12756331/) | Hold the excerpts pending reuse review. |
+| RNase P reaction and substrate recognition, PMID:28694328 | [Niland, Anderson, Jankowsky and Harris (2017)](https://pubmed.ncbi.nlm.nih.gov/28694328/) | Hold the excerpts pending reuse review. |
 
 Credit the [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
-for SO:0001008 and its label under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-RNATraitsMech uses this term as a [related feature](RFAM_MOTIFS.md#tetraloop-criteria).
+for SO:0001008, SO:0000714 and SO:0000334 and their labels under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+RNATraitsMech uses SO:0001008 as a [related feature](RFAM_MOTIFS.md#tetraloop-criteria).
 The local proposals allow hydrogen bonds within the loop.
+
+Credit the [Gene Ontology Consortium](https://geneontology.org/docs/go-citation-policy/)
+for GO:0004526 and its label under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The RNase P proposal uses the term for the reaction. Its evidence for RNA
+catalysis comes from the experiments cited in the record. The dated
+[GO source pilot](GO_ACTIVITY.md#check-the-ontology) is a separate assessment.
+
 [Rfam 15.2](https://rfam.org/downloads) supplied the [RM00029](https://rfam.org/motif/RM00029)
 candidate accession under CC0. Exclude imported Wikipedia text. Cite the
 paper for the class definition. [Project licensing](../LICENSE-data.md)

@@ -59,6 +59,21 @@ def rebuild(root: Path) -> None:
     subprocess.run(["just", "qc"], cwd=root, check=True)
 
 
+def check_ontologies(entry: dict, records: dict[Path, dict]) -> None:
+    """#321, 2026-12-30. Compare the draft to the validated records' descriptor bindings."""
+    bound = {
+        descriptor["term"]["id"].partition(":")[0]
+        for record in records.values()
+        for slot in ("sequence_features", "molecular_functions")
+        for descriptor in record.get(slot) or []
+        if descriptor.get("term")
+    }
+    declared = entry.get("ontologies", [])
+    require(isinstance(declared, list) and all(isinstance(p, str) for p in declared)
+            and sorted(declared) == sorted(bound),
+            f"Registry ontology prefixes differ: expected {sorted(bound)}, found {declared}")
+
+
 def check_registry(entry: dict, count: int) -> None:
     require(entry["record_count"] == count, "Registry record count differs")
     require(entry["record_count_source"] == {"path": "data/traits", "pattern": "*.yaml"},
@@ -156,7 +171,9 @@ def main() -> None:
     rebuild(REPO_ROOT)
     records = {p: validate.load(p) for p in validate.iter_records()}
     require(bool(records), "Empty corpus")
-    check_registry(croissant.registry_entry(), len(records))
+    entry = croissant.registry_entry()
+    check_registry(entry, len(records))
+    check_ontologies(entry, records)
     validate_draft(args.registry, args.revision)
     check_pages(REPO_ROOT / "site", records)
     files = {item["file"] for item in export.downloads(export.settings())}

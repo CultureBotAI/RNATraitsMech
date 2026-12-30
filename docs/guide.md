@@ -54,6 +54,23 @@ nucleotides in the hairpin loop even when they form hydrogen bonds with
 one another. We use the SO term as a related feature and
 [explain the difference](DOMAIN.md#tetraloop-terminology).
 
+Two other Sequence Ontology terms describe broader features.
+The [AAUAAA hexamer](records/records/aauaaa_hexamer.html) uses
+[`nucleotide_motif` (SO:0000714)](https://bioregistry.io/SO:0000714).
+The [small-subunit rRNA proposal](records/records/invariant_small_subunit_rrna_nucleotide.html)
+uses [`nc_conserved_region` (SO:0000334)](https://bioregistry.io/SO:0000334)
+and requires the same nucleotide in one column of a specified alignment.
+
+The [Gene Ontology Consortium](https://geneontology.org/docs/go-citation-policy/)
+provides [ribonuclease P activity (GO:0004526)](https://bioregistry.io/GO:0004526)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The term describes the reaction. The [RNA activity proposal](records/records/rna_catalyzed_ribonuclease_p_activity.html)
+also requires experimental evidence that RNA alone catalyzes the reaction
+under a tested condition in vitro.
+The term [comparison](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/GO_ACTIVITY.md#check-the-ontology)
+used the 2026-08-05 GO release. The record’s cached label check used
+OLS, which did not record a release identifier in the cache.
+
 [Rfam 15.2](https://rfam.org/downloads) supplied the candidate motif
 [RM00029](https://rfam.org/motif/RM00029) under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
