@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T050823Z-codex-bcf313
+  timestamp: '2026-12-30T05:08:23Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/282
+events:
+- type: EDIT
+  outcome: changed
+  summary: Distinguish bracketed words from matched markup
+  details: Reproduced a missed synthetic passage in decoded HTML and search fields. Checked paired tags,
+    nested elements, credited titles and words with the same names as HTML elements. Kept manual inspection
+    and the release hold under issue 4.

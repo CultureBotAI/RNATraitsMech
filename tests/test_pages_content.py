@@ -205,6 +205,14 @@ def test_short_complete_quotation_still_blocks_upload(site):
 
 @pytest.mark.parametrize("formatted", [
     "<em>archive</em>",
+    "<data>archive</data>",
+    "<output>archive</output>",
+    "<data hidden>archive</data>",
+    "<rt hidden>archive</rt>",
+    '<data value="x"><data>archive</data></data>',
+    '<data value="x"><data>arch</data><data>ive</data></data>',
+    "<data hidden><data>archive</data></data>",
+    "&lt;data&gt;archive&lt;/data&gt;",
     '<b class="title">archive</b>',
     "&lt;em&gt;archive&lt;/em&gt;",
 ])
@@ -257,3 +265,152 @@ def test_bracketed_word_in_source_text_is_not_lost(site, name):
 def test_search_tag_with_review_attributes_is_not_a_bare_example(site, example):
     write_page(site, SEARCH, json.dumps({"docs": [{"text": example}]}))
     rejected(site, SEARCH, "cached" if "cached" in example else "request")
+
+
+@pytest.mark.parametrize("name, field", [
+    ("guide/index.html", "<p>&lt;data&gt; note</p>"),
+    ("guide/index.html", '<a title="&lt;data&gt; note">credit</a>'),
+    ("guide/index.html", "<p>&#60;DATA&#62; n<em>o</em>te</p>"),
+    (SEARCH, "<data> note"),
+    (SEARCH, "&lt;data&gt; note"),
+    (SEARCH, "Before <data> note <data>after</data>"),
+    (SEARCH, '<data> note <data value="x">after</data>'),
+    (SEARCH, "<data>before</data> <data> note"),
+    (SEARCH, '<data value="x">See <data> note</data>'),
+    (SEARCH, '<data value="x"><data>intro</data> See <data> note</data>'),
+    (SEARCH, "&lt;data value='x'&gt;See &lt;data&gt; note&lt;/data&gt;"),
+])
+def test_unmatched_html_name_can_be_source_text(site, name, field):
+    set_evidence(site, {"snippet": "data note"})
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("tag", ["em", "time", "script", "style", "title", "textarea"])
+def test_literal_search_words_include_html_text_elements(site, tag):
+    set_evidence(site, {"snippet": f"{tag} note"})
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": f"<{tag}> note"}]}))
+    rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("field", [
+    "<data>note</data>",
+    '<data value="x">note</data>',
+    "<data><data>note</data></data>",
+    '<data value="x">See <data> note</data></data>',
+    '<data value="x">See <data> note</data> <data>after</data></data>',
+    '<data value="a"><data value="b">See <data> note</data></data></data>',
+    '<data hidden>See <data> note</data></data>',
+    "<data/> note",
+    '<data value="x"><data/> note',
+    "&lt;data&gt;note&lt;/data&gt;",
+])
+def test_matched_elements_do_not_contribute_tag_names(site, field):
+    set_evidence(site, {"snippet": "data note"})
+    write_page(site, "guide/index.html", field)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    docs.check_public_files(site)
+
+
+def test_html_and_search_interpret_the_same_unclosed_tag_in_context(site):
+    set_evidence(site, {"snippet": "data note"})
+    write_page(site, "guide/index.html", "<data> note")
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": "<data> note"}]}))
+    rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("field", [
+    "<br> note", "<input> note", "<p> note", "<li> note",
+])
+def test_standalone_site_tags_do_not_add_words(site, field):
+    set_evidence(site, {"snippet": field})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    docs.check_public_files(site)
+
+
+def test_credited_data_title_does_not_exempt_a_second_literal_occurrence(site):
+    set_evidence(site, {"reference_title": "A data note", "snippet": "data note"})
+    credit = "A <data>data</data> note"
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": credit}]}))
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{credit}. Also <data> note"}]}))
+    rejected(site, SEARCH, "note")
+
+
+@pytest.mark.parametrize("word", ["base", "track", "option"])
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_standalone_names_outside_site_vocabulary_keep_literal_reading(site, word, name):
+    set_evidence(site, {"snippet": f"{word} pair"})
+    field = f"<p>&lt;{word}&gt; pair</p>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": f"<{word}> pair"}]})
+    write_page(site, name, field)
+    rejected(site, name, "pair")
+
+
+@pytest.mark.parametrize("field", ["<output>private note</output>", "<data hidden>private note</data>"])
+def test_paired_elements_still_expose_their_content(site, field):
+    set_evidence(site, {"snippet": "private note"})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    rejected(site, SEARCH, "note")
+
+
+def test_real_base_element_does_not_supply_a_word(site):
+    set_evidence(site, {"snippet": "base pair"})
+    write_page(site, "guide/index.html", '<base href="https://example.org/">pair')
+    docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("field", [
+    "<p>When 0<p and q>1 holds</p>",
+    "<i>When 0<i and q>1 holds</i>",
+    '<b class="x">When 0<b and q>1 holds</b>',
+    "<li>When 0<li and q>1 holds</li>",
+    '<a href="u">When 0<a and q>1 holds</a>',
+])
+def test_comparison_survives_its_enclosing_end_tag(site, name, field):
+    snippet = field.split(">", 1)[1].rsplit("</", 1)[0]
+    set_evidence(site, {"snippet": snippet})
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "holds")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("tag", ["data", "em"])
+def test_literal_inside_attributed_same_name_element(site, name, tag):
+    set_evidence(site, {"snippet": f"{tag} note"})
+    field = f'<{tag} class="x">See <{tag}> note</{tag}>'
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("field, snippet, reject", [
+    ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
+    ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
+    ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
+    ("<data>archive 0<data and q>1</data>", "data archive", False),
+    ('<data value="x"><data>archive</data> 0<data and q>1</data>', "data archive", False),
+    ("<data>archive 0<data and q/>1</data>", "data archive", False),
+])
+def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name, field, snippet, reject):
+    set_evidence(site, {"snippet": snippet})
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    if reject:
+        rejected(site, name, snippet)
+    else:
+        docs.check_public_files(site)

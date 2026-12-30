@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import unicodedata
@@ -26,13 +27,26 @@ _BLOCKS = {
 }
 
 
-# A bare word in angle brackets can also be literal scientific text.
-# Keep a second reading for tags outside the site's normal HTML vocabulary.
-_MARKUP = _BLOCKS | {
-    "a", "abbr", "audio", "b", "bdi", "bdo", "body", "button", "cite", "code", "data", "del", "dfn",
-    "em", "head", "html", "i", "img", "input", "ins", "kbd", "label", "link", "mark", "meta", "noscript",
-    "picture", "q", "rp", "rt", "ruby", "s", "samp", "script", "select", "small", "source", "span",
-    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video", "wbr",
+# These site elements often appear without an end tag. Keep the set narrow:
+# <base> pair, for instance, is a plausible phrase in decoded scientific text.
+_STANDALONE = {
+    "br", "hr", "img", "input", "link", "meta", "source", "wbr", "html", "head", "body", "li",
+    "dt", "dd", "p", "rt", "rp", "thead", "tbody", "tfoot", "tr", "td", "th",
+}
+_MARKUP = _BLOCKS | _STANDALONE | {
+    "area", "base", "col", "embed", "param", "track", "optgroup", "option", "colgroup", "output",
+    "a", "abbr", "audio", "b", "bdi", "bdo", "button", "cite", "code", "data", "del", "dfn",
+    "em", "i", "ins", "kbd", "label", "mark", "noscript",
+    "picture", "q", "ruby", "s", "samp", "script", "select", "small", "span",
+    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video",
+}
+# These flags can appear without a value in the site's markup. Other
+# valueless words may be part of a comparison parsed as an opening tag.
+_FLAGS = {
+    "allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer",
+    "disabled", "download", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop",
+    "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required",
+    "reversed", "selected",
 }
 
 
@@ -95,6 +109,14 @@ def _private_text(titles: set[str]) -> Iterator[str]:
             yield from _cached_passages(path)
 
 
+@dataclasses.dataclass
+class _Opening:
+    """Positions in the literal reading, retained until a matching close."""
+
+    word: int | None = None
+    pending_children: list[int] = dataclasses.field(default_factory=list)
+
+
 class _Page(HTMLParser):
     """Collect visible text across inline tags and check private review markup."""
 
@@ -105,8 +127,19 @@ class _Page(HTMLParser):
         self.text: list[str] = []
         self.literal: list[str] = []
         self.extra: list[str] = []
+        self.ambiguous = relative in (None, _SEARCH)
+        self.openings: dict[str, list[_Opening]] = {}
+        if self.ambiguous:
+            # An unmatched <script> or <title> can otherwise swallow the rest
+            # of a text field. Keep the standard parser modes for HTML files.
+            self.CDATA_CONTENT_ELEMENTS = ()
+            self.RCDATA_CONTENT_ELEMENTS = ()
 
-    def handle_starttag(self, tag, attrs):
+    def handle_startendtag(self, tag, attrs):
+        # Inspect attributes without consuming an enclosing element's end.
+        self.handle_starttag(tag, attrs, self_closed=True)
+
+    def handle_starttag(self, tag, attrs, *, self_closed=False):
         classes = set((dict(attrs).get("class") or "").casefold().split())
         # A search field may be a literal opening tag from a code example.
         example = (
@@ -123,14 +156,45 @@ class _Page(HTMLParser):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
         if tag in _BLOCKS:
             self.handle_data(" ")
-        # An inequality like n<k ... >2 can parse the intervening words
-        # as valueless attributes. Keep a second reading of that text
-        # without mixing unrelated formatting tags into credited titles.
-        if tag not in _MARKUP or any(value is None for _, value in attrs):
-            self.literal.append(self.get_starttag_text())
         self.extra.extend(value for _, value in attrs if value)
 
+        comparison = any(value is None and name not in _FLAGS for name, value in attrs)
+        if comparison:
+            # A comparison has no end tag. In <p>0<p and q>1</p> the end
+            # still belongs to the paragraph.
+            self.literal.append(self.get_starttag_text())
+
+        if self_closed or comparison:
+            return
+
+        stack = self.openings.setdefault(tag, [])
+        opening = _Opening()
+        if self.ambiguous and stack and stack[-1].word is None:
+            # Nested wrappers share one list, so each possible word is
+            # recorded and cleared once, regardless of the nesting depth.
+            opening.pending_children = stack[-1].pending_children
+        stack.append(opening)
+        if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
+            opening.word = len(self.literal)
+            self.literal.append(f" {tag} ")
+        elif tag not in _MARKUP:
+            opening.word = len(self.literal)
+            self.literal.append(self.get_starttag_text())
+
     def handle_endtag(self, tag):
+        if stack := self.openings.get(tag):
+            opening = stack.pop()
+            # In <data class="x">See <data> note</data>, the end tag
+            # might belong to the outer wrapper. Defer all sibling words
+            # until the last same-name wrapper has a matching end.
+            if self.ambiguous and stack and stack[-1].word is None:
+                if opening.word is not None:
+                    stack[-1].pending_children.append(opening.word)
+            else:
+                if opening.word is not None:
+                    self.literal[opening.word] = ""
+                for slot in opening.pending_children:
+                    self.literal[slot] = ""
         if tag in _BLOCKS:
             self.handle_data(" ")
 
@@ -147,9 +211,11 @@ def _parts(field: str, relative: str | None) -> Iterator[str]:
     page = _Page(relative, field)
     page.feed(field)
     page.close()
-    yield "".join(page.text)
-    if page.literal != page.text:
-        yield "".join(page.literal)
+    visible = "".join(page.text)
+    yield visible
+    literal = "".join(page.literal)
+    if literal != visible:
+        yield literal
     yield from page.extra
 
 
