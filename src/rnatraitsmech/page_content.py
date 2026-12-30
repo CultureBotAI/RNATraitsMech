@@ -21,7 +21,7 @@ _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
-_EQUALITY = re.compile(r"""<[^\s/>]+\s+(==|!=)\s*[^\s<>"'=]+\s*>""")
+_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
 _BLOCKS = {
     "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
     "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
@@ -53,16 +53,13 @@ _FLAGS = {
 }
 
 
-def _is_equality(raw: str, left: str) -> bool:
-    """Distinguish comparison text from an attribute named '!'."""
-    match = _EQUALITY.fullmatch(raw)
+def _has_left_operand(text: str) -> bool:
+    """Accept a complete number or an adjacent one-letter variable."""
+    match = re.search(r"\b(\w+)\s*\Z", text)
     if not match:
         return False
-    if match[1] == "==":
-        return True
-    # For !=, look for a preceding number or an adjacent one-letter
-    # variable. In "Study of a <i !=x>title</i>", "a" is a separate word.
-    return left.rstrip()[-1:].isdecimal() or re.search(r"(?<!\w)\w\Z", left) is not None
+    word = match[1]
+    return word.isdecimal() or (len(word) == 1 and word.isalpha() and match.end(1) == len(text))
 
 
 def _words(text: str) -> list[str]:
@@ -140,6 +137,7 @@ class _Page(HTMLParser):
         self.relative = relative
         self.field = field
         self.text: list[str] = []
+        self.operand_start = 0
         self.literal: list[str] = []
         self.extra: list[str] = []
         self.ambiguous = relative in (None, _SEARCH)
@@ -170,23 +168,32 @@ class _Page(HTMLParser):
         ):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
         raw = self.get_starttag_text()
-        self.extra.extend(value for _, value in attrs if value)
+        # "U<b>2</b>" must read as U2, while "<b>0</b> " ends in a number.
+        # Join only the current run, and only for an operator candidate.
+        equality = (
+            not self_closed and _EQUALITY.fullmatch(raw) is not None
+            and _has_left_operand("".join(self.text[self.operand_start:]))
+        )
+        if not equality:
+            # A comparison's operand is already inspected in its full context.
+            # Inspect actual attribute values independently of surrounding credits.
+            self.extra.extend(value for _, value in attrs if value)
 
         # HTMLParser reads the operator in <i <= j> as an attribute named
         # "<" with value "j". It can also read n<=j as ("n<", "j").
         # An encoded operator must stand alone. A custom name can end in
         # "&lt;" and a quoted value can contain "<=" without being math.
-        comparison = any(
+        comparison = equality or any(
             (value is None and name not in _FLAGS)
             or (value is not None and (name.endswith("<") or unescape(name) == "<"))
             for name, value in attrs
         )
-        if not self_closed and _is_equality(raw, self.text[-1] if self.text else ""):
-            comparison = True
         if tag in _BLOCKS:
             self.text.append(" ")
             if not comparison:
                 self.literal.append(" ")
+        if comparison or tag in _BLOCKS:
+            self.operand_start = len(self.text)
         if comparison:
             # In <i>0<i != j>0</i> the end still belongs to the outer i.
             self.literal.append(raw)
@@ -224,6 +231,7 @@ class _Page(HTMLParser):
                     self.literal[slot] = ""
         if tag in _BLOCKS:
             self.handle_data(" ")
+            self.operand_start = len(self.text)
 
     def handle_data(self, data):
         self.text.append(data)

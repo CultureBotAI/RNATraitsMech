@@ -172,8 +172,9 @@ The checker also recognizes `0<i == j>0` and `0<i != j>0` when the
 operator stands alone before one unquoted operand
 ([#298](https://github.com/CultureBotAI/RNATraitsMech/issues/298)).
 A fragment such as `<i !=x>` can also be an element with an attribute
-named `!`. For `!=` the checker looks for a preceding number or a
-single-letter variable immediately before the opening angle bracket.
+named `!`. For both operators the checker looks across inline formatting
+for a complete number or an adjacent single-letter variable. A digit
+in an identifier such as `U2` does not count as a separate number.
 Check more complex expressions, ambiguous nesting and mixed encodings
 manually.
 

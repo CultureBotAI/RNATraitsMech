@@ -419,8 +419,11 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ("When 0<i == j>0 holds", "When 0<i == j>0 holds", True),
     ("When 0<i != j>0 holds", "When 0<i != j>0 holds", True),
     ("When 0 <i != j>0 holds", "When 0 <i != j>0 holds", True),
+    ("See <i>When <b>0</b> <i != j>0</i> holds", "See When 0<i != j>0 holds", True),
+    ("See <i>When <b>0</b> <i == j>0</i> holds", "See When 0<i == j>0 holds", True),
     ("When n<i != j>m holds", "When n<i != j>m holds", True),
     ("When n<p != j>m holds", "When n<p != j>m holds", True),
+    ("When 1<b>2</b> <i == j>0 holds", "When 12<i == j>0 holds", True),
     ("See <i>When 0<i == j>0</i> holds", "See When 0<i == j>0 holds", True),
     ("See <i>When 0<i != j>0</i> holds", "See When 0<i != j>0 holds", True),
     ("See <i>When 0<i <=j>0</i> holds", "See When 0<i <=j>0 holds", True),
@@ -471,9 +474,11 @@ def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator
 
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
-def test_punctuation_attribute_keeps_a_possible_inner_word(site, name):
+@pytest.mark.parametrize("prefix", ["", "U2 ", "U<b>2</b> ", "Cas9 ", "RN<b>A</b>", "<p>0</p>", "_"])
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator):
     set_evidence(site, {"snippet": "i note"})
-    field = "<i !=x>See <i> note</i>"
+    field = f"{prefix}<i {operator}x>See <i> note</i>"
     if name == SEARCH:
         field = json.dumps({"docs": [{"text": field}]})
     else:
@@ -505,9 +510,33 @@ def test_comparison_and_later_credit_are_checked_independently(site, name, opera
         docs.check_public_files(site)
 
 
-def test_article_before_punctuation_attribute_is_not_a_variable(site):
-    title = "Study of a folded RNA motif"
+@pytest.mark.parametrize(
+    "prefix, label",
+    [("a ", "a "), ("U2 ", "U2 "), ("p53 ", "p53 "), ("RN<b>A</b>", "RNA "), ("", "")],
+)
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_title_before_punctuation_attribute_is_not_a_variable(site, prefix, label, operator):
+    title = f"Study of {label}folded RNA motif"
     set_evidence(site, {"reference_title": title, "snippet": "folded RNA motif"})
-    field = "Study of a <i !=x>folded RNA</i> motif"
+    field = f"Study of {prefix}<i {operator}x> folded RNA</i> motif"
     write_page(site, SEARCH, json.dumps({"docs": [{"title": field}]}))
     docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operator):
+    operand = "stem-loop-energy"
+    title = f"Study of 0<i {operator} {operand}>1 in loops"
+    set_evidence(site, {"reference_title": title, "snippet": operand})
+    for repeat in ("", operand, f"0<i {operator} {operand}>2"):
+        field = f"{title}. Also {repeat}" if repeat else title
+        if name == SEARCH:
+            field = json.dumps({"docs": [{"title": field}]})
+        else:
+            field = field.replace("<", "&lt;").replace(">", "&gt;")
+        write_page(site, name, field)
+        if repeat:
+            rejected(site, name, operand)
+        else:
+            docs.check_public_files(site)
