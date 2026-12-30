@@ -158,7 +158,15 @@ class _Page(HTMLParser):
             self.handle_data(" ")
         self.extra.extend(value for _, value in attrs if value)
 
-        comparison = any(value is None and name not in _FLAGS for name, value in attrs)
+        # HTMLParser reads the operator in <i <= j> as an attribute named
+        # "<" with value "j". It can also read n<=j as ("n<", "j").
+        # An encoded operator must stand alone. A custom name can end in
+        # "&lt;" and a quoted value can contain "<=" without being math.
+        comparison = any(
+            (value is None and name not in _FLAGS)
+            or (value is not None and (name.endswith("<") or unescape(name) == "<"))
+            for name, value in attrs
+        )
         if comparison:
             # A comparison has no end tag. In <p>0<p and q>1</p> the end
             # still belongs to the paragraph.

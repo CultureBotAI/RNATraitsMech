@@ -206,6 +206,10 @@ def test_short_complete_quotation_still_blocks_upload(site):
 @pytest.mark.parametrize("formatted", [
     "<em>archive</em>",
     "<data>archive</data>",
+    '<i title="x <= y">archive</i>',
+    '<i title="x &lt;= y">archive</i>',
+    '<i data-label&lt;="y">archive</i>',
+    '<i data-label&#60;="y">archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
     "<rt hidden>archive</rt>",
@@ -367,6 +371,7 @@ def test_real_base_element_does_not_supply_a_word(site):
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field", [
     "<p>When 0<p and q>1 holds</p>",
+    "<p>When 0<p <= q>1 holds</p>",
     "<i>When 0<i and q>1 holds</i>",
     '<b class="x">When 0<b and q>1 holds</b>',
     "<li>When 0<li and q>1 holds</li>",
@@ -399,6 +404,12 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
     ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
     ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
+    ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),
+    ("See <i>When 0<i <=j>0</i> holds", "See When 0<i <=j>0 holds", True),
+    ("See <i>When 0<i &lt;= j>0</i> holds", "See When 0<i <= j>0 holds", True),
+    ("See <i>When 0<i n<=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
+    ("<data>archive 0<data <= j>1</data>", "data archive", False),
+    ("<data value=x>archive</data>", "data value x archive", False),
     ("<data>archive 0<data and q>1</data>", "data archive", False),
     ('<data value="x"><data>archive</data> 0<data and q>1</data>', "data archive", False),
     ("<data>archive 0<data and q/>1</data>", "data archive", False),
@@ -414,3 +425,9 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
         rejected(site, name, snippet)
     else:
         docs.check_public_files(site)
+
+
+def test_quoted_comparison_attribute_still_checked_for_source_text(site):
+    name = "guide/index.html"
+    write_page(site, name, '<i title="x <= y another independently quoted passage">credit</i>')
+    rejected(site, name, "independently")
