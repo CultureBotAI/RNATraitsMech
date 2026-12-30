@@ -147,9 +147,14 @@ A clean checkout checks the records offline. A local build with cached
 references also checks the Markdown article bodies under `references_cache/`.
 The checker ignores markup, punctuation, whitespace and case. It looks for
 40 consecutive letters or digits, or a complete shorter passage. It checks
-individual spans separated by ellipses and cached paragraphs when they
-contain at least 16 letters or digits. It skips complete credited titles. Shorter fragments, uncached passages, paraphrases and
-material in images still need human inspection under
+individual spans separated by ellipses, cached paragraphs and review
+instructions when they contain at least 16 letters or digits. A shorter
+complete record excerpt must start and end at word boundaries. A match
+wholly inside a credited title is allowed. The same words elsewhere
+still receive the full check.
+
+Shorter fragments, uncached passages, paraphrases and material in images
+still need human inspection under
 [#65](https://github.com/CultureBotAI/RNATraitsMech/issues/65).
 Run `just test -q tests/test_pages_content.py tests/test_public_pages.py`
 to exercise these boundaries with synthetic material.

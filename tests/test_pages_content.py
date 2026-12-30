@@ -136,3 +136,68 @@ def test_redirected_cache_entry_is_not_read(site):
     (paths.REFERENCES_DIR / "ref.md").symlink_to(site.parent / "unrelated.md")
     with pytest.raises(ValueError, match="redirected cache"):
         docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("html", [
+    '<a data-search="another &quot;independently&quot; quoted passage">link</a>',
+    '<a title="See &quot;another independently quoted passage&quot;">reference</a>',
+    "<p>n&lt;k another independently quoted passage</p>",
+])
+def test_encoded_characters_remain_inside_html_values(site, html):
+    name = "records/index.html"
+    write_page(site, name, html)
+    rejected(site, name, "independently")
+
+
+def test_literal_examples_are_not_review_markup(site):
+    text = '<code>&lt;span class=&quot;badge access&quot;&gt;</code>'
+    write_page(site, "guide/index.html", text)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": text}]}))
+    docs.check_public_files(site)
+
+
+def test_search_with_plain_inequality_keeps_the_enclosed_passage(site):
+    text = "n<k another independently quoted passage; ratio > 2"
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": text}]}))
+    rejected(site, SEARCH, "independently")
+
+
+def set_evidence(site, *items):
+    data = {"evidence": [{"reference": f"PMID:{i}", **item} for i, item in enumerate(items, 1)]}
+    (site.parent / "record.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+
+
+def test_credited_title_inside_a_longer_excerpt_does_not_hide_it(site):
+    name = "guide/index.html"
+    text = "The study of loops measured nine controls"
+    set_evidence(site, {"reference_title": "Study of loops", "snippet": text})
+    write_page(site, name, f"<p>{text}</p>")
+    rejected(site, name, "controls")
+
+
+def test_overlapping_credits_exempt_only_their_own_occurrences(site):
+    name = "guide/index.html"
+    title = "Conserved RNA hairpins in bacteria"
+    passage = "Conserved RNA hairpins"
+    set_evidence(site, {"reference_title": "RNA hairpins"}, {"reference_title": title})
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "source.md").write_text(passage, encoding="utf-8")
+    credit = f"<a>{title}</a>"
+    write_page(site, name, credit)
+    docs.check_public_files(site)
+    write_page(site, name, credit + f"<p>{passage}</p>")
+    rejected(site, name, "hairpins")
+
+
+def test_short_request_labels_and_word_fragments_do_not_block_public_pages(site):
+    request = {"note": "Abstract only", "claims_to_check": ["Table 1", "RNA hairpin"]}
+    set_evidence(site, {"snippet": "rib", "full_text_request": request})
+    write_page(site, "guide/index.html", "<p>Table 1. RNA hairpin in the ribosome. Abstract only.</p>")
+    docs.check_public_files(site)
+
+
+def test_short_complete_quotation_still_blocks_upload(site):
+    set_evidence(site, {"snippet": "private note"})
+    name = "records/loop.html"
+    write_page(site, name, "<p>Found a pri<b>vate</b>&nbsp;note here</p>")
+    rejected(site, name, "private")

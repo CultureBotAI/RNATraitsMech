@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Iterator
 from html import unescape
 from html.parser import HTMLParser
+from itertools import accumulate
 from pathlib import Path
 
 from . import paths, validate
@@ -18,10 +19,22 @@ _WINDOW = 40
 _MIN_FRAGMENT = 16
 
 
+def _words(text: str) -> list[str]:
+    text = unicodedata.normalize("NFKC", unescape(text)).casefold()
+    return re.findall(r"[^\W_]+", text)
+
+
 def _compact(text: str) -> str:
     """Ignore formatting, including line wraps and tags that divide a word."""
-    text = unicodedata.normalize("NFKC", unescape(text)).casefold()
-    return re.sub(r"[\W_]+", "", text)
+    return "".join(_words(text))
+
+
+def _positions(text: str, phrase: str) -> Iterator[int]:
+    """Include overlapping occurrences, even when one title contains another."""
+    pos = text.find(phrase)
+    while pos != -1:
+        yield pos
+        pos = text.find(phrase, pos + 1)
 
 
 def _windows(text: str) -> Iterator[str]:
@@ -52,9 +65,10 @@ def _private_text(titles: set[str]) -> Iterator[str]:
                     if len(_compact(span)) >= _MIN_FRAGMENT:
                         yield span
             request = item.get("full_text_request") or {}
-            if request.get("note"):
-                yield request["note"]
-            yield from request.get("claims_to_check") or []
+            # Short work instructions ("Table 1") are common in the public guides.
+            for note in (request.get("note"), *(request.get("claims_to_check") or [])):
+                if note and len(_compact(note)) >= _MIN_FRAGMENT:
+                    yield note
     if paths.REFERENCES_DIR.is_symlink():
         raise ValueError("Pages cannot inspect a redirected reference cache")
     for path in paths.REFERENCES_DIR.rglob("*.md"):
@@ -67,7 +81,7 @@ def _private_text(titles: set[str]) -> Iterator[str]:
 class _Page(HTMLParser):
     """Collect visible text across inline tags and check private review markup."""
 
-    def __init__(self, relative: str):
+    def __init__(self, relative: str | None):
         super().__init__(convert_charrefs=True)
         self.relative = relative
         self.text: list[str] = []
@@ -75,10 +89,13 @@ class _Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         classes = set((dict(attrs).get("class") or "").casefold().split())
-        if (tag == "blockquote" and self.relative.startswith("records/")) or (
-            {"badge", "access"} <= classes or "ft-request" in classes
+        if self.relative and (
+            (tag == "blockquote" and self.relative.startswith("records/"))
+            or {"badge", "access"} <= classes or "ft-request" in classes
         ):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
+        if tag in {"p", "li", "br", "div", "td", "th", "section", "h1", "h2", "h3"}:
+            self.text.append(" ")
         self.extra.extend(value for _, value in attrs if value)
 
     def handle_data(self, data):
@@ -86,6 +103,15 @@ class _Page(HTMLParser):
 
     def handle_comment(self, data):
         self.extra.append(data)
+
+
+def _parts(field: str, relative: str | None) -> Iterator[str]:
+    """Decode entities inside their HTML context so quoted attributes remain intact."""
+    page = _Page(relative)
+    page.feed(field)
+    page.close()
+    yield "".join(page.text)
+    yield from page.extra
 
 
 def _strings(value: object) -> Iterator[str]:
@@ -134,20 +160,44 @@ class PageContent:
                 self.short.add(text)
         self.titles.discard("")
 
+    def _contains_source(self, part: str) -> bool:
+        words = _words(part)
+        text = "".join(words)
+        hits = self.passages.intersection(_windows(text))
+        hits.update(s for s in self.short if s in text)
+        if not hits:
+            return False
+
+        # Exempt only hits wholly inside an occurrence of a credited title.
+        # Replacing title strings would also break longer evidence matches.
+        credits = [(i, i + len(title)) for title in self.titles for i in _positions(text, title)]
+        boundaries = set(accumulate(map(len, words), initial=0))
+        for hit in hits:
+            for start in _positions(text, hit):
+                end = start + len(hit)
+                if len(hit) < _MIN_FRAGMENT and (start not in boundaries or end not in boundaries):
+                    continue
+                if not any(lo <= start and end <= hi for lo, hi in credits):
+                    return True
+        return False
+
+    def _check_text(self, part: str, relative: str) -> None:
+        if re.search(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", part, re.I):
+            raise ValueError(f"Private cache path in Pages: {relative}")
+        if self._contains_source(part):
+            raise ValueError(f"Private source text in Pages: {relative}")
+
     def check(self, path: Path, relative: str) -> None:
         raw = path.read_text(encoding="utf-8")
-        fields = _search_fields(raw) if relative == "search/search_index.json" else (raw,)
-        for field in fields:
-            page = _Page(relative)
-            page.feed(unescape(field))
-            page.close()
-            for part in ("".join(page.text), *page.extra):
-                if re.search(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", part, re.I):
-                    raise ValueError(f"Private cache path in Pages: {relative}")
-                text = _compact(part)
-                # Mask only the complete credited title where it occurs. The same
-                # words in a stand-alone excerpt still need to be checked.
-                for title in self.titles:
-                    text = text.replace(title, "\0")
-                if any(s in text for s in self.short) or not self.passages.isdisjoint(_windows(text)):
-                    raise ValueError(f"Private source text in Pages: {relative}")
+        search = relative == "search/search_index.json"
+        for field in _search_fields(raw) if search else (raw,):
+            if search:
+                # Plain comparisons such as n<k ... >2 can look like a tag.
+                self._check_text(field, relative)
+            for part in _parts(field, relative):
+                self._check_text(part, relative)
+                if "<" in part and ">" in part:
+                    # Also match through escaped inline markup. Literal examples
+                    # of review tags are text, not live review controls.
+                    for nested in _parts(part, None):
+                        self._check_text(nested, relative)
