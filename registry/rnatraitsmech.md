@@ -22,8 +22,8 @@ domains:
   - biomedical
   - genomics
 record_type: a reusable RNA trait class
-record_count: 4
-record_count_date: 2026-12-26
+record_count: 7
+record_count_date: 2026-12-30
 record_count_source:
   path: data/traits
   # MechRegistry traverses recursively and matches only the basename.

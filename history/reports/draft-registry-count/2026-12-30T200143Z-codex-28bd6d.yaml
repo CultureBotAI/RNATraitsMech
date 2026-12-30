@@ -1,0 +1,22 @@
+history_version: 1
+target:
+  kind: report
+  slug: draft-registry-count
+  path: registry/rnatraitsmech.md
+session:
+  id: 2026-12-30T200143Z-codex-28bd6d
+  timestamp: '2026-12-30T20:01:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/319
+events:
+- type: EDIT
+  outcome: changed
+  summary: Refresh the draft registry count after three proposed records landed
+  details: 'Counted seven YAML files under data/traits at acd405e after PR #300. Updated the draft count
+    and date on 2026-12-30. Record status and publication restrictions remain unchanged.'
