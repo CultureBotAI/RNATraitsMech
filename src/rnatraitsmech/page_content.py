@@ -19,6 +19,7 @@ from . import paths, validate
 _WINDOW = 40
 _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
+_CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
@@ -202,7 +203,9 @@ class _Page(HTMLParser):
                 self.literal.append(_PARAGRAPH)
         if equality and self.ambiguous:
             self.operators[self.getpos()] = len(self.text)
-        if comparison or tag in _BLOCKS:
+        # Switching to the wrapper reading must not let an adjacent tag
+        # reuse this comparison's left operand.
+        if comparison or tag in _BLOCKS or self.getpos() in self.wrappers:
             self.operand_start = len(self.text)
         if comparison:
             # In <i>0<i != j>0</i> the end still belongs to the outer i.
@@ -352,7 +355,7 @@ class PageContent:
         return False
 
     def _check_text(self, part: str, relative: str) -> None:
-        if re.search(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", part, re.I):
+        if _CACHE_PATH.search(part) or ("&" in part and _CACHE_PATH.search(unescape(part))):
             raise ValueError(f"Private cache path in Pages: {relative}")
         if self._contains_source(part):
             raise ValueError(f"Private source text in Pages: {relative}")

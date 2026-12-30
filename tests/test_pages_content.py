@@ -544,13 +544,19 @@ def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operat
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("operator", ["==", "!="])
-@pytest.mark.parametrize("prefix, lead", [
-    ("<p>0</p><p>", "See"), ("<p>0</p><p>", "1"), ("<p>0 ", "See"), ("<p>0 ", " <b>S</b>ee"),
+@pytest.mark.parametrize("prefix, content", [
+    ("<p>0</p><p>", "See <i> note</i>"),
+    ("<p>0</p><p>", "1 <i> note</i>"),
+    ("<p>0 ", "See <i> note</i>"),
+    ("<p>0 ", " <b>S</b>ee <i> note</i>"),
+    ("<p>0 ", "<i {}y>See <i> note</i></i>"),
 ])
-def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, lead):
+def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content):
     set_evidence(site, {"snippet": "i note"})
     for paired in (False, True):
-        wrapper = f"<i {operator}x>{lead} <i> note</i>" + ("</i>" if paired else "")
+        wrapper = f"<i {operator}x>{content.format(operator)}"
+        if paired:
+            wrapper += "</i>"
         if name == SEARCH:
             page = json.dumps({"docs": [{"text": f"{prefix}{wrapper}</p>"}]})
         else:
@@ -577,3 +583,14 @@ def test_comparison_operand_with_character_references(site, name, operator, fiel
         text = json.dumps({"docs": [{"text": text}]})
     write_page(site, name, text)
     rejected(site, name, snippet)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("filename", ["pmid.pdf", "&#112;mid.pdf"])
+def test_comparison_operand_cannot_hide_a_cache_path(site, name, operator, filename):
+    field = f"0<i {operator}references_cache/{filename}>0"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "mid.pdf")
