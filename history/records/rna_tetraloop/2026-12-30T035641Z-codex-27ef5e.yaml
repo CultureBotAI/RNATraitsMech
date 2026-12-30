@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_tetraloop
+  path: data/traits/rna_tetraloop.yaml
+session:
+  id: 2026-12-30T035641Z-codex-27ef5e
+  timestamp: '2026-12-30T03:56:41Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/266
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/259
+events:
+- type: EDIT
+  outcome: changed
+  summary: State the mapping limits on the four-position loop proposal
+  details: Retained SO:0001008 as a related feature only. Both excerpts passed. The progress log and all
+    three proposals leave exact and hierarchical mappings unset.

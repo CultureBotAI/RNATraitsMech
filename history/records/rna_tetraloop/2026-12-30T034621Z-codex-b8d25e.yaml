@@ -1,0 +1,22 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_tetraloop
+  path: data/traits/rna_tetraloop.yaml
+session:
+  id: 2026-12-30T034621Z-codex-b8d25e
+  timestamp: '2026-12-30T03:46:21Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+events:
+- type: EDIT
+  outcome: changed
+  summary: Explain the scope of the related tetraloop feature
+  details: Verified both excerpts from PMID:28673616 and the SO:0001008 label and ancestry. The local
+    criterion permits contacts within the loop. No exact mapping or promotion.

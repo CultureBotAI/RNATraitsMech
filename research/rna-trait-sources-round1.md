@@ -61,8 +61,10 @@ distinct. No family-to-trait equivalence follows from this association.
 
 1. **Class.** The [GNRA definition](https://pubmed.ncbi.nlm.nih.gov/28965269/)
    requires four interior residues in a hairpin, with G first, a purine
-   third and A last. The feature descriptor `SO:0001008` covers tetraloops
-   more broadly. [Alternative folds](https://pubmed.ncbi.nlm.nih.gov/27999116/)
+   third and A last. **Scope correction, 2026-12-30.** The [current criteria](../curation/RFAM_MOTIFS.md#tetraloop-criteria)
+   retain `SO:0001008` as a related feature. The SO definition adds a
+   hydrogen-bonding restriction, so the earlier superclass interpretation
+   does not apply. [Alternative folds](https://pubmed.ncbi.nlm.nih.gov/27999116/)
    are a separate question.
 2. **Geometry.** In [BGSU hairpin release 4.17](https://rna.bgsu.edu/rna3dhub/motifs/release/HL/4.17),
    group `HL_34789.7` lists 456 instances and 247 GNRA annotations alongside

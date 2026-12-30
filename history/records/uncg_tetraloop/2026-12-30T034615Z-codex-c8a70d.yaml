@@ -1,0 +1,22 @@
+history_version: 1
+target:
+  kind: record
+  slug: uncg_tetraloop
+  path: data/traits/uncg_tetraloop.yaml
+session:
+  id: 2026-12-30T034615Z-codex-c8a70d
+  timestamp: '2026-12-30T03:46:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+events:
+- type: EDIT
+  outcome: changed
+  summary: Separate UNCG membership from turn assignment
+  details: Verified PMIDs 28673616 and 27999116 for fold limits. All four excerpts passed validation.
+    Kept the Rfam model as source provenance and the proposal pending human review.

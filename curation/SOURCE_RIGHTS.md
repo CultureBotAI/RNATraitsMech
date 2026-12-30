@@ -8,22 +8,24 @@ The checks below run locally. They grant no publication permission.
 
 ## Current attribution review
 
-Reviewed 2026-12-27 UTC for [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
+Updated 2026-12-30 UTC for [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
 Recheck this inventory against the candidate revision. The four proposed
-traits use eight evidence items from four articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
+traits use 13 evidence items from five articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
 do not settle reuse of individual articles. Retain the title, authors,
 identifier and source link for each quotation.
 
 | Evidence in the records | Source and credit | Decision for a new distribution |
 |---|---|---|
+| GNRA definition, PMID:12592009 | [Correll and Swinger (2003)](https://pubmed.ncbi.nlm.nih.gov/12592009/) | Credit the crystallographic study. Hold the excerpt pending a reuse decision. |
 | GNRA definition, PMID:28965269 | [Mukherjee and Bhattacharyya (2017)](https://doi.org/10.1007/s00894-017-3470-1) | No redistribution grant verified for the excerpt. Hold it. |
-| Tetraloop definition and descriptors, PMID:28673616 | [Bottaro and Lindorff-Larsen (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/) | [Publisher terms](https://www.sciencedirect.com/science/article/pii/S0006349517306331) need review for this use. Hold excerpts and supporting PDFs. |
-| RNA Z-turn, PMID:27999116 | [D’Ascenzo, Leonarski, Vicens and Auffinger (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/) | Article marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Include credit, source, license and a note of omissions or edits. Check each separate asset. |
+| Tetraloop definition, descriptors and fold limits, PMID:28673616 | [Bottaro and Lindorff-Larsen (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/) | [Publisher terms](https://www.sciencedirect.com/science/article/pii/S0006349517306331) need review for this use. Hold excerpts and supporting PDFs. |
+| RNA Z-turn and the limits of GNRA and UNCG fold assignments, PMID:27999116 | [D’Ascenzo, Leonarski, Vicens and Auffinger (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/) | Article marked [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Include credit, source, license and a note of omissions or edits. Check each separate asset. |
 | UNCG definition and descriptor, PMID:24079463 | [Stancik and Brauns (2013)](https://doi.org/10.1021/jp408496z) | [American Chemical Society copyright notice](https://pubmed.ncbi.nlm.nih.gov/24079463/). Hold excerpts pending clearance. |
 
 Credit the [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
 for SO:0001008 and its label under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The local classification and broader descriptor choice are our own.
+RNATraitsMech uses this term as a [related feature](RFAM_MOTIFS.md#tetraloop-criteria).
+The local proposals allow hydrogen bonds within the loop.
 [Rfam 15.2](https://rfam.org/downloads) supplied the [RM00029](https://rfam.org/motif/RM00029)
 candidate accession under CC0. Exclude imported Wikipedia text. Cite the
 paper for the class definition. [Project licensing](../LICENSE-data.md)

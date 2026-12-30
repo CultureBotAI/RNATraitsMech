@@ -16,15 +16,18 @@ sequence_features:
     term:
       id: SO:0001008
       label: tetraloop
+    notes: >-
+      We count all four loop positions even when loop residues form hydrogen bonds with one another.
+      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact and hierarchical mappings unset in both directions.
     evidence:
       - reference: PMID:28673616
         reference_title: Mapping the Universe of RNA Tetraloop Folds.
         supports: SUPPORT
         evidence_source: STRUCTURAL_ANALYSIS
         snippet: RNA tetraloop conformations ... experimentally determined four-nucleotide hairpin loops
-        explanation: The structural survey selects four-nucleotide hairpin loops as tetraloops.
+        explanation: The survey selects four-nucleotide hairpin loops. SO:0001008 is a related descriptor because this proposal allows hydrogen bonds within the loop.
 creation_date: '2026-12-25'
-updated_date: '2026-12-25'
+updated_date: '2026-12-30'
 curation_history:
   - timestamp: '2026-12-25T08:43:36+00:00'
     curator: codex
@@ -44,3 +47,15 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Bound the tetraloop descriptor to SO:0001008 with evidence from PMID:28673616. The initial proposal remains PROPOSED.
+  - timestamp: '2026-12-30T03:44:17Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Clarified how the four-position criterion differs from the hydrogen-bonding restriction in SO:0001008. Kept the record PROPOSED.
+  - timestamp: '2026-12-30T03:55:19Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Left exact and hierarchical mappings unset.
