@@ -1,0 +1,21 @@
+history_version: 1
+target:
+  kind: record
+  slug: aauaaa_hexamer
+  path: data/traits/aauaaa_hexamer.yaml
+session:
+  id: 2026-12-30T094349Z-codex-c92c2f
+  timestamp: '2026-12-30T09:43:49Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+events:
+- type: CREATE
+  outcome: changed
+  summary: Proposed the AAUAAA hexamer as an exact RNA sequence motif.
+  details: Checked recurrence in purified mRNAs (Proudfoot and Brownlee, PMID:822353) and the separate
+    treatment of single-base variants (Kamasawa and Horiuchi, PMID:19032167). Verified SO:0001683 and
+    its ancestry with OLS. Both draft and proposal passed just validate. The record makes no claim about
+    processing at a particular site.
