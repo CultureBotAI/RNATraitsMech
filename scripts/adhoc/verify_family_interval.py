@@ -34,6 +34,8 @@ ACCESSION = "X01037.1"
 URS = "URS00000478B7"
 TAXON = "9606"
 EXPERT = "Homo.sapi._X01037"
+# The RF00017 name was checked manually. Rfam.clanin lists family names.
+FAMILY_NAME = "Metazoa_SRP"
 
 
 def pinned_files(directory: Path) -> dict[str, bytes]:
@@ -84,10 +86,11 @@ def unique_span(container: str, part: str) -> tuple[int, int]:
     return start + 1, start + len(part)
 
 
-def compare(files: dict[str, bytes]) -> dict:
+def compare_with_digests(files: dict[str, bytes]) -> tuple[dict, dict[str, str]]:
+    """Return the original report and separate digests of the three verified base strings."""
     native = source_bases(files[SOURCE])
     clans = csv.reader(io.StringIO(files[CLANS].decode()), delimiter="\t")
-    if [row[0] for row in clans if "Metazoa_SRP" in row[1:]] != ["CL00003"]:
+    if [row[0] for row in clans if FAMILY_NAME in row[1:]] != ["CL00003"]:
         raise ValueError("unexpected or ambiguous SRP clan")
 
     # The accession, version and oriented interval together identify this hit.
@@ -113,7 +116,7 @@ def compare(files: dict[str, bytes]) -> dict:
     left, right = unique_span(central, interval)
     if (begin, end) != (5, 303) or (begin + left - 1, begin + right - 1) != (first, last):
         raise ValueError("unexpected RNAcentral boundaries or inconsistent coordinate projection")
-    return {
+    report = {
         "rfam": {
             "release": "15.2", "family": "RF00017", "clan": "CL00003", "member": member.id,
             "coordinates": "one-based inclusive", "start": first, "end": last,
@@ -131,8 +134,15 @@ def compare(files: dict[str, bytes]) -> dict:
             "same_extent": interval == central, "uncovered_3prime": len(central) - right,
         },
         "type_resolution": "unresolved",
-        "sha256": DIGESTS,
+        "sha256": DIGESTS.copy(),
     }
+    sequences = {SOURCE: native, SEQUENCES: central, FAMILY: interval}
+    return report, {name: hashlib.sha256(seq.encode("ascii")).hexdigest() for name, seq in sequences.items()}
+
+
+def compare(files: dict[str, bytes]) -> dict:
+    report, _ = compare_with_digests(files)
+    return report
 
 
 def run(directory: Path, *, apply: bool = False) -> str:

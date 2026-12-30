@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: family-occurrence
+  path: curation/FAMILY_OCCURRENCE.md
+session:
+  id: 2026-12-30T020742Z-codex-bdd4f5
+  timestamp: '2026-12-30T02:07:42Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/244
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/245
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/241
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check the entire private workspace after a refused operation
+  details: Follows 2026-12-30T020054Z-codex-3ae25b. Test group and other access separately, before and
+    after creation. Compare file and link metadata and contents on refusal. All 258 focused tests passed.
+    A read-only check and repeated save preserved the original private record.

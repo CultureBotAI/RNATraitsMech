@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: family-occurrence
+  path: curation/FAMILY_OCCURRENCE.md
+session:
+  id: 2026-12-30T021343Z-codex-8bc97e
+  timestamp: '2026-12-30T02:13:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/246
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/247
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/248
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/241
+events:
+- type: EDIT
+  outcome: changed
+  summary: Test input privacy before the first save and on replay
+  details: Follows 2026-12-30T020742Z-codex-bdd4f5. Exercise each group and other permission bit independently.
+    Backdate the test directory and its regular files to detect writes. All 420 focused cases passed.
+    Verification and a repeat preserved the 2,272-byte occurrence.

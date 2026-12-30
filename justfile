@@ -294,6 +294,10 @@ verify-atlas-loop *args:
 verify-family-interval *args:
     uv run python -m scripts.adhoc.verify_family_interval "$@"
 
+# Preview, verify or persist one private RNAcentral and Rfam occurrence.
+verify-family-occurrence *args:
+    uv run python -m scripts.adhoc.verify_family_occurrence "$@"
+
 # Check one GO activity against pinned private primary evidence. Dry-run unless --apply.
 verify-go-activity *args:
     uv run python -m scripts.adhoc.verify_go_activity "$@"

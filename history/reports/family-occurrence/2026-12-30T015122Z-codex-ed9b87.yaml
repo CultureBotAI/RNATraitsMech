@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: family-occurrence
+  path: curation/FAMILY_OCCURRENCE.md
+session:
+  id: 2026-12-30T015122Z-codex-ed9b87
+  timestamp: '2026-12-30T01:51:22Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/2
+events:
+- type: CREATE
+  outcome: changed
+  summary: Validate one RNAcentral sequence and its Rfam interval
+  details: 'Replayed the five #51 sources on M5. The Rfam hit covers RNAcentral positions 1–288 of 299
+    and ENA positions 5–292. Verified the saved 2,272-byte record. Repetition preserved its inode and
+    modification time. All 192 focused tests passed. Keep #62 and #4 open.'
