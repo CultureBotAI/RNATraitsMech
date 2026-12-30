@@ -22,9 +22,9 @@ synonyms:
 sequence_features:
   - preferred_term: AAUAAA hexamer
     term:
-      id: SO:0001683
-      label: sequence_motif
-    notes: The SO searches for sequence_motif and hexamer led to a broader term that covers many patterns. Here only the six bases count. A match alone does not establish cleavage or polyadenylation.
+      id: SO:0000714
+      label: nucleotide_motif
+    notes: The SO search for nucleotide_motif narrowed sequence_motif to nucleotide patterns. This trait requires only the exact AAUAAA sequence. RNA_motif requires activity in RNA, and polyA_signal_sequence requires a role in cleavage and polyadenylation. A sequence match alone establishes neither.
     evidence:
       - reference: PMID:19032167
         reference_title: Identification and characterization of polyadenylation signal (PAS) variants in human genomic sequences based on modified EST clustering.
@@ -71,3 +71,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Proposed the sequence-only definition after checking the two primary reports and validating the draft.
+  - timestamp: '2026-12-30T11:21:27+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Changed the AAUAAA descriptor from SO:0001683 to its child SO:0000714 and clarified why the sequence alone meets the criterion.

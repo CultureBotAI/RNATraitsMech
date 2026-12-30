@@ -12,8 +12,8 @@ description_evidence:
     reference_title: Recognition of the 5' leader of pre-tRNA substrates by the active site of ribonuclease P.
     supports: SUPPORT
     evidence_source: IN_VITRO
-    snippet: N(-1), the substrate nucleotide immediately 5' of the cleavage site ... restore correct cleavage in both the RNA-alone and holoenzyme reactions
-    explanation: Zahler and colleagues distinguished correct processing by the RNA from miscleavage. The site-specific result concerns their pre-tRNA substrates.
+    snippet: N(-1), the substrate nucleotide immediately 5' of the cleavage site ... Compensatory mutations at N(-1) restore correct cleavage in both the RNA-alone and holoenzyme reactions
+    explanation: In the substrates Zahler and colleagues tested, compensatory changes at N(-1) restored cleavage at the correct site by both the isolated RNA and the intact enzyme.
   - reference: PMID:28694328
     reference_title: The contribution of the C5 protein subunit of Escherichia coli ribonuclease P to specificity for precursor tRNA is modulated by proximal 5' leader sequences.
     supports: SUPPORT
@@ -95,3 +95,15 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Proposed the activity after validating the draft and distinguishing evidence for the cleavage site from evidence for RNA catalysis.
+  - timestamp: '2026-12-30T11:21:45+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:12756331 to description.
+  - timestamp: '2026-12-30T11:21:47+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Replaced the shortened PMID:12756331 quotation with the checked excerpt that identifies compensatory mutations at N(-1) as the cause of restored cleavage. Clarified the accompanying explanation.
