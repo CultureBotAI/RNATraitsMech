@@ -109,14 +109,33 @@ size. The pilot exercised only the manual procedure.
    independent evidence of the fold.
 3. For a new class follow the [curation guide](../docs/CURATION.md).
    Preview `just new-record` before applying. Record the model accession,
-   title, URL and release under `datasets`. Check the broader tetraloop
-   descriptor `SO:0001008`. Use `just add-evidence` for both the definition
+   title, URL and release under `datasets`. Check the [scope of the related tetraloop
+   feature](#tetraloop-criteria) before using `SO:0001008`. Use `just add-evidence` for both the definition
    and descriptor. Two uses of one passage count as one source. Keep a
    separate history entry with `just new-history`. Validate before proposing the class.
 4. Repeat the search before any further write. For this pair both classes
    should now resolve to one record each. If either exists twice, stop
    and reconcile IDs. Keep occurrence imports and model hits out of this
    procedure.
+
+## Tetraloop criteria
+
+A four-nucleotide hairpin can meet the [GNRA](../data/traits/gnra_tetraloop.yaml)
+or [UNCG](../data/traits/uncg_tetraloop.yaml) criterion even when its fold
+differs from the usual one. [Correll and Swinger](https://pubmed.ncbi.nlm.nih.gov/12592009/)
+spell out the GNRA alternatives in a crystallographic study.
+[Bottaro and Lindorff-Larsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/)
+compared experimental structures and found both patterns in other folds.
+Require structural evidence to identify a U-turn or Z-turn.
+
+The [Sequence Ontology definition of SO:0001008](https://sequenceontology.org/browser/current_release/term/SO%3A0001008/)
+specifies four loop nucleotides without hydrogen bonds. The [RNA tetraloop](../data/traits/rna_tetraloop.yaml)
+proposal counts all four positions even when the first and last bases
+interact. [D’Ascenzo et al., Figure 1A and 1C](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F1)
+illustrate the G•A and U•G contacts in particular GNRA and UNCG structures.
+Neither contact is required for sequence membership. Retain the SO label
+as a related feature. Leave exact and hierarchical mappings unset.
+All three proposals await [human review](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 
 ## Pilot verification
 

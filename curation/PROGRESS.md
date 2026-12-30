@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next step** — Resolve the [GNRA and UNCG evidence questions](https://github.com/CultureBotAI/RNATraitsMech/issues/84) before proposing more tetraloop classes. Revisit the [RNAcentral type decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
+**Next step** — Check [citation-only Pages output](https://github.com/CultureBotAI/RNATraitsMech/issues/79) under the [release review](https://github.com/CultureBotAI/RNATraitsMech/issues/4). The [tetraloop proposals](RFAM_MOTIFS.md#tetraloop-criteria) await [human review](https://github.com/CultureBotAI/RNATraitsMech/issues/3). Revisit the [RNAcentral type decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 
 **RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
 
@@ -22,7 +22,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 
 | Rank | Sources | Current use or next check |
 |---|---|---|
-| 1–2 | PubMed, Sequence Ontology (SO) | In use. Check quotes against the primary source and check feature labels and ancestry. |
+| 1–2 | PubMed, Sequence Ontology (SO) | [Tetraloop criteria](RFAM_MOTIFS.md#tetraloop-criteria) distinguish sequence, fold and the hydrogen-bonding restriction in SO:0001008. |
 | 3 | Rfam motifs | [Manual lookup](RFAM_MOTIFS.md) for candidate classes. One proposal awaits human review. |
 | 4–5 | RNA 3D Motif Atlas, wwPDB archive | [One loop cross-check](ATLAS_2R8S.md) maps all six units between the two numbering systems. Count the observation once. |
 | 6–7 | Rfam families and clans, RNAcentral | The [private occurrence](FAMILY_OCCURRENCE.md) retains separate evidence for the 299-base RNAcentral sequence and 288-base Rfam hit. The [type field](SRPDB_TYPE.md) applies to the sequence and taxon across four links. |
@@ -71,6 +71,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-29 | [RNA partner #226](https://github.com/CultureBotAI/RNATraitsMech/issues/226) | [One private observation](PARTNER_EXAMPLE.md) passed against 2ERR revision 1.4 and UniProtKB 2026_04. RNCMPT00168 passed its study checks and failed the pair test as expected. All 218 focused tests passed after [PR #234](https://github.com/CultureBotAI/RNATraitsMech/pull/234) review. A repeat preserved all 2,970 bytes. | Keep family assignment and natural occurrences separate under #2. |
 | 2026-12-30 | [Family occurrence #2](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | [RNAcentral 28.0 and Rfam 15.2](FAMILY_OCCURRENCE.md) map to different extents on ENA X01037.1. All 420 focused tests passed after [PR #241](https://github.com/CultureBotAI/RNATraitsMech/pull/241) review. Verification and a repeat preserved one private 2,272-byte occurrence. | Trace the RNA type under #62. Keep release review open under #4. |
 | 2026-12-30 | [SRPDB type #62](https://github.com/CultureBotAI/RNATraitsMech/issues/62) | [Release 28.0](SRPDB_TYPE.md) repeats one type across SRPDB, HGNC, CircAtlas and CIRCpedia links. All 399 focused tests passed after [PR #253](https://github.com/CultureBotAI/RNATraitsMech/pull/253) review. Two runs produced identical reports and the previous occurrence stayed unchanged. | Trace the deciding inputs under [#252](https://github.com/CultureBotAI/RNATraitsMech/issues/252). Keep topology unresolved. |
+| 2026-12-30 | [Tetraloop evidence #84](https://github.com/CultureBotAI/RNATraitsMech/issues/84) | Validated three proposed records and all 11 of their excerpts. [Structural comparisons](RFAM_MOTIFS.md#tetraloop-criteria) support keeping the fold open for GNRA and UNCG. SO:0001008 remains a related feature. | Keep exact mappings unset and leave acceptance to [human review](https://github.com/CultureBotAI/RNATraitsMech/issues/3). |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

@@ -1,6 +1,6 @@
 id: rnatraitsmech:c1efd214-e0c4-4b3b-9fef-cae1a669e76f
 name: GNRA tetraloop
-description: An RNA tetraloop with a GNRA pattern. N can be any nucleotide and R must be a purine.
+description: An RNA hairpin with a four-nucleotide loop matching GNRA. N can be A, C, G or U and R can be A or G. The sequence alone leaves the three-dimensional fold unresolved.
 description_evidence:
   - reference: PMID:28965269
     reference_title: 'Intrinsic structural variability in GNRA-like tetraloops: insight from molecular dynamics simulation.'
@@ -8,6 +8,18 @@ description_evidence:
     evidence_source: COMPUTATIONAL
     snippet: GNRA (where N is any nucleotide and R is a purine nucleotide) tetraloops
     explanation: These letters specify the sequence in a loop of four residues.
+  - reference: PMID:12592009
+    reference_title: Common and distinctive features of GNRA tetraloops based on a GUAA tetraloop structure at 1.4 A resolution.
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: GNRA tetraloops (N is A, C, G, or U ... R is A or G)
+    explanation: The crystallographic study spells out both variable positions in the GNRA pattern.
+  - reference: PMID:28673616
+    reference_title: Mapping the Universe of RNA Tetraloop Folds.
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: experimentally determined four-nucleotide hairpin loops ... GNRA and UNCG sequences adopting non-GNRA and non-UNCG folds
+    explanation: The structural survey found GNRA sequences in other folds. The four loop positions and their sequence define this trait.
 status: PROPOSED
 trait_axis: SEQUENCE_STRUCTURE
 trait_category: MIXED_MOTIF
@@ -16,16 +28,24 @@ sequence_features:
     term:
       id: SO:0001008
       label: tetraloop
-    notes: The ontology term specifies the loop class. The sequence criterion further restricts the trait.
+    notes: >-
+      A GNRA match alone establishes neither a U-turn nor a Z-turn. We count all four loop positions even when the first and fourth residues form a G•A pair (PMID:27999116, Fig. 1).
+      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact mapping unset.
     evidence:
       - reference: PMID:28673616
         reference_title: Mapping the Universe of RNA Tetraloop Folds.
         supports: SUPPORT
         evidence_source: STRUCTURAL_ANALYSIS
         snippet: RNA tetraloop conformations ... four-nucleotide hairpin loops. Tetraloops with similar structures are clustered together
-        explanation: The SO term covers the four-residue hairpin loop. The separate GNRA definition adds the sequence restriction.
+        explanation: The survey identifies four-residue hairpins. SO:0001008 is a related descriptor because the GNRA criterion allows hydrogen bonds within the loop.
+      - reference: PMID:27999116
+        reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
+        supports: SUPPORT
+        evidence_source: STRUCTURAL_ANALYSIS
+        snippet: refrain from using sequences to distinguish between loop conformations
+        explanation: The authors distinguish a sequence pattern from an observed turn. Assigning a U-turn or a Z-turn requires structural evidence.
 creation_date: '2026-12-25'
-updated_date: '2026-12-25'
+updated_date: '2026-12-30'
 curation_history:
   - timestamp: '2026-12-25T08:46:05+00:00'
     curator: codex
@@ -51,3 +71,27 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Replaced the short fragment on the broader tetraloop descriptor with structural evidence from PMID:28673616. The initial proposal remains PROPOSED.
+  - timestamp: '2026-12-30T03:42:29+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:12592009 to description.
+  - timestamp: '2026-12-30T03:43:12+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:28673616 to description.
+  - timestamp: '2026-12-30T03:43:13+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:27999116 to sequence_features[0].
+  - timestamp: '2026-12-30T03:44:17Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Separated GNRA membership from turn assignment and explained the scope of SO:0001008. Kept the record PROPOSED.

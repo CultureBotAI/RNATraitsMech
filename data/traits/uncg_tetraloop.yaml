@@ -1,6 +1,6 @@
 id: rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0
 name: UNCG tetraloop
-description: An RNA hairpin with a four-nucleotide loop whose sequence is UNCG, where N is U, A, C or G.
+description: An RNA hairpin with a four-nucleotide loop matching UNCG. N can be A, C, G or U. The sequence alone leaves the three-dimensional fold unresolved.
 description_evidence:
   - reference: PMID:24079463
     reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
@@ -8,6 +8,12 @@ description_evidence:
     evidence_source: IN_VITRO
     snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
     explanation: The authors identify UNCG as a hairpin tetraloop class and specify all four alternatives for its second nucleotide.
+  - reference: PMID:28673616
+    reference_title: Mapping the Universe of RNA Tetraloop Folds.
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: experimentally determined four-nucleotide hairpin loops ... GNRA and UNCG sequences adopting non-GNRA and non-UNCG folds
+    explanation: The structural survey found UNCG sequences in other folds. The four loop positions and their sequence define this trait.
 status: PROPOSED
 trait_axis: SEQUENCE_STRUCTURE
 trait_category: MIXED_MOTIF
@@ -16,21 +22,29 @@ sequence_features:
     term:
       id: SO:0001008
       label: tetraloop
-    notes: The SO term covers the four-residue hairpin loop. Membership also requires the UNCG pattern within that loop.
+    notes: >-
+      A UNCG match alone establishes neither a U-turn nor a Z-turn. We count all four loop positions even when the first and fourth residues form a U•G pair (PMID:27999116, Fig. 1).
+      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact mapping unset.
     evidence:
       - reference: PMID:24079463
         reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
         supports: SUPPORT
         evidence_source: IN_VITRO
         snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
-        explanation: The hairpin tetraloop supplies the structural context for the SO term. UNCG specifies the sequence of its four loop residues.
+        explanation: The study defines the UNCG sequence in a hairpin. SO:0001008 is a related descriptor because this proposal allows hydrogen bonds within the loop.
+      - reference: PMID:27999116
+        reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
+        supports: SUPPORT
+        evidence_source: STRUCTURAL_ANALYSIS
+        snippet: refrain from using sequences to distinguish between loop conformations
+        explanation: The authors distinguish a sequence pattern from an observed turn. Assigning a U-turn or a Z-turn requires structural evidence.
 datasets:
   - accession: RM00029
     title: UNCG tetraloop
     url: https://rfam.org/motif/RM00029
     description: The Rfam 15.2 motif table supplied this candidate. The model accession identifies the source, without asserting an exact mapping or any observed occurrences.
 creation_date: '2026-12-26'
-updated_date: '2026-12-26'
+updated_date: '2026-12-30'
 curation_history:
   - timestamp: '2026-12-26T09:32:16+00:00'
     curator: codex
@@ -56,3 +70,21 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Recorded RM00029 as source provenance and proposed the class after validating the SO descriptor and both uses of the abstract.
+  - timestamp: '2026-12-30T03:43:14+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:28673616 to description.
+  - timestamp: '2026-12-30T03:43:15+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:27999116 to sequence_features[0].
+  - timestamp: '2026-12-30T03:44:17Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Separated UNCG membership from turn assignment and explained the scope of SO:0001008. Kept the record PROPOSED.
