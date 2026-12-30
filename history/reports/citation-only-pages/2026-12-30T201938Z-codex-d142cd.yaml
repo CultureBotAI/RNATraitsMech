@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T201938Z-codex-d142cd
+  timestamp: '2026-12-30T20:19:38Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/323
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/322
+events:
+- type: EDIT
+  outcome: changed
+  summary: Stop on a cached passage absent from every credited title
+  details: A synthetic article with 250 observations reproduced unnecessary position alignment. Check
+    each matching window against the known title windows before collecting positions. Retain separate
+    checks for short excerpts and ambiguous complete credits.

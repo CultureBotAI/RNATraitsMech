@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T200556Z-codex-17ba3c
+  timestamp: '2026-12-30T20:05:56Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/304
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/318
+events:
+- type: EDIT
+  outcome: changed
+  summary: Match a title credit to the same source positions across readings
+  details: Reproduced eight false alarms on synthetic title prefixes and suffixes in HTML and search.
+    Verified both operators, a number touching a word, clipped and repeated passages, crossing excerpts,
+    comments, attributes and distinct fields.

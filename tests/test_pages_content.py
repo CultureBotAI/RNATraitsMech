@@ -5,7 +5,7 @@ import json
 import pytest
 import yaml
 
-from rnatraitsmech import docs, paths, validate
+from rnatraitsmech import docs, page_content, paths, validate
 
 SEARCH = "search/search_index.json"
 TITLE = "A credited study of distinctive folded molecules in the archive"
@@ -594,3 +594,94 @@ def test_comparison_operand_cannot_hide_a_cache_path(site, name, operator, filen
         field = json.dumps({"docs": [{"text": field}]})
     write_page(site, name, field)
     rejected(site, name, "mid.pdf")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("kind", ["cached", "wrapper"])
+def test_only_same_title_positions_share_credit(site, name, operator, kind):
+    if kind == "cached":
+        passage = "An unusually distinctive synthetic title for a sample archive"
+        title = f"{passage} When 0<i {operator} j>0 holds"
+        credit = title
+        set_evidence(site, {"reference_title": title})
+        paths.REFERENCES_DIR.mkdir()
+        (paths.REFERENCES_DIR / "title.md").write_text(title, encoding="utf-8")
+    else:
+        passage = "RNA folding motif"
+        title = f"Study of 0 {passage}"
+        credit = f"Study of 0 <i {operator}x>RNA folding</i> motif"
+        set_evidence(site, {"reference_title": title, "snippet": passage})
+
+    def write(text):
+        if name == SEARCH:
+            text = json.dumps({"docs": [{"text": text}]})
+        else:
+            text = text.replace("<", "&lt;").replace(">", "&gt;")
+        write_page(site, name, text)
+
+    write(credit)
+    docs.check_public_files(site)
+    write(f"See {credit}. Also {credit}.")
+    docs.check_public_files(site)
+    for text in (passage, f"{passage}. See {credit}", f"{credit}. Also {passage}"):
+        write(text)
+        rejected(site, name, passage)
+
+    if name == SEARCH:
+        text = json.dumps({"docs": [{"title": credit, "text": passage}]})
+    else:
+        text = f'<a title="{passage}">{credit}</a>'
+    write_page(site, name, text)
+    rejected(site, name, passage)
+
+
+@pytest.mark.parametrize("snippet", ["secret-operand", "motif outside", "inside study of 0"])
+def test_alternative_credit_never_covers_extra_words(site, snippet):
+    title = "Study of 0 RNA folding motif"
+    text = "Inside study of 0 <i !=secret-operand>RNA folding</i> motif outside"
+    set_evidence(site, {"reference_title": title, "snippet": snippet})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": text}]}))
+    rejected(site, SEARCH, snippet)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("join", ["", " ", "&nbsp;"])
+def test_credit_can_start_next_to_a_number_across_markup(site, name, join):
+    title = "Study of 0 RNA folding motif"
+    snippet = "RNA folding motif"
+    set_evidence(site, {"reference_title": title, "snippet": snippet})
+    for tail in ("", f". {snippet}"):
+        text = f"Study of 0{join}<i !=x>RNA <b>folding</b></i> motif{tail}"
+        if name == SEARCH:
+            text = json.dumps({"docs": [{"title": text}]})
+        write_page(site, name, text)
+        if tail:
+            rejected(site, name, snippet)
+        else:
+            docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("extra", [
+    '<i title="RNA folding motif"></i>', "<!-- RNA folding motif -->",
+    "RNA folding motif", "RNA <i>folding</i> motif",
+])
+def test_different_occurrences_cannot_share_a_title_position(site, extra):
+    set_evidence(site, {"reference_title": "Study of 0 RNA folding motif", "snippet": "RNA folding motif"})
+    field = f"{extra}. Study of 0 <i !=x>RNA folding</i> motif."
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
+    rejected(site, SEARCH, "motif")
+
+
+def test_uncreditable_cached_window_stops_before_position_tracking(site, monkeypatch):
+    passage = " ".join(f"synthetic observation {i}" for i in range(250))
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "article.md").write_text(passage, encoding="utf-8")
+    text = f"0<i == j>0. {passage}"
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": text}]}))
+
+    def unexpected_alignment(*args):
+        pytest.fail("A passage absent from every title does not require position tracking")
+
+    monkeypatch.setattr(page_content._Reading, "compact_positions", unexpected_alignment)
+    rejected(site, SEARCH, "observation")

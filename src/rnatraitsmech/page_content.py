@@ -6,7 +6,7 @@ import dataclasses
 import json
 import re
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from html import unescape
 from html.parser import HTMLParser
 from itertools import accumulate
@@ -135,6 +135,28 @@ class _Opening:
     pending_children: list[int] = dataclasses.field(default_factory=list)
 
 
+@dataclasses.dataclass
+class _Reading:
+    """One rendering of a field. Only shared data characters have positions."""
+
+    value: str
+    positions: list[int] | None = None
+
+    def compact_positions(self, text: str) -> list[int]:
+        """Align with the exact string used for matching or decline to transfer credit."""
+        if self.positions is None:
+            return []
+        letters = []
+        positions = []
+        for char, pos in zip(self.value, self.positions, strict=True):
+            folded = unicodedata.normalize("NFKC", char).casefold()
+            for letter in folded:
+                if letter.isalnum():
+                    letters.append(letter)
+                    positions.append(pos)
+        return positions if "".join(letters) == text else []
+
+
 class _Page(HTMLParser):
     """Collect visible text across inline tags and check private review markup."""
 
@@ -147,6 +169,7 @@ class _Page(HTMLParser):
         self.operators: dict[tuple[int, int], int] = {}
         self.wrappers: set[tuple[int, int]] = set()
         self.literal: list[str] = []
+        self.data_slots: list[tuple[int, int, tuple[int, int]]] = []
         self.extra: list[str] = []
         self.ambiguous = relative in (None, _SEARCH)
         self.openings: dict[str, list[_Opening]] = {}
@@ -247,24 +270,49 @@ class _Page(HTMLParser):
             self.operand_start = len(self.text)
 
     def handle_data(self, data):
+        self.data_slots.append((len(self.text), len(self.literal), self.getpos()))
         self.text.append(data)
         self.literal.append(data)
 
     def handle_comment(self, data):
         self.extra.append(data)
 
+    def reading(self, source: _Reading, *, literal: bool) -> _Reading:
+        """Map data callbacks to the same positions in each reading, excluding tag words."""
+        chunks = self.literal if literal else self.text
+        offsets = list(accumulate(map(len, chunks), initial=0))
+        positions = [-1] * offsets[-1]
+        lines = [0, *(m.end() for m in re.finditer("\n", source.value))]
+        for visible_slot, literal_slot, (line, column) in self.data_slots:
+            slot = literal_slot if literal else visible_slot
+            data = chunks[slot]
+            start = lines[line - 1] + column
+            lo, hi = offsets[slot:slot + 2]
+            if source.positions is None:
+                # The same decoded callback supplies both streams on the first pass.
+                positions[lo:hi] = range(start, start + len(data))
+            elif source.value.startswith(data, start):
+                # Carry exact positions through the nested pass. Additional entity
+                # expansion makes this range uncertain, so leave it unshared.
+                positions[lo:hi] = source.positions[start:start + len(data)]
+        return _Reading("".join(chunks), positions)
 
-def _parts(field: str, relative: str | None) -> Iterator[str]:
-    """Decode entities inside their HTML context so quoted attributes remain intact."""
+
+def _parts(source: _Reading, relative: str | None, extra: list[str]) -> Iterator[_Reading]:
+    """Keep the readings of one field together, with attributes and comments separate."""
+    field = source.value
     page = _Page(relative, field)
     page.feed(field)
     page.close()
     visible = "".join(page.text)
-    yield visible
     literal = "".join(page.literal)
+    extra.extend(page.extra)
+    if source.positions is None and literal == visible and not page.operators:
+        yield _Reading(visible)
+        return
+    yield page.reading(source, literal=False)
     if literal != visible:
-        yield literal
-    yield from page.extra
+        yield page.reading(source, literal=True)
 
     if not page.operators:
         return
@@ -284,7 +332,16 @@ def _parts(field: str, relative: str | None) -> Iterator[str]:
         # attributes so a comparison operand retains its credit.
         alternate = "".join(markup.literal)
         if alternate not in (visible, literal):
-            yield alternate
+            yield markup.reading(source, literal=True)
+
+
+def _decoded(readings: Iterable[_Reading], extra: list[str]) -> Iterator[_Reading]:
+    # Decoded inline tags still contribute text, but are not live review controls.
+    for reading in readings:
+        if "<" in reading.value and ">" in reading.value:
+            yield from _parts(reading, None, extra)
+        else:
+            yield reading
 
 
 def _strings(value: object) -> Iterator[str]:
@@ -332,14 +389,25 @@ class PageContent:
             elif text:
                 self.short.add(text)
         self.titles.discard("")
+        self.title_windows = {window for title in self.titles for window in _windows(title)}
 
-    def _contains_source(self, part: str) -> bool:
-        words = _words(part)
+    def _matches(self, reading: _Reading) -> Iterator[tuple[str, tuple[int, ...], bool]]:
+        words = _words(reading.value)
         text = "".join(words)
-        hits = self.passages.intersection(_windows(text))
+        hits = set()
+        for window in _windows(text):
+            if window not in self.passages:
+                continue
+            if window not in self.title_windows:
+                # No reading can credit this passage. Stop before searching
+                # the whole field again for each window of a pasted article.
+                yield window, (), False
+                return
+            hits.add(window)
         hits.update(s for s in self.short if s in text)
         if not hits:
-            return False
+            return
+        positions = reading.compact_positions(text)
 
         # Exempt only hits wholly inside an occurrence of a credited title.
         # Replacing title strings would also break longer evidence matches.
@@ -348,27 +416,42 @@ class PageContent:
         for hit in hits:
             for start in _positions(text, hit):
                 end = start + len(hit)
-                if len(hit) < _MIN_FRAGMENT and (start not in boundaries or end not in boundaries):
+                credited = any(lo <= start and end <= hi for lo, hi in credits)
+                # A stripped tag can join a word to a preceding digit. Check
+                # short uncredited hits at word boundaries only.
+                whole_words = start in boundaries and end in boundaries
+                if not credited and len(hit) < _MIN_FRAGMENT and not whole_words:
                     continue
-                if not any(lo <= start and end <= hi for lo, hi in credits):
-                    return True
-        return False
+                yield hit, tuple(positions[start:end]), credited
 
-    def _check_text(self, part: str, relative: str) -> None:
-        if _CACHE_PATH.search(part) or ("&" in part and _CACHE_PATH.search(unescape(part))):
-            raise ValueError(f"Private cache path in Pages: {relative}")
-        if self._contains_source(part):
+    def _check_readings(self, readings: Iterable[_Reading], relative: str) -> None:
+        credited = set()
+        uncredited = set()
+        for reading in readings:
+            part = reading.value
+            if _CACHE_PATH.search(part) or ("&" in part and _CACHE_PATH.search(unescape(part))):
+                raise ValueError(f"Private cache path in Pages: {relative}")
+            for hit, positions, covered in self._matches(reading):
+                if not positions or -1 in positions:
+                    if not covered:
+                        raise ValueError(f"Private source text in Pages: {relative}")
+                    continue
+                # An identical phrase at another location, or spanning two
+                # different credits, cannot borrow this occurrence's credit.
+                (credited if covered else uncredited).add((hit, positions))
+        if uncredited - credited:
             raise ValueError(f"Private source text in Pages: {relative}")
 
     def check(self, path: Path, relative: str) -> None:
         raw = path.read_text(encoding="utf-8")
         fields = _search_fields(raw) if relative == _SEARCH else (raw,)
         for field in fields:
-            for part in _parts(field, relative):
-                # Encoded inline tags may still be present after entity decoding.
-                # Their text is searchable, but they are not live review controls.
-                if "<" in part and ">" in part:
-                    for nested in _parts(part, None):
-                        self._check_text(nested, relative)
-                else:
-                    self._check_text(part, relative)
+            extra: list[str] = []
+            nested_extra: list[str] = []
+
+            readings = _parts(_Reading(field), relative, extra)
+            self._check_readings(_decoded(readings, nested_extra), relative)
+            for part in extra:
+                self._check_readings(_decoded([_Reading(part)], nested_extra), relative)
+            for part in nested_extra:
+                self._check_readings([_Reading(part)], relative)

@@ -153,6 +153,16 @@ complete record excerpt must start and end at word boundaries. A match
 wholly inside a credited title is allowed. The same words elsewhere
 still receive the full check.
 
+When an expression resembles an HTML tag, the same title can appear
+complete in one reading and split in another. The checker credits a
+passage across those readings only if it matches the same characters
+at the same positions within a single complete title. It checks a
+truncated title, another occurrence, each attribute, each comment and
+each search field separately. If decoding or normalization makes the
+positions uncertain, inspect the flagged text manually
+([#304](https://github.com/CultureBotAI/RNATraitsMech/issues/304),
+[#318](https://github.com/CultureBotAI/RNATraitsMech/issues/318)).
+
 In search fields and decoded text, the checker also reads an unmatched
 bare opening tag such as `<data>` as a possible word
 ([#282](https://github.com/CultureBotAI/RNATraitsMech/issues/282)).
