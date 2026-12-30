@@ -24,7 +24,8 @@ identifier and source link for each quotation.
 
 Credit the [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
 for SO:0001008 and its label under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The local classification and broader descriptor choice are our own.
+RNATraitsMech uses this term as a [related feature](RFAM_MOTIFS.md#tetraloop-criteria).
+The local proposals allow hydrogen bonds within the loop.
 [Rfam 15.2](https://rfam.org/downloads) supplied the [RM00029](https://rfam.org/motif/RM00029)
 candidate accession under CC0. Exclude imported Wikipedia text. Cite the
 paper for the class definition. [Project licensing](../LICENSE-data.md)

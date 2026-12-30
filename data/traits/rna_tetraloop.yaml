@@ -18,7 +18,7 @@ sequence_features:
       label: tetraloop
     notes: >-
       We count all four loop positions even when loop residues form hydrogen bonds with one another.
-      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact mapping unset.
+      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact and hierarchical mappings unset in both directions.
     evidence:
       - reference: PMID:28673616
         reference_title: Mapping the Universe of RNA Tetraloop Folds.
@@ -53,3 +53,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Clarified how the four-position criterion differs from the hydrogen-bonding restriction in SO:0001008. Kept the record PROPOSED.
+  - timestamp: '2026-12-30T03:55:19Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Left exact and hierarchical mappings unset.

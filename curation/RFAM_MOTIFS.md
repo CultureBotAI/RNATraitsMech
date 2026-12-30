@@ -120,20 +120,22 @@ size. The pilot exercised only the manual procedure.
 
 ## Tetraloop criteria
 
-A four-nucleotide hairpin can meet the [GNRA](../data/traits/gnra_tetraloop.yaml)
+A hairpin with a four-nucleotide loop can meet the [GNRA](../data/traits/gnra_tetraloop.yaml)
 or [UNCG](../data/traits/uncg_tetraloop.yaml) criterion even when its fold
 differs from the usual one. [Correll and Swinger](https://pubmed.ncbi.nlm.nih.gov/12592009/)
-spell out the GNRA alternatives in a crystallographic study.
+specify the bases in GNRA in a crystallographic study. N can be any
+of A, C, G or U, and R can be A or G.
 [Bottaro and Lindorff-Larsen](https://pmc.ncbi.nlm.nih.gov/articles/PMC5529312/)
 compared experimental structures and found both patterns in other folds.
-Require structural evidence to identify a U-turn or Z-turn.
+Require [structural evidence](https://pubmed.ncbi.nlm.nih.gov/27999116/)
+to identify a U-turn or Z-turn.
 
 The [Sequence Ontology definition of SO:0001008](https://sequenceontology.org/browser/current_release/term/SO%3A0001008/)
 specifies four loop nucleotides without hydrogen bonds. The [RNA tetraloop](../data/traits/rna_tetraloop.yaml)
-proposal counts all four positions even when the first and last bases
-interact. [D’Ascenzo et al., Figure 1A and 1C](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F1)
-illustrate the G•A and U•G contacts in particular GNRA and UNCG structures.
-Neither contact is required for sequence membership. Retain the SO label
+proposal counts all four loop positions even when the first and last bases
+form hydrogen bonds with one another. [D’Ascenzo et al., Figure 1A and 1C](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F1)
+show a G•A pair in a GAAA loop and a U•G pair in a UCCG loop.
+Neither pair is required for sequence membership. Retain the SO label
 as a related feature. Leave exact and hierarchical mappings unset.
 All three proposals await [human review](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 

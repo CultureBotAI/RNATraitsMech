@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: record
+  slug: uncg_tetraloop
+  path: data/traits/uncg_tetraloop.yaml
+session:
+  id: 2026-12-30T035634Z-codex-5ca733
+  timestamp: '2026-12-30T03:56:34Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/265
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/266
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/259
+events:
+- type: EDIT
+  outcome: changed
+  summary: Tie the turn warning to the UNCG definition
+  details: Moved PMID:27999116 to description evidence so the feature edge cites the loop criterion. All
+    four excerpts passed. Kept exact and hierarchical mappings unset.

@@ -1,0 +1,30 @@
+history_version: 1
+target:
+  kind: record
+  slug: gnra_tetraloop
+  path: data/traits/gnra_tetraloop.yaml
+session:
+  id: 2026-12-30T035623Z-codex-5e29ae
+  timestamp: '2026-12-30T03:56:23Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/84
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/260
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/261
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/265
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/266
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/267
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/259
+events:
+- type: EDIT
+  outcome: changed
+  summary: Tie the turn warning to the GNRA definition and count only loop positions
+  details: Follows 2026-12-30T034602Z-codex-da1e00. Revalidated all five excerpts. Qualified the SO feature
+    and corrected the Rfam procedure, source credits and dated survey. Exact and hierarchical mappings
+    remain unset.

@@ -14,6 +14,12 @@ description_evidence:
     evidence_source: STRUCTURAL_ANALYSIS
     snippet: experimentally determined four-nucleotide hairpin loops ... GNRA and UNCG sequences adopting non-GNRA and non-UNCG folds
     explanation: The structural survey found UNCG sequences in other folds. The four loop positions and their sequence define this trait.
+  - reference: PMID:27999116
+    reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
+    supports: SUPPORT
+    evidence_source: STRUCTURAL_ANALYSIS
+    snippet: refrain from using sequences to distinguish between loop conformations
+    explanation: The authors distinguish a sequence pattern from an observed turn. Assigning a U-turn or a Z-turn requires structural evidence.
 status: PROPOSED
 trait_axis: SEQUENCE_STRUCTURE
 trait_category: MIXED_MOTIF
@@ -24,7 +30,7 @@ sequence_features:
       label: tetraloop
     notes: >-
       A UNCG match alone establishes neither a U-turn nor a Z-turn. We count all four loop positions even when the first and fourth residues form a U•G pair (PMID:27999116, Fig. 1).
-      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact mapping unset.
+      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact and hierarchical mappings unset in both directions.
     evidence:
       - reference: PMID:24079463
         reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
@@ -32,12 +38,6 @@ sequence_features:
         evidence_source: IN_VITRO
         snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
         explanation: The study defines the UNCG sequence in a hairpin. SO:0001008 is a related descriptor because this proposal allows hydrogen bonds within the loop.
-      - reference: PMID:27999116
-        reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
-        supports: SUPPORT
-        evidence_source: STRUCTURAL_ANALYSIS
-        snippet: refrain from using sequences to distinguish between loop conformations
-        explanation: The authors distinguish a sequence pattern from an observed turn. Assigning a U-turn or a Z-turn requires structural evidence.
 datasets:
   - accession: RM00029
     title: UNCG tetraloop
@@ -88,3 +88,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Separated UNCG membership from turn assignment and explained the scope of SO:0001008. Kept the record PROPOSED.
+  - timestamp: '2026-12-30T03:55:19Z'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Moved the turn warning from the SO feature to the definition evidence. Left exact and hierarchical mappings unset.
