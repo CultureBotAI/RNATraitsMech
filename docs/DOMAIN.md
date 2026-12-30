@@ -25,6 +25,16 @@ be between 2000 and 2099 so that a typo such as 2206 fails validation.
 The limit applies to the time of curation. It leaves publication dates and
 the shared session history schema unchanged.
 
+## Tetraloop terminology
+
+[Sequence Ontology’s tetraloop term (SO:0001008)](https://sequenceontology.org/browser/current_release/term/SO%3A0001008/)
+specifies four loop nucleotides without hydrogen bonds. RNATraitsMech
+counts all four positions in the hairpin, including residues that contact
+one another. [Structural studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/)
+describe contacts between the first and fourth positions in both GNRA
+and UNCG folds. The SO term is a related feature here. Its extra bonding
+condition prevents us from treating it as a superclass or an exact match.
+
 ## Identity and representation
 
 Use one file per class under `data/traits/`. The template writer derives
@@ -56,7 +66,7 @@ SEQUENCE_STRUCTURE because a matching string outside a loop fails its definition
 |---|---|
 | `id`, `name`, `description` | Give one stable local identifier, a unique display name and a testable definition. The corresponding ProteinTraitsMech fields are `identifier`, `label` and `definition`. |
 | `description_evidence` | For a proposal, include at least one supporting reference with a short exact excerpt. Explain what the observation establishes and what remains uncertain. |
-| `sequence_features` | Record zero or more features under SO:0000110. A GNRA tetraloop is described by the broader feature SO:0001008 (tetraloop). Keep the specific wording in `preferred_term`. |
+| `sequence_features` | Record zero or more features under SO:0000110. Keep the local criterion in `preferred_term`. Explain differences from the ontology definition in `notes`. |
 | `molecular_functions` | Record zero or more experimentally supported activities under GO:0003674, such as binding (GO:0005488). A feature name alone cannot establish activity. |
 | `mappings` | Use an explicit SKOS predicate, target CURIE, SEMAPV justification and supporting evidence for each correspondence. For example, use `skos:broadMatch` when the target is broader. A descriptor does not itself assert a mapping. |
 | `mechanisms` | Optional named steps. Every directed downstream edge must point to a node in the same record and carry supporting evidence for that causal step. Co-occurrence alone is insufficient. |
