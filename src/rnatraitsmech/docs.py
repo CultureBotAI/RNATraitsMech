@@ -33,6 +33,7 @@ from pathlib import Path
 import yaml
 
 from . import export, site
+from .page_content import PageContent
 from .paths import (
     BUILD_DIR,
     MECH_NAME,
@@ -192,10 +193,12 @@ def build() -> int:
 
 def check_public_files(root: Path) -> None:
     """Check the actual Pages artifact before upload (#4, #65)."""
+    if root.is_symlink():
+        raise ValueError("Pages root is a symbolic link")
+    content = PageContent()
     allowed = {
         "schema/" + SLUG + ".yaml",
         "schema/" + SLUG + ".schema.json",
-        "search/search_index.json",
         "sitemap.xml",
         "sitemap.xml.gz",
     }
@@ -209,9 +212,8 @@ def check_public_files(root: Path) -> None:
             continue
         if relative.startswith("assets/") and path.suffix in {".js", ".css", ".map", ".png"}:
             continue
-        if path.suffix == ".html":
-            if relative.startswith("records/") and "<blockquote" in path.read_text(encoding="utf-8"):
-                raise ValueError(f"Pages contains a record quotation: {relative}")
+        if path.suffix == ".html" or relative == "search/search_index.json":
+            content.check(path, relative)
             continue
         if relative in {"records/style.css", "records/catalogue.css",
                         "records/record-facets.js", "records/record-facets.css"}:

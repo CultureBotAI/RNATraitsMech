@@ -1,0 +1,29 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T042919Z-codex-0a91dc
+  timestamp: '2026-12-30T04:29:19Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/79
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/272
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/273
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/274
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/275
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/271
+events:
+- type: EDIT
+  outcome: changed
+  summary: Separate literal HTML, plain search text and credited title spans
+  details: The initial check missed excerpts in quoted attributes, text with inequalities and a passage
+    containing a title. It could flag literal markup or generic short review instructions. Added synthetic
+    failures and verified all 48 focused Pages tests after correction. Publication restrictions are unchanged.

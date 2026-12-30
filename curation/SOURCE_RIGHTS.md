@@ -133,8 +133,32 @@ For each proposed output, record the commit, reviewer, date, digest,
 included sources, credit location and decision to publish or hold in
 [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4). Check
 the actual rendered pages for quotes, nested evidence and cache metadata.
-A citation-only site needs its own artifact inspection under
+
+### Citation-only Pages inspection
+
+Before upload, `just docs-build` checks each HTML file and the decoded
+search index ([#79](https://github.com/CultureBotAI/RNATraitsMech/issues/79)).
+It compares nested evidence excerpts and full-text request notes and claims
+with the rendered text, attributes and comments. The check also rejects
+review badges, request blocks, record blockquotes and reference cache links.
+Citation titles and the synthetic schema example remain public.
+
+A clean checkout checks the records offline. A local build with cached
+references also checks the Markdown article bodies under `references_cache/`.
+The checker ignores markup, punctuation, whitespace and case. It looks for
+40 consecutive letters or digits, or a complete shorter passage. It checks
+individual spans separated by ellipses, cached paragraphs and review
+instructions when they contain at least 16 letters or digits. A shorter
+complete record excerpt must start and end at word boundaries. A match
+wholly inside a credited title is allowed. The same words elsewhere
+still receive the full check.
+
+Shorter fragments, uncached passages, paraphrases and material in images
+still need human inspection under
 [#65](https://github.com/CultureBotAI/RNATraitsMech/issues/65).
+Run `just test -q tests/test_pages_content.py tests/test_public_pages.py`
+to exercise these boundaries with synthetic material.
+
 Keep bundles containing unresolved text on hold. Review scientific status
 separately under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 Repeat the checks at the final release SHA after any change or merge.

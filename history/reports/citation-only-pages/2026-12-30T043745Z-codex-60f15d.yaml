@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T043745Z-codex-60f15d
+  timestamp: '2026-12-30T04:37:45Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/79
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/276
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/277
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/278
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/271
+events:
+- type: EDIT
+  outcome: changed
+  summary: Respect formatted citations and delimit short quotations at block boundaries
+  details: Checked marked-up and escaped credits, literal tag examples in search and short quotations
+    between neighboring blocks. Kept populated private controls blocked. All 59 focused tests passed on
+    M5.

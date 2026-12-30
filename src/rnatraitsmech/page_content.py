@@ -1,0 +1,240 @@
+"""Compare the finished Pages artifact with local evidence without fetching or printing sources."""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections.abc import Iterator
+from html import unescape
+from html.parser import HTMLParser
+from itertools import accumulate
+from pathlib import Path
+
+from . import paths, validate
+
+# Match passages even if the artifact contains only part of a long cached paragraph.
+# Use complete shorter quotations, but avoid indexing isolated words around an ellipsis.
+_WINDOW = 40
+_MIN_FRAGMENT = 16
+_SEARCH = "search/search_index.json"
+_BLOCKS = {
+    "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
+    "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
+    "h6", "header", "hgroup", "hr", "li", "main", "menu", "nav", "ol", "p", "pre", "section",
+    "summary", "table", "tbody", "td", "tfoot", "th", "thead", "title", "tr", "ul",
+}
+
+
+# A bare word in angle brackets can also be literal scientific text.
+# Keep a second reading for tags outside the site's normal HTML vocabulary.
+_MARKUP = _BLOCKS | {
+    "a", "abbr", "audio", "b", "bdi", "bdo", "body", "button", "cite", "code", "data", "del", "dfn",
+    "em", "head", "html", "i", "img", "input", "ins", "kbd", "label", "link", "mark", "meta", "noscript",
+    "picture", "q", "rp", "rt", "ruby", "s", "samp", "script", "select", "small", "source", "span",
+    "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video", "wbr",
+}
+
+
+def _words(text: str) -> list[str]:
+    text = unicodedata.normalize("NFKC", unescape(text)).casefold()
+    return re.findall(r"[^\W_]+", text)
+
+
+def _compact(text: str) -> str:
+    """Ignore formatting, including line wraps and tags that divide a word."""
+    return "".join(_words(text))
+
+
+def _positions(text: str, phrase: str) -> Iterator[int]:
+    """Include overlapping occurrences, even when one title contains another."""
+    pos = text.find(phrase)
+    while pos != -1:
+        yield pos
+        pos = text.find(phrase, pos + 1)
+
+
+def _windows(text: str) -> Iterator[str]:
+    for i in range(len(text) - _WINDOW + 1):
+        yield text[i:i + _WINDOW]
+
+
+def _cached_passages(path: Path) -> Iterator[str]:
+    """Skip validator front matter, repeated title and credit lines."""
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"\A---\n.*?^---[ \t]*$", "", text, count=1, flags=re.M | re.S)
+    body = re.split(r"^## Content[ \t]*$", text, maxsplit=1, flags=re.M)[-1]
+    for paragraph in re.split(r"\n\s*\n", body):
+        if len(_compact(paragraph)) >= _MIN_FRAGMENT:
+            yield paragraph
+
+
+def _private_text(titles: set[str]) -> Iterator[str]:
+    for path in validate.iter_records():
+        for _, item in validate._evidence_items(validate.load(path)):
+            if item.get("reference_title"):
+                titles.add(_compact(item["reference_title"]))
+            snippet = item.get("snippet")
+            if snippet:
+                yield snippet
+                # The validator uses ellipses between independently sourced spans.
+                for span in re.split(r"\.{3}|…", snippet):
+                    if len(_compact(span)) >= _MIN_FRAGMENT:
+                        yield span
+            request = item.get("full_text_request") or {}
+            # Short work instructions ("Table 1") are common in the public guides.
+            for note in (request.get("note"), *(request.get("claims_to_check") or [])):
+                if note and len(_compact(note)) >= _MIN_FRAGMENT:
+                    yield note
+    if paths.REFERENCES_DIR.is_symlink():
+        raise ValueError("Pages cannot inspect a redirected reference cache")
+    for path in paths.REFERENCES_DIR.rglob("*.md"):
+        if path.is_symlink():
+            raise ValueError("Pages cannot inspect a redirected cache entry")
+        if path.is_file():
+            yield from _cached_passages(path)
+
+
+class _Page(HTMLParser):
+    """Collect visible text across inline tags and check private review markup."""
+
+    def __init__(self, relative: str | None, field: str):
+        super().__init__(convert_charrefs=True)
+        self.relative = relative
+        self.field = field
+        self.text: list[str] = []
+        self.literal: list[str] = []
+        self.extra: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        classes = set((dict(attrs).get("class") or "").casefold().split())
+        # A search field may be a literal opening tag from a code example.
+        example = (
+            self.relative == _SEARCH
+            and len(attrs) == 1
+            and ((tag == "span" and classes == {"badge", "access"})
+                 or (tag == "div" and classes == {"ft-request"}))
+            and self.field.strip() == self.get_starttag_text()
+        )
+        if self.relative and not example and (
+            (tag == "blockquote" and self.relative.startswith("records/"))
+            or {"badge", "access"} <= classes or "ft-request" in classes
+        ):
+            raise ValueError(f"Private review markup in Pages: {self.relative}")
+        if tag in _BLOCKS:
+            self.handle_data(" ")
+        # An inequality like n<k ... >2 can parse the intervening words
+        # as valueless attributes. Keep a second reading of that text
+        # without mixing unrelated formatting tags into credited titles.
+        if tag not in _MARKUP or any(value is None for _, value in attrs):
+            self.literal.append(self.get_starttag_text())
+        self.extra.extend(value for _, value in attrs if value)
+
+    def handle_endtag(self, tag):
+        if tag in _BLOCKS:
+            self.handle_data(" ")
+
+    def handle_data(self, data):
+        self.text.append(data)
+        self.literal.append(data)
+
+    def handle_comment(self, data):
+        self.extra.append(data)
+
+
+def _parts(field: str, relative: str | None) -> Iterator[str]:
+    """Decode entities inside their HTML context so quoted attributes remain intact."""
+    page = _Page(relative, field)
+    page.feed(field)
+    page.close()
+    yield "".join(page.text)
+    if page.literal != page.text:
+        yield "".join(page.literal)
+    yield from page.extra
+
+
+def _strings(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from _strings(item)
+
+
+def _unique_fields(pairs):
+    # Repeated keys would hide earlier values from the artifact check.
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate search field")
+    return result
+
+
+def _search_fields(text: str) -> Iterator[str]:
+    try:
+        index = json.loads(text, object_pairs_hook=_unique_fields)
+    except ValueError:
+        raise ValueError("Invalid Pages search/search_index.json") from None
+    docs = index.get("docs") if isinstance(index, dict) else None
+    if not isinstance(docs, list) or not all(isinstance(doc, dict) for doc in docs):
+        raise ValueError("Invalid Pages search/search_index.json")
+    yield from _strings(index)
+
+
+class PageContent:
+    """Build one in-memory index per build, also on CI where the cache is empty."""
+
+    def __init__(self):
+        self.short: set[str] = set()
+        self.passages: set[str] = set()
+        self.titles: set[str] = set()
+        for source in _private_text(self.titles):
+            text = _compact(source)
+            if len(text) >= _WINDOW:
+                self.passages.update(_windows(text))
+            elif text:
+                self.short.add(text)
+        self.titles.discard("")
+
+    def _contains_source(self, part: str) -> bool:
+        words = _words(part)
+        text = "".join(words)
+        hits = self.passages.intersection(_windows(text))
+        hits.update(s for s in self.short if s in text)
+        if not hits:
+            return False
+
+        # Exempt only hits wholly inside an occurrence of a credited title.
+        # Replacing title strings would also break longer evidence matches.
+        credits = [(i, i + len(title)) for title in self.titles for i in _positions(text, title)]
+        boundaries = set(accumulate(map(len, words), initial=0))
+        for hit in hits:
+            for start in _positions(text, hit):
+                end = start + len(hit)
+                if len(hit) < _MIN_FRAGMENT and (start not in boundaries or end not in boundaries):
+                    continue
+                if not any(lo <= start and end <= hi for lo, hi in credits):
+                    return True
+        return False
+
+    def _check_text(self, part: str, relative: str) -> None:
+        if re.search(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", part, re.I):
+            raise ValueError(f"Private cache path in Pages: {relative}")
+        if self._contains_source(part):
+            raise ValueError(f"Private source text in Pages: {relative}")
+
+    def check(self, path: Path, relative: str) -> None:
+        raw = path.read_text(encoding="utf-8")
+        fields = _search_fields(raw) if relative == _SEARCH else (raw,)
+        for field in fields:
+            for part in _parts(field, relative):
+                # Encoded inline tags may still be present after entity decoding.
+                # Their text is searchable, but they are not live review controls.
+                if "<" in part and ">" in part:
+                    for nested in _parts(part, None):
+                        self._check_text(nested, relative)
+                else:
+                    self._check_text(part, relative)

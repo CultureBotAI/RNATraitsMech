@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T044809Z-codex-be87f8
+  timestamp: '2026-12-30T04:48:09Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/79
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/279
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/280
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/281
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/271
+events:
+- type: EDIT
+  outcome: changed
+  summary: Retain bracketed words and restrict the search example exception
+  details: Used synthetic HTML and search fields to check bracketed text and reject metadata on an otherwise
+    bare review tag. The diagnostic assertion now uses the matching request or cache text. Kept output
+    restrictions under issue 4.
