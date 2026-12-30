@@ -38,7 +38,7 @@ a U-turn or a Z-turn. [D’Ascenzo et al. (2017), Figure 1A and 1C](https://pmc.
 show a GAAA loop with a U-turn and a UCCG loop with a Z-turn. The first
 and fourth residues form a base pair in each example. A [survey of
 experimental structures](https://pubmed.ncbi.nlm.nih.gov/28673616/)
-found both sequence patterns in other folds.
+found GNRA and UNCG sequences in other folds.
 
 ## Identity and representation
 
