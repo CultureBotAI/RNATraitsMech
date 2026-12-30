@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: srpdb-type
+  path: curation/SRPDB_TYPE.md
+session:
+  id: 2026-12-30T023612Z-codex-f75d90
+  timestamp: '2026-12-30T02:36:12Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/62
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/252
+events:
+- type: CREATE
+  outcome: changed
+  summary: Trace the RNAcentral type shared by four accession links
+  details: Reviewed the release 28.0 export and precomputation code. Verified the SRPDB and HGNC tables,
+    the species description and one row each from CircAtlas and CIRCpedia. All 372 focused tests passed.
+    Repetition preserved the report bytes and prior private occurrence. The determining inputs and physical
+    topology remain unresolved.

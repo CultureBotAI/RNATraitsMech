@@ -1,0 +1,30 @@
+history_version: 1
+target:
+  kind: report
+  slug: srpdb-type
+  path: curation/SRPDB_TYPE.md
+session:
+  id: 2026-12-30T024553Z-codex-1d1f51
+  timestamp: '2026-12-30T02:45:53Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/62
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/252
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/254
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/255
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/256
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/257
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/253
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check literal fields and private staging for the RNAcentral type report
+  details: Follows 2026-12-30T023612Z-codex-f75d90. Use a synthetic identifier and reject extra range
+    records, quotes, bare carriage returns, exposed or linked directories and hard-linked files. The 399
+    focused tests passed. Both private reports matched their pre-review copies.

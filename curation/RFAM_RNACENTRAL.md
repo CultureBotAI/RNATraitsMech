@@ -67,8 +67,10 @@ Rfam 15.2. This result compares those files directly.
 The [mapping format](https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/readme.txt)
 distinguishes RNA type from gene name. The selected row gives `circRNA`
 and `SRP RNA` in those fields respectively. The FASTA description uses
-`RN7SL1`. Keep these as source labels. [Issue #62](https://github.com/CultureBotAI/RNATraitsMech/issues/62)
-tracks their interpretation.
+`RN7SL1`. The [release code and four mapping rows](SRPDB_TYPE.md)
+show that RNAcentral repeats the species-level type on each accession
+link. Preserve the labels separately. Which inputs determined the type
+remains open under [#252](https://github.com/CultureBotAI/RNATraitsMech/issues/252).
 
 ## Reproduce the M5 pilot
 
