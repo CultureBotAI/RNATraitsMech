@@ -80,8 +80,9 @@ from that table. Require status 206, the exact `Content-Range` and the
 listed digest, including the final CRLF. These hashes cover the selected
 rows only. They cannot establish uniqueness across the two large tables.
 The [checker](../scripts/adhoc/verify_srpdb_type.py) verifies the five
-digests and the selected fields. Review the source code links separately
-when the release changes.
+digests and the selected fields. All four TSV inputs use unquoted fields.
+The checker stops on a double quote or bare carriage return. Revisit
+that assumption and the source code links when the release changes.
 
 ```sh
 just test -q tests/test_family_interval.py tests/test_srpdb_type.py

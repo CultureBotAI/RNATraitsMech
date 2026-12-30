@@ -9,7 +9,7 @@ import pytest
 from scripts.adhoc import verify_family_interval as family
 from scripts.adhoc import verify_srpdb_type as audit
 
-HEADER = ">URS00000478B7_9606 Homo sapiens (human) RNA component of signal recognition particle 7SL1 (RN7SL1)"
+HEADER = ">TEST-SEQUENCE_9606 Homo sapiens (human) RNA component of signal recognition particle 7SL1 (RN7SL1)"
 RECORD = HEADER + "\nAAACAACA\n"
 LINKS = {
     family.MAPPING: "SRPDB\tHomo.sapi._X01037\t9606\tcircRNA\tSRP RNA",
@@ -29,10 +29,13 @@ def stage(folder, monkeypatch, name, data):
 
 @pytest.fixture
 def private(tmp_path, monkeypatch):
+    monkeypatch.setattr(family, "URS", "TEST-SEQUENCE")
     folder = tmp_path / "private"
     folder.mkdir(mode=0o700)
     for name, fields in LINKS.items():
-        stage(folder, monkeypatch, name, f"URS00000478B7\t{fields}\r\n".encode())
+        data = f"{family.URS}\t{fields}\r\n".encode()
+        assert hashlib.sha256(data).hexdigest() != audit.DIGESTS[name]
+        stage(folder, monkeypatch, name, data)
     stage(folder, monkeypatch, family.SEQUENCES, gzip.compress(RECORD.encode()))
     return folder
 
@@ -46,7 +49,7 @@ def test_one_shared_type_and_four_distinct_links(private, monkeypatch):
     assert report == {
         "release": "28.0",
         "species": {
-            "id": "URS00000478B7_9606", "rna_type_field": "circRNA",
+            "id": "TEST-SEQUENCE_9606", "rna_type_field": "circRNA",
             "fasta_description": HEADER.split(" ", 1)[1],
         },
         "accessions": {
@@ -101,7 +104,7 @@ def test_consistent_but_changed_type(private, monkeypatch):
 
 @pytest.mark.parametrize("record", [
     RECORD.replace("9606", "10090"), RECORD.replace("RN7SL1", "other"),
-    RECORD.replace(HEADER, ">URS00000478B7_9606"), RECORD + RECORD,
+    RECORD.replace(HEADER, ">TEST-SEQUENCE_9606"), RECORD + RECORD,
 ])
 def test_wrong_species_description(private, monkeypatch, record):
     stage(private, monkeypatch, family.SEQUENCES, gzip.compress(record.encode()))
@@ -126,4 +129,45 @@ def test_source_guards(private, name):
     path.chmod(0o600)
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="SHA-256"):
+        audit.trace(private)
+
+
+@pytest.mark.parametrize("name", [audit.ATLAS, audit.PEDIA])
+def test_extra_unrelated_row_in_range(private, monkeypatch, name):
+    other = b"other\tdb\tother-id\t9606\tcircRNA\tother gene\r\n"
+    stage(private, monkeypatch, name, (private / name).read_bytes() + other)
+    with pytest.raises(ValueError, match="one six-column row"):
+        audit.trace(private)
+
+
+@pytest.mark.parametrize("name", LINKS)
+@pytest.mark.parametrize("replacement", [b'"circRNA"', b'"circRNA', b"circRNA\r"])
+def test_literal_type_field(private, monkeypatch, name, replacement):
+    data = (private / name).read_bytes().replace(b"circRNA", replacement)
+    stage(private, monkeypatch, name, data)
+    with pytest.raises(ValueError, match="quoting or bare CR"):
+        audit.trace(private)
+
+
+@pytest.mark.parametrize("name", list(audit.DIGESTS))
+def test_reject_hard_links(private, name):
+    (private.parent / "copy").hardlink_to(private / name)
+    with pytest.raises(ValueError, match="private regular file"):
+        audit.trace(private)
+
+
+def test_workspace_identity(private):
+    link = private.parent / "link"
+    with pytest.raises(FileNotFoundError):
+        audit.trace(link)
+    assert not link.exists()
+    link.symlink_to(private, target_is_directory=True)
+    with pytest.raises(ValueError, match="redirected paths"):
+        audit.trace(link)
+
+
+@pytest.mark.parametrize("permissions", [0o740, 0o720, 0o710, 0o704, 0o702, 0o701, 0o755])
+def test_workspace_permissions(private, permissions):
+    private.chmod(permissions)
+    with pytest.raises(ValueError, match="private staging"):
         audit.trace(private)

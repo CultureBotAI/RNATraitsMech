@@ -25,7 +25,7 @@ DIGESTS = {
     ATLAS: "a7334c0399030e4c491e042e0993ed7da0ed6f86800e1290b4f1056c63af323d",
     PEDIA: "871351d93a6fc35fb5f6d76e40ca4fee8d76bae354a47a606ac30643c6c140c5",
 }
-# Only the selected row was retained from each of the two large tables.
+# The two range inputs each contain one complete row.
 ROWS = {
     family.MAPPING: ("SRPDB", family.EXPERT, "SRP RNA"),
     HGNC: ("HGNC", "HGNC:10038", "RN7SL1"),
@@ -48,7 +48,11 @@ def trace(directory: Path) -> dict:
     accessions = {}
     types = set()
     for name, (database, accession, gene) in ROWS.items():
-        rows = csv.reader(io.StringIO(files[name].decode()), delimiter="\t", strict=True)
+        # These four pinned inputs have no quoting. Stop for review if the format changes.
+        data = files[name]
+        if b'"' in data or b"\r" in data.replace(b"\r\n", b""):
+            raise ValueError(f"Unexpected quoting or bare CR in {name}")
+        rows = csv.reader(io.StringIO(data.decode(), newline=""), delimiter="\t", quoting=csv.QUOTE_NONE)
         # Select by accession first so changed taxon, URS or labels cannot hide a duplicate.
         matches = [row for row in rows if name in (ATLAS, PEDIA) or row[2:3] == [accession]]
         if len(matches) != 1 or len(matches[0]) != 6:
