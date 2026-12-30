@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T064816Z-codex-263bcb
+  timestamp: '2026-12-30T06:48:16Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/294
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep comparison operators in citation-only Pages checks
+  details: Reproduced twelve failures with comparison operators in search and decoded HTML after the PR
+    283 deployment. Kept comparison text separate from quoted attribute values. Verified surrounding words,
+    formatted credits and private text in a quoted attribute.

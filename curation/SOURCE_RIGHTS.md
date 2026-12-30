@@ -162,9 +162,13 @@ stay markup. Inspect those names manually when they occur as words.
 Other names such as `<base>` keep their literal reading in search and
 decoded text, even if HTML allows them to stand alone.
 
-A comparison such as `0<p and q>1` can look like an opening tag.
-The checker keeps that text without consuming the paragraph's closing
-tag. When nested elements with attributes surround bare tags of the
+Comparisons such as `0<p and q>1` and `0<i <= j>0` can look like opening
+tags. The checker keeps that text without consuming the enclosing
+element's closing tag. A comparison in a quoted attribute remains
+part of the attribute and is checked separately
+([#294](https://github.com/CultureBotAI/RNATraitsMech/issues/294)).
+
+When nested elements with attributes surround bare tags of the
 same name, the checker retains those possible words until all the
 surrounding elements close.
 
