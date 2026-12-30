@@ -389,11 +389,21 @@ class PageContent:
             elif text:
                 self.short.add(text)
         self.titles.discard("")
+        self.title_windows = {window for title in self.titles for window in _windows(title)}
 
     def _matches(self, reading: _Reading) -> Iterator[tuple[str, tuple[int, ...], bool]]:
         words = _words(reading.value)
         text = "".join(words)
-        hits = self.passages.intersection(_windows(text))
+        hits = set()
+        for window in _windows(text):
+            if window not in self.passages:
+                continue
+            if window not in self.title_windows:
+                # No reading can credit this passage. Stop before searching
+                # the whole field again for each window of a pasted article.
+                yield window, (), False
+                return
+            hits.add(window)
         hits.update(s for s in self.short if s in text)
         if not hits:
             return

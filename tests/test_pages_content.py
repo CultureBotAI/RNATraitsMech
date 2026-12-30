@@ -5,7 +5,7 @@ import json
 import pytest
 import yaml
 
-from rnatraitsmech import docs, paths, validate
+from rnatraitsmech import docs, page_content, paths, validate
 
 SEARCH = "search/search_index.json"
 TITLE = "A credited study of distinctive folded molecules in the archive"
@@ -671,3 +671,17 @@ def test_different_occurrences_cannot_share_a_title_position(site, extra):
     field = f"{extra}. Study of 0 <i !=x>RNA folding</i> motif."
     write_page(site, SEARCH, json.dumps({"docs": [{"text": field}]}))
     rejected(site, SEARCH, "motif")
+
+
+def test_uncreditable_cached_window_stops_before_position_tracking(site, monkeypatch):
+    passage = " ".join(f"synthetic observation {i}" for i in range(250))
+    paths.REFERENCES_DIR.mkdir()
+    (paths.REFERENCES_DIR / "article.md").write_text(passage, encoding="utf-8")
+    text = f"0<i == j>0. {passage}"
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": text}]}))
+
+    def unexpected_alignment(*args):
+        pytest.fail("A passage absent from every title does not require position tracking")
+
+    monkeypatch.setattr(page_content._Reading, "compact_positions", unexpected_alignment)
+    rejected(site, SEARCH, "observation")
