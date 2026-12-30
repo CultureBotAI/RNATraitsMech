@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T095953Z-codex-4a9b3c
+  timestamp: '2026-12-30T09:59:53Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/298
+events:
+- type: EDIT
+  outcome: changed
+  summary: Preserve equality comparisons in citation-only Pages checks
+  details: Reproduced twenty failures using synthetic HTML and search fields. Checked that equality and
+    inequality expressions keep their surrounding words, that paired markup and quoted attributes preserve
+    title credits and that a second occurrence outside a credit still blocks publication.

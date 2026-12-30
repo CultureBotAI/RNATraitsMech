@@ -207,6 +207,15 @@ def test_short_complete_quotation_still_blocks_upload(site):
     "<em>archive</em>",
     "<data>archive</data>",
     '<i title="x <= y">archive</i>',
+    '<i title="x == y">archive</i>',
+    '<i title="x != y">archive</i>',
+    '<i data-label!=y>archive</i>',
+    '<i !="x">archive</i>',
+    "<i !=x>archive</i>",
+    "<i><i !=x>archive</i></i>",
+    "<i>arch<i !=x />ive</i>",
+    "<i != 'x'>archive</i>",
+    '<i data-token="==" title="!=">archive</i>',
     '<i title="x &lt;= y">archive</i>',
     '<i data-label&lt;="y">archive</i>',
     '<i data-label&#60;="y">archive</i>',
@@ -372,6 +381,8 @@ def test_real_base_element_does_not_supply_a_word(site):
 @pytest.mark.parametrize("field", [
     "<p>When 0<p and q>1 holds</p>",
     "<p>When 0<p <= q>1 holds</p>",
+    "<p>When 0<p == q>1 holds</p>",
+    "<p>When 0<p != q>1 holds</p>",
     "<i>When 0<i and q>1 holds</i>",
     '<b class="x">When 0<b and q>1 holds</b>',
     "<li>When 0<li and q>1 holds</li>",
@@ -405,7 +416,21 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
     ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
     ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),
+    ("When 0<i == j>0 holds", "When 0<i == j>0 holds", True),
+    ("When 0<i != j>0 holds", "When 0<i != j>0 holds", True),
+    ("When 0 <i != j>0 holds", "When 0 <i != j>0 holds", True),
+    ("See <i>When <b>0</b> <i != j>0</i> holds", "See When 0<i != j>0 holds", True),
+    ("See <i>When <b>0</b> <i == j>0</i> holds", "See When 0<i == j>0 holds", True),
+    ("When n<i != j>m holds", "When n<i != j>m holds", True),
+    ("When n<p != j>m holds", "When n<p != j>m holds", True),
+    ("When 1<b>2</b> <i == j>0 holds", "When 12<i == j>0 holds", True),
+    ("See <i>When 0<i == j>0</i> holds", "See When 0<i == j>0 holds", True),
+    ("See <i>When 0<i != j>0</i> holds", "See When 0<i != j>0 holds", True),
     ("See <i>When 0<i <=j>0</i> holds", "See When 0<i <=j>0 holds", True),
+    ("See <i>When 0<i ==j>0</i> holds", "See When 0<i ==j>0 holds", True),
+    ("See <i>When 0<i !=j>0</i> holds", "See When 0<i !=j>0 holds", True),
+    ("<data>archive 0<data == j>1</data>", "data archive", False),
+    ("<data>archive 0<data != j>1</data>", "data archive", False),
     ("See <i>When 0<i &lt;= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("See <i>When 0<i n<=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
     ("<data>archive 0<data <= j>1</data>", "data archive", False),
@@ -427,7 +452,145 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
         docs.check_public_files(site)
 
 
-def test_quoted_comparison_attribute_still_checked_for_source_text(site):
-    name = "guide/index.html"
-    write_page(site, name, '<i title="x <= y another independently quoted passage">credit</i>')
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["<=", "==", "!="])
+def test_quoted_comparison_attribute_still_checked_for_source_text(site, name, operator):
+    field = f'<i title="x {operator} y another independently quoted passage">credit</i>'
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
     rejected(site, name, "independently")
+
+
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator):
+    phrase = f"When 0<i {operator} j>0 holds"
+    title = f"Study of {phrase} in loops"
+    set_evidence(site, {"reference_title": title, "snippet": phrase})
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": title}]}))
+    docs.check_public_files(site)
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": f"{title}. Also {phrase}"}]}))
+    rejected(site, SEARCH, "holds")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("prefix", ["", "U2 ", "U<b>2</b> ", "Cas9 ", "RN<b>A</b>", "<p>0</p>", "_"])
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator):
+    set_evidence(site, {"snippet": "i note"})
+    field = f"{prefix}<i {operator}x>See <i> note</i>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("opening", ["<i>", "<i !=x>"])
+@pytest.mark.parametrize("private", ["credit", "comparison"])
+def test_comparison_and_later_credit_are_checked_independently(site, name, operator, opening, private):
+    phrase = f"When 0<i {operator} j>0 holds"
+    title = "Study of RNA folding motif"
+    field = f"{phrase}. Study of {opening}RNA folding</i> motif"
+    if opening == "<i !=x>":
+        field = f"<p>{phrase}</p><p>Study of {opening}RNA folding</i> motif</p>"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        field = field.replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    if private == "comparison":
+        set_evidence(site, {"reference_title": title, "snippet": phrase})
+        rejected(site, name, "holds")
+    else:
+        set_evidence(site, {"reference_title": title, "snippet": "RNA folding motif"})
+        docs.check_public_files(site)
+
+
+@pytest.mark.parametrize(
+    "prefix, label",
+    [("a ", "a "), ("U2 ", "U2 "), ("p53 ", "p53 "), ("RN<b>A</b>", "RNA "), ("", "")],
+)
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_title_before_punctuation_attribute_is_not_a_variable(site, prefix, label, operator):
+    title = f"Study of {label}folded RNA motif"
+    set_evidence(site, {"reference_title": title, "snippet": "folded RNA motif"})
+    field = f"Study of {prefix}<i {operator}x> folded RNA</i> motif"
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": field}]}))
+    docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operator):
+    operand = "stem-loop-energy"
+    title = f"Study of 0<i {operator} {operand}>1 in loops"
+    set_evidence(site, {"reference_title": title, "snippet": operand})
+    for repeat in ("", operand, f"0<i {operator} {operand}>2"):
+        field = f"{title}. Also {repeat}" if repeat else title
+        if name == SEARCH:
+            field = json.dumps({"docs": [{"title": field}]})
+        else:
+            field = field.replace("<", "&lt;").replace(">", "&gt;")
+        write_page(site, name, field)
+        if repeat:
+            rejected(site, name, operand)
+        else:
+            docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("prefix, content", [
+    ("<p>0</p><p>", "See <i> note</i>"),
+    ("<p>0</p><p>", "1 <i> note</i>"),
+    ("<p>0 ", "See <i> note</i>"),
+    ("<p>0 ", " <b>S</b>ee <i> note</i>"),
+    ("<p>0 ", "<i {}y>See <i> note</i></i>"),
+])
+def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content):
+    set_evidence(site, {"snippet": "i note"})
+    for paired in (False, True):
+        wrapper = f"<i {operator}x>{content.format(operator)}"
+        if paired:
+            wrapper += "</i>"
+        if name == SEARCH:
+            page = json.dumps({"docs": [{"text": f"{prefix}{wrapper}</p>"}]})
+        else:
+            escaped = wrapper.replace("<", "&lt;").replace(">", "&gt;")
+            page = f"{prefix}{escaped}</p>"
+        write_page(site, name, page)
+        if paired:
+            docs.check_public_files(site)
+        else:
+            rejected(site, name, "note")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("field, snippet", [
+    ("0<i {}folded&#32;RNA&#32;motif>0", "folded RNA motif"),
+    ("0<a {}&#115;tem-loop-energy>x</a>", "stem-loop-energy"),
+    ("0<i {}alpha&amp;beta-motif>0", "alpha&beta-motif"),
+])
+def test_comparison_operand_with_character_references(site, name, operator, field, snippet):
+    set_evidence(site, {"snippet": snippet})
+    text = field.format(operator)
+    if name == SEARCH:
+        text = json.dumps({"docs": [{"text": text}]})
+    write_page(site, name, text)
+    rejected(site, name, snippet)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operator", ["==", "!="])
+@pytest.mark.parametrize("filename", ["pmid.pdf", "&#112;mid.pdf"])
+def test_comparison_operand_cannot_hide_a_cache_path(site, name, operator, filename):
+    field = f"0<i {operator}references_cache/{filename}>0"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "mid.pdf")

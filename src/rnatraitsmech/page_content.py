@@ -19,6 +19,14 @@ from . import paths, validate
 _WINDOW = 40
 _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
+_CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
+# HTMLParser drops the quotes in attribute values. Match the original text
+# so only a standalone operator followed by one unquoted operand qualifies.
+_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+# Keep paragraph boundaries when decoded text goes through the parser again.
+_PARAGRAPH = "\u2029"
+# Whitespace within a block followed by a word beginning with a letter.
+_PROSE = re.compile(r"[^\S\u2029]*[^\W\d_]\w+")
 _BLOCKS = {
     "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
     "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
@@ -48,6 +56,16 @@ _FLAGS = {
     "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required",
     "reversed", "selected",
 }
+
+
+def _has_left_operand(text: str) -> bool:
+    """Accept a complete number or an adjacent one-letter variable."""
+    text = text.rpartition(_PARAGRAPH)[2]
+    match = re.search(r"\b(\w+)\s*\Z", text)
+    if not match:
+        return False
+    word = match[1]
+    return word.isdecimal() or (len(word) == 1 and word.isalpha() and match.end(1) == len(text))
 
 
 def _words(text: str) -> list[str]:
@@ -125,6 +143,9 @@ class _Page(HTMLParser):
         self.relative = relative
         self.field = field
         self.text: list[str] = []
+        self.operand_start = 0
+        self.operators: dict[tuple[int, int], int] = {}
+        self.wrappers: set[tuple[int, int]] = set()
         self.literal: list[str] = []
         self.extra: list[str] = []
         self.ambiguous = relative in (None, _SEARCH)
@@ -154,23 +175,41 @@ class _Page(HTMLParser):
             or {"badge", "access"} <= classes or "ft-request" in classes
         ):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
-        if tag in _BLOCKS:
-            self.handle_data(" ")
-        self.extra.extend(value for _, value in attrs if value)
+        raw = self.get_starttag_text()
+        # "U<b>2</b>" must read as U2, while "<b>0</b> " ends in a number.
+        # Join only the current run, and only for an operator candidate.
+        equality = (
+            not self_closed and _EQUALITY.fullmatch(raw) is not None
+            and self.getpos() not in self.wrappers
+            and _has_left_operand("".join(self.text[self.operand_start:]))
+        )
+        if not equality:
+            # A comparison's operand is already inspected in its full context.
+            # Inspect actual attribute values independently of surrounding credits.
+            self.extra.extend(value for _, value in attrs if value)
 
         # HTMLParser reads the operator in <i <= j> as an attribute named
         # "<" with value "j". It can also read n<=j as ("n<", "j").
         # An encoded operator must stand alone. A custom name can end in
         # "&lt;" and a quoted value can contain "<=" without being math.
-        comparison = any(
+        comparison = equality or any(
             (value is None and name not in _FLAGS)
             or (value is not None and (name.endswith("<") or unescape(name) == "<"))
             for name, value in attrs
         )
+        if tag in _BLOCKS:
+            self.text.append(_PARAGRAPH)
+            if not comparison:
+                self.literal.append(_PARAGRAPH)
+        if equality and self.ambiguous:
+            self.operators[self.getpos()] = len(self.text)
+        # Switching to the wrapper reading must not let an adjacent tag
+        # reuse this comparison's left operand.
+        if comparison or tag in _BLOCKS or self.getpos() in self.wrappers:
+            self.operand_start = len(self.text)
         if comparison:
-            # A comparison has no end tag. In <p>0<p and q>1</p> the end
-            # still belongs to the paragraph.
-            self.literal.append(self.get_starttag_text())
+            # In <i>0<i != j>0</i> the end still belongs to the outer i.
+            self.literal.append(raw)
 
         if self_closed or comparison:
             return
@@ -187,7 +226,7 @@ class _Page(HTMLParser):
             self.literal.append(f" {tag} ")
         elif tag not in _MARKUP:
             opening.word = len(self.literal)
-            self.literal.append(self.get_starttag_text())
+            self.literal.append(raw)
 
     def handle_endtag(self, tag):
         if stack := self.openings.get(tag):
@@ -204,7 +243,8 @@ class _Page(HTMLParser):
                 for slot in opening.pending_children:
                     self.literal[slot] = ""
         if tag in _BLOCKS:
-            self.handle_data(" ")
+            self.handle_data(_PARAGRAPH)
+            self.operand_start = len(self.text)
 
     def handle_data(self, data):
         self.text.append(data)
@@ -225,6 +265,26 @@ def _parts(field: str, relative: str | None) -> Iterator[str]:
     if literal != visible:
         yield literal
     yield from page.extra
+
+    if not page.operators:
+        return
+    # "0 <i !=x>See <i> note</i>" may contain a wrapper and a literal
+    # "i note". Try the wrapper reading only before prose. Reinterpreting
+    # "0<i != j>0" too would put a later formatted credit inside that i.
+    offsets = list(accumulate(map(len, page.text), initial=0))
+    wrappers = {
+        pos for pos, index in page.operators.items() if _PROSE.match(visible, offsets[index])
+    }
+    if wrappers:
+        markup = _Page(relative, field)
+        markup.wrappers = wrappers
+        markup.feed(field)
+        markup.close()
+        # Only the literal reading can gain words. Keep the original
+        # attributes so a comparison operand retains its credit.
+        alternate = "".join(markup.literal)
+        if alternate not in (visible, literal):
+            yield alternate
 
 
 def _strings(value: object) -> Iterator[str]:
@@ -295,7 +355,7 @@ class PageContent:
         return False
 
     def _check_text(self, part: str, relative: str) -> None:
-        if re.search(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", part, re.I):
+        if _CACHE_PATH.search(part) or ("&" in part and _CACHE_PATH.search(unescape(part))):
             raise ValueError(f"Private cache path in Pages: {relative}")
         if self._contains_source(part):
             raise ValueError(f"Private source text in Pages: {relative}")

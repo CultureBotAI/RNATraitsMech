@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T102742Z-codex-f1d867
+  timestamp: '2026-12-30T10:27:42Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/309
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/310
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/311
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/312
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/301
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep comparison operands in their text and title context
+  details: Reproduced 33 synthetic failures on the previous PR revision. Read complete numbers and adjacent
+    single-letter variables across inline formatting within each block for both operators. Checked U2
+    and p53 identifiers, repeated operands outside title credits and genuine quoted attributes.

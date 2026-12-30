@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T105258Z-codex-0f0ff5
+  timestamp: '2026-12-30T10:52:58Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/316
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/317
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/318
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/301
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check decoded cache paths and preserve the boundary before adjacent operators
+  details: 'Reproduced eight failures on b5fc29e and checked both original and decoded path spellings.
+    Adjacent tags cannot borrow an earlier number during the wrapper reading. Keep the conservative numeric
+    title false alarm in #318 for separate work with #304.'

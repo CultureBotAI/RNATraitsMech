@@ -168,6 +168,19 @@ element's closing tag. A comparison in a quoted attribute remains
 part of the attribute and is checked separately
 ([#294](https://github.com/CultureBotAI/RNATraitsMech/issues/294)).
 
+The checker also recognizes `0<i == j>0` and `0<i != j>0` when the
+operator stands alone before one unquoted operand
+([#298](https://github.com/CultureBotAI/RNATraitsMech/issues/298)).
+A fragment such as `<i !=x>` can also be an element with an attribute
+named `!`. For both operators the checker looks across inline formatting
+for a complete number or an adjacent single-letter variable. A digit
+in an identifier such as `U2` does not count as a separate number.
+The check stops at a paragraph boundary even after decoding.
+If a word such as “See” follows the apparent operator tag, the checker
+also tests the reading in which the tag is a wrapper. A number or a
+single letter after the tag still favors a comparison. Review ambiguous
+cases, more complex expressions, nesting and mixed encodings manually.
+
 When nested elements with attributes surround bare tags of the
 same name, the checker retains those possible words until all the
 surrounding elements close.

@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: report
+  slug: citation-only-pages
+  path: curation/SOURCE_RIGHTS.md
+session:
+  id: 2026-12-30T104307Z-codex-6a06a0
+  timestamp: '2026-12-30T10:43:07Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/313
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/314
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/315
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/301
+events:
+- type: EDIT
+  outcome: changed
+  summary: Preserve paragraph breaks and inspect possible wrappers before prose
+  details: Six synthetic cases exposed a missing inner word. Preserve block boundaries through decoding
+    and check the wrapper reading before prose, including words split by formatting. Both operators already
+    caught all twelve reported character reference variants on a1590aa. Retain those controls and the
+    checks for later credits.
