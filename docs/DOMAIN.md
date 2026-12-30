@@ -29,11 +29,16 @@ the shared session history schema unchanged.
 
 [Sequence Ontology’s tetraloop term (SO:0001008)](https://sequenceontology.org/browser/current_release/term/SO%3A0001008/)
 specifies four loop nucleotides without hydrogen bonds. RNATraitsMech
-counts all four positions in the hairpin, including residues that contact
-one another. [Structural studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/)
-describe contacts between the first and fourth positions in both GNRA
-and UNCG folds. The SO term is a related feature here. Its extra bonding
-condition prevents us from treating it as a superclass or an exact match.
+counts the four positions in the hairpin loop even when its nucleotides
+form hydrogen bonds with one another. We use SO:0001008 as a related
+feature and leave exact and hierarchical mappings unset in both directions.
+
+GNRA and UNCG describe sequences. A sequence match alone cannot establish
+a U-turn or a Z-turn. [D’Ascenzo et al. (2017), Figure 1A and 1C](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F1)
+show a GAAA loop with a U-turn and a UCCG loop with a Z-turn. The first
+and fourth residues form a base pair in each example. A [survey of
+experimental structures](https://pubmed.ncbi.nlm.nih.gov/28673616/)
+found both sequence patterns in other folds.
 
 ## Identity and representation
 

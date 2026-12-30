@@ -49,8 +49,9 @@ The [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
 provides the term [tetraloop (SO:0001008)](https://bioregistry.io/SO:0001008)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The [SO definition](https://sequenceontology.org/browser/current_release/term/SO%3A0001008/)
-includes a hydrogen-bonding restriction. Our four-position loop criterion
-allows internal contacts. We use the SO term as a related feature and
+includes a hydrogen-bonding restriction. Our criterion counts four
+nucleotides in the hairpin loop even when they form hydrogen bonds with
+one another. We use the SO term as a related feature and
 [explain the difference](DOMAIN.md#tetraloop-terminology).
 
 [Rfam 15.2](https://rfam.org/downloads) supplied the candidate motif
