@@ -201,3 +201,40 @@ def test_short_complete_quotation_still_blocks_upload(site):
     name = "records/loop.html"
     write_page(site, name, "<p>Found a pri<b>vate</b>&nbsp;note here</p>")
     rejected(site, name, "private")
+
+
+@pytest.mark.parametrize("formatted", [
+    "<em>archive</em>",
+    '<b class="title">archive</b>',
+    "&lt;em&gt;archive&lt;/em&gt;",
+])
+def test_formatted_title_is_still_a_complete_credit_in_search(site, formatted):
+    cache_source()
+    credit = TITLE.replace("archive", formatted)
+    write_page(site, "guide/index.html", credit)
+    write_page(site, SEARCH, json.dumps({"docs": [{"title": credit, "text": f"<p>{credit}</p>"}]}))
+    docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("html", [
+    "<p>private note</p>Next",
+    "<p>Intro</p><span>private note</span>",
+    "<h3>A</h3><h4>private note</h4>",
+    "<dt>Header</dt><dd>private note</dd>",
+    "<header>Item</header><main><pre>private note</pre></main><footer>More</footer>",
+    "<table><tr><td>A</td><td>private note</td><td>B</td></tr></table>",
+])
+def test_short_quote_keeps_both_block_boundaries(site, html):
+    set_evidence(site, {"snippet": "private note"})
+    name = "guide/index.html"
+    write_page(site, name, html)
+    rejected(site, name, "private")
+
+
+@pytest.mark.parametrize("tag", ['<span class="badge access">', '<div class="ft-request">'])
+def test_decoded_tag_example_in_search_has_no_review_content(site, tag):
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": tag}]}))
+    docs.check_public_files(site)
+    populated = tag + ("cached</span>" if tag.startswith("<span") else "request</div>")
+    write_page(site, SEARCH, json.dumps({"docs": [{"text": populated}]}))
+    rejected(site, SEARCH, "cached")

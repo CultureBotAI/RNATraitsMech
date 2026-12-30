@@ -17,6 +17,13 @@ from . import paths, validate
 # Use complete shorter quotations, but avoid indexing isolated words around an ellipsis.
 _WINDOW = 40
 _MIN_FRAGMENT = 16
+_SEARCH = "search/search_index.json"
+_BLOCKS = {
+    "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "dialog", "div",
+    "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
+    "h6", "header", "hgroup", "hr", "li", "main", "menu", "nav", "ol", "p", "pre", "section",
+    "summary", "table", "tbody", "td", "tfoot", "th", "thead", "title", "tr", "ul",
+}
 
 
 def _words(text: str) -> list[str]:
@@ -81,25 +88,39 @@ def _private_text(titles: set[str]) -> Iterator[str]:
 class _Page(HTMLParser):
     """Collect visible text across inline tags and check private review markup."""
 
-    def __init__(self, relative: str | None):
+    def __init__(self, relative: str | None, field: str):
         super().__init__(convert_charrefs=True)
         self.relative = relative
+        self.field = field
         self.text: list[str] = []
+        self.literal: list[str] = []
         self.extra: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         classes = set((dict(attrs).get("class") or "").casefold().split())
-        if self.relative and (
+        # A search field may be a literal opening tag from a code example.
+        example = self.relative == _SEARCH and self.field.strip() == self.get_starttag_text()
+        if self.relative and not example and (
             (tag == "blockquote" and self.relative.startswith("records/"))
             or {"badge", "access"} <= classes or "ft-request" in classes
         ):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
-        if tag in {"p", "li", "br", "div", "td", "th", "section", "h1", "h2", "h3"}:
-            self.text.append(" ")
+        if tag in _BLOCKS:
+            self.handle_data(" ")
+        # An inequality like n<k ... >2 can parse the intervening words
+        # as valueless attributes. Keep a second reading of that text
+        # without mixing unrelated formatting tags into credited titles.
+        if any(value is None for _, value in attrs):
+            self.literal.append(self.get_starttag_text())
         self.extra.extend(value for _, value in attrs if value)
+
+    def handle_endtag(self, tag):
+        if tag in _BLOCKS:
+            self.handle_data(" ")
 
     def handle_data(self, data):
         self.text.append(data)
+        self.literal.append(data)
 
     def handle_comment(self, data):
         self.extra.append(data)
@@ -107,10 +128,12 @@ class _Page(HTMLParser):
 
 def _parts(field: str, relative: str | None) -> Iterator[str]:
     """Decode entities inside their HTML context so quoted attributes remain intact."""
-    page = _Page(relative)
+    page = _Page(relative, field)
     page.feed(field)
     page.close()
     yield "".join(page.text)
+    if page.literal != page.text:
+        yield "".join(page.literal)
     yield from page.extra
 
 
@@ -189,15 +212,13 @@ class PageContent:
 
     def check(self, path: Path, relative: str) -> None:
         raw = path.read_text(encoding="utf-8")
-        search = relative == "search/search_index.json"
-        for field in _search_fields(raw) if search else (raw,):
-            if search:
-                # Plain comparisons such as n<k ... >2 can look like a tag.
-                self._check_text(field, relative)
+        fields = _search_fields(raw) if relative == _SEARCH else (raw,)
+        for field in fields:
             for part in _parts(field, relative):
-                self._check_text(part, relative)
+                # Encoded inline tags may still be present after entity decoding.
+                # Their text is searchable, but they are not live review controls.
                 if "<" in part and ">" in part:
-                    # Also match through escaped inline markup. Literal examples
-                    # of review tags are text, not live review controls.
                     for nested in _parts(part, None):
                         self._check_text(nested, relative)
+                else:
+                    self._check_text(part, relative)
