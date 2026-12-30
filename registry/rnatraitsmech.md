@@ -33,16 +33,29 @@ record_identifier_policy: >-
   belong to descriptive terms or evidenced mappings.
 identifier_prefix: rnatraitsmech
 ontologies:
+  - GO
   - SO
 data_sources:
   - name: PubMed
     url: https://pubmed.ncbi.nlm.nih.gov/
     relation_type: prov:hadPrimarySource
-    description: Evidence snippets are verbatim quotes, checked against the cached source.
+    description: >-
+      The records cite experimental and comparative studies by PMID.
+      The evidence validator checks excerpts against their sources.
+  - name: Gene Ontology
+    url: https://geneontology.org/
+    relation_type: prov:used
+    description: >-
+      The Gene Ontology Consortium supplies the term for ribonuclease P activity
+      (GO:0004526, CC BY 4.0). The cited experiments establish when RNA alone
+      catalyzes the reaction.
   - name: Sequence Ontology
     url: https://www.sequenceontology.org/
-    relation_type: prov:hadPrimarySource
-    description: Sequence feature descriptors bind terms checked through OLS.
+    relation_type: prov:used
+    description: >-
+      The Sequence Ontology project supplies terms for tetraloops, nucleotide
+      motifs and conserved regions (CC BY 4.0). The records state the criteria
+      for the specific RNA traits.
   - name: Rfam
     url: https://rfam.org/motif/RM00029
     relation_type: prov:used
@@ -118,8 +131,12 @@ cross_references:
     relation: sibling_of
     description: The two projects use the same five representation axes for trait classes.
 creation_date: 2026-12-25
-last_modified_date: 2026-12-26
+last_modified_date: 2026-12-30
 ---
 The December 2026 pilot distinguishes a four-nucleotide hairpin loop,
 two sequence patterns within that loop (GNRA and UNCG) and the observed
-three-dimensional RNA Z-turn. These proposals await human review.
+three-dimensional RNA Z-turn. Three more proposals describe the AAUAAA
+hexamer, a nucleotide that stays invariant across a specified alignment
+of small-subunit rRNAs, and ribonuclease P activity demonstrated with
+RNA alone under tested conditions in vitro. All seven proposals await
+human review.
