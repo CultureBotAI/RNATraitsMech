@@ -65,7 +65,7 @@ def occurrence(directory: Path) -> dict:
             "source_sha256": {interval.FAMILY: digests[interval.FAMILY]},
         },
         "clan": {
-            "release": hit["release"], "accession": hit["clan"], "family_name": "Metazoa_SRP",
+            "release": hit["release"], "accession": hit["clan"], "family_name": interval.FAMILY_NAME,
             "evidence": "family name in Rfam clan table",
             "source_sha256": {interval.CLANS: digests[interval.CLANS]},
         },

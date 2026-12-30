@@ -39,6 +39,12 @@ the complete [earlier comparison](RFAM_RNACENTRAL.md) to this check.
 
 ## Limits
 
+- The [Rfam family page](https://rfam.org/family/RF00017) associates
+  RF00017 with `Metazoa_SRP`. We rechecked that manual lookup from #51
+  on 2026-12-30 UTC. The page is outside the five pinned files. The
+  offline check verifies the member in the numbered FASTA and the
+  name in the clan table. It cannot independently establish the link
+  between that accession and name. Recheck it before changing releases.
 - A family hit is a database assignment. The input files do not measure
   a fold or establish that a particular structure was predicted for this
   entry. `fold_evidence.prediction` and

@@ -34,6 +34,8 @@ ACCESSION = "X01037.1"
 URS = "URS00000478B7"
 TAXON = "9606"
 EXPERT = "Homo.sapi._X01037"
+# The RF00017 name was checked manually. Rfam.clanin lists family names.
+FAMILY_NAME = "Metazoa_SRP"
 
 
 def pinned_files(directory: Path) -> dict[str, bytes]:
@@ -88,7 +90,7 @@ def compare_with_digests(files: dict[str, bytes]) -> tuple[dict, dict[str, str]]
     """Return the original report and separate digests of the three verified base strings."""
     native = source_bases(files[SOURCE])
     clans = csv.reader(io.StringIO(files[CLANS].decode()), delimiter="\t")
-    if [row[0] for row in clans if "Metazoa_SRP" in row[1:]] != ["CL00003"]:
+    if [row[0] for row in clans if FAMILY_NAME in row[1:]] != ["CL00003"]:
         raise ValueError("unexpected or ambiguous SRP clan")
 
     # The accession, version and oriented interval together identify this hit.

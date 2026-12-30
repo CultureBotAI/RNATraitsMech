@@ -245,13 +245,51 @@ def test_reject_requalified_source_before_save(private_inputs, monkeypatch):
 
 
 @pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
-def test_refuse_symlink(private_inputs, name):
+@pytest.mark.parametrize("mode", ["--apply", "--check"])
+def test_refuse_dangling_symlink(private_inputs, name, mode):
+    occ.run(private_inputs, apply=True)
     path = private_inputs / name
-    path.unlink(missing_ok=True)
+    path.unlink()
     path.symlink_to(private_inputs / "missing")
     with pytest.raises(ValueError, match="private regular file"):
-        occ.main(["--apply"])
-    assert not (private_inputs / "missing").exists()
+        occ.main([mode])
+    assert path.is_symlink() and not (private_inputs / "missing").exists()
+
+
+@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
+@pytest.mark.parametrize("mode", ["--apply", "--check"])
+def test_refuse_symlink(private_inputs, name, mode):
+    occ.run(private_inputs, apply=True)
+    path = private_inputs / name
+    original = path.read_bytes()
+    target = path.rename(private_inputs / "valid")
+    path.symlink_to(target)
+    with pytest.raises(ValueError, match="private regular file"):
+        occ.main([mode])
+    assert path.is_symlink() and target.read_bytes() == original
+
+
+@pytest.mark.parametrize("mode", ["--apply", "--check"])
+@pytest.mark.parametrize("name", [*pilot.DIGESTS, "occurrence.json"])
+def test_refuse_readable_by_others(private_inputs, mode, name):
+    occ.run(private_inputs, apply=True)
+    path = private_inputs / name
+    original = path.read_bytes()
+    path.chmod(0o644)
+    with pytest.raises(ValueError, match="private regular file"):
+        occ.main([mode])
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize("mode", ["--apply", "--check"])
+def test_refuse_insufficiently_private_workspace(private_inputs, mode):
+    occ.run(private_inputs, apply=True)
+    path = private_inputs / "occurrence.json"
+    original = path.read_bytes()
+    private_inputs.chmod(0o755)
+    with pytest.raises(ValueError, match="private staging"):
+        occ.main([mode])
+    assert path.read_bytes() == original
 
 
 def test_check_cannot_create_or_repair(private_inputs):
