@@ -6,6 +6,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterator
+from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
 from itertools import accumulate
@@ -38,6 +39,14 @@ _MARKUP = _BLOCKS | _STANDALONE | {
     "em", "i", "ins", "kbd", "label", "mark", "noscript",
     "picture", "q", "ruby", "s", "samp", "script", "select", "small", "span",
     "strong", "style", "sub", "sup", "svg", "template", "textarea", "time", "u", "var", "video",
+}
+# These flags can appear without a value in the site's markup. Other
+# valueless words may be part of a comparison parsed as an opening tag.
+_FLAGS = {
+    "allowfullscreen", "async", "autofocus", "autoplay", "checked", "controls", "default", "defer",
+    "disabled", "download", "formnovalidate", "hidden", "inert", "ismap", "itemscope", "loop",
+    "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required",
+    "reversed", "selected",
 }
 
 
@@ -100,6 +109,14 @@ def _private_text(titles: set[str]) -> Iterator[str]:
             yield from _cached_passages(path)
 
 
+@dataclass
+class _Opening:
+    """Positions in the literal reading, retained until a matching close."""
+
+    word: int | None = None
+    pending_child: int | None = None
+
+
 class _Page(HTMLParser):
     """Collect visible text across inline tags and check private review markup."""
 
@@ -111,7 +128,7 @@ class _Page(HTMLParser):
         self.literal: list[str] = []
         self.extra: list[str] = []
         self.ambiguous = relative in (None, _SEARCH)
-        self.openings: dict[str, list[int | None]] = {}
+        self.openings: dict[str, list[_Opening]] = {}
         if self.ambiguous:
             # An unmatched <script> or <title> can otherwise swallow the rest
             # of a text field. Keep the standard parser modes for HTML files.
@@ -135,26 +152,41 @@ class _Page(HTMLParser):
             raise ValueError(f"Private review markup in Pages: {self.relative}")
         if tag in _BLOCKS:
             self.handle_data(" ")
-        # Keep a possible literal word until a matching end tag establishes
-        # formatting. For inequalities like n<k ... >2 the parser may see
-        # valueless attributes, so preserve the whole unmatched expression.
-        candidate = ""
-        if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
-            candidate = f" {tag} "
-        elif tag not in _MARKUP or any(value is None for _, value in attrs):
-            candidate = self.get_starttag_text()
-        # Track every opening so an inner element cannot close an outer
-        # candidate, even when an attribute or optional end tag is involved.
-        self.openings.setdefault(tag, []).append(len(self.literal) if candidate else None)
-        if candidate:
-            self.literal.append(candidate)
         self.extra.extend(value for _, value in attrs if value)
 
+        stack = self.openings.setdefault(tag, [])
+        opening = _Opening()
+        stack.append(opening)
+        if any(value is None and name not in _FLAGS for name, value in attrs):
+            # In <p>0<p and q>1</p>, the paragraph end cannot erase the
+            # comparison. Preserve it independently of the element stack.
+            self.literal.append(self.get_starttag_text())
+        elif self.get_starttag_text().endswith("/>"):
+            # An explicit self-close cannot consume a parent's end tag.
+            return
+        elif not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
+            opening.word = len(self.literal)
+            self.literal.append(f" {tag} ")
+        elif tag not in _MARKUP:
+            opening.word = len(self.literal)
+            self.literal.append(self.get_starttag_text())
+
     def handle_endtag(self, tag):
-        if self.openings.get(tag):
-            slot = self.openings[tag].pop()
-            if slot is not None:
-                self.literal[slot] = ""
+        if stack := self.openings.get(tag):
+            opening = stack.pop()
+            if opening.pending_child is not None:
+                self.literal[opening.pending_child] = ""
+            if opening.word is not None:
+                # In <data class="x">See <data> note</data>, the only end
+                # tag might belong to the outer element. Keep the last bare
+                # child until a second end tag confirms the nesting.
+                if self.ambiguous and stack and stack[-1].word is None:
+                    parent = stack[-1]
+                    if parent.pending_child is not None:
+                        self.literal[parent.pending_child] = ""
+                    parent.pending_child = opening.word
+                else:
+                    self.literal[opening.word] = ""
         if tag in _BLOCKS:
             self.handle_data(" ")
 

@@ -162,6 +162,11 @@ stay markup. Inspect those names manually when they occur as words.
 Other names such as `<base>` keep their literal reading in search and
 decoded text, even if HTML allows them to stand alone.
 
+A comparison such as `0<p and q>1` can look like an opening tag.
+The checker keeps that text even inside a paragraph. When an element
+with attributes encloses a bare tag of the same name and only one
+closing tag follows, it also checks the inner name as a possible word.
+
 Shorter fragments, uncached passages, paraphrases and material in images
 still need human inspection under
 [#65](https://github.com/CultureBotAI/RNATraitsMech/issues/65).
