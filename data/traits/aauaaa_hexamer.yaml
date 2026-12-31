@@ -13,7 +13,7 @@ description_evidence:
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
     snippet: AAUAAA hexamer and its 11 single-nucleotide variants
-    explanation: Kamasawa and Horiuchi distinguished the exact string from sequences with a substitution. Their search for candidate signals supplies an independent sequence criterion.
+    explanation: Kamasawa and Horiuchi distinguish AAUAAA from hexamers with a single substitution.
 status: PROPOSED
 trait_axis: SEQUENCE
 trait_category: SEQ_MOTIF
@@ -31,9 +31,9 @@ sequence_features:
         supports: SUPPORT
         evidence_source: COMPUTATIONAL
         snippet: The most canonical AAUAAA hexamer and its 11 single-nucleotide variants
-        explanation: The search treats AAUAAA as a distinct six-base pattern. The variants were separate search terms.
+        explanation: The authors distinguish the exact six-base motif from its variants. The motif alone does not establish a role in RNA processing.
 creation_date: '2026-12-30'
-updated_date: '2026-12-30'
+updated_date: '2026-12-31'
 curation_history:
   - timestamp: '2026-12-30T09:42:13+00:00'
     curator: codex
@@ -77,3 +77,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Changed the AAUAAA descriptor from SO:0001683 to its child SO:0000714 and clarified why the sequence alone meets the criterion.
+  - timestamp: '2026-12-31T00:41:35+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Focused the interpretation of PMID:19032167 on the distinction between AAUAAA and its variants.

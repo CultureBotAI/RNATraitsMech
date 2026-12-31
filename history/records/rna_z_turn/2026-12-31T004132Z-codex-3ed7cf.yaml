@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_z_turn
+  path: data/traits/rna_z_turn.yaml
+session:
+  id: 2026-12-31T004132Z-codex-3ed7cf
+  timestamp: '2026-12-31T00:41:32Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/325
+events:
+- type: EDIT
+  outcome: changed
+  summary: Locate the stacking contact within the four-residue turn in an RNA hairpin.
+  details: Checked both excerpts from PMID:27999116 and the embedded Z-turn in Figure 3B. Count positions
+    within the turn. Keep the structural criterion and leave human review pending. Validated the proposal
+    on M5 against the cached sources.

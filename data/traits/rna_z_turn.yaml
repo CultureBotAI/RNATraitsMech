@@ -1,13 +1,13 @@
 id: rnatraitsmech:fe4dca23-a01a-4fe9-a1db-b52106481617
 name: RNA Z-turn
-description: An RNA hairpin loop in the UNCG-type conformation. In this fold a backbone oxygen stacks against the last nucleobase of the loop.
+description: A four-nucleotide segment of an RNA hairpin loop that adopts the UNCG-type fold. In this conformation a backbone oxygen stacks against the fourth base of the segment. Identifying the turn requires structural evidence.
 description_evidence:
   - reference: PMID:27999116
     reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
     supports: SUPPORT
     evidence_source: STRUCTURAL_ANALYSIS
     snippet: stacking of a backbone oxygen on either the first (in GNRA) or the last nucleobase (in UNCG) ... Z-turn (for "UNCG-type" folds)
-    explanation: The stacking partner distinguishes the two RNA hairpin conformations in the structural comparison.
+    explanation: The authors number the four residues of the turn. Figure 3B shows a Z-turn within a seven-nucleotide loop, so the fourth base of the turn need not end the loop.
   - reference: PMID:27999116
     reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
     supports: SUPPORT
@@ -18,7 +18,7 @@ status: PROPOSED
 trait_axis: STRUCTURE
 trait_category: STRUCT_TERTIARY
 creation_date: '2026-12-25'
-updated_date: '2026-12-25'
+updated_date: '2026-12-31'
 curation_history:
   - timestamp: '2026-12-25T08:46:10+00:00'
     curator: codex
@@ -44,3 +44,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Added the evidence from PMID:27999116 that sequence alone cannot identify the turn. The initial proposal remains PROPOSED.
+  - timestamp: '2026-12-31T00:41:10+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Located the contact at the fourth base of the turn after checking Figure 3B in PMID:27999116.

@@ -4,7 +4,7 @@ description: An RNA with this activity cleaves a precursor tRNA where the 5′ l
 description_evidence:
   - reference: PMID:6197186
     reference_title: The RNA moiety of ribonuclease P is the catalytic subunit of the enzyme.
-    supports: SUPPORT
+    supports: PARTIAL
     evidence_source: IN_VITRO
     snippet: The RNA moieties of ribonuclease P ... can cleave tRNA precursor molecules ... The RNA acts as a true catalyst under these conditions
     explanation: Guerrier-Takada and colleagues established catalysis by isolated RNA under specific conditions. This experiment alone does not locate the cut or establish RNA sufficiency in vivo.
@@ -16,10 +16,10 @@ description_evidence:
     explanation: In the substrates Zahler and colleagues tested, compensatory changes at N(-1) restored cleavage at the correct site by both the isolated RNA and the intact enzyme.
   - reference: PMID:28694328
     reference_title: The contribution of the C5 protein subunit of Escherichia coli ribonuclease P to specificity for precursor tRNA is modulated by proximal 5' leader sequences.
-    supports: SUPPORT
+    supports: PARTIAL
     evidence_source: IN_VITRO
     snippet: RNase P is an endonuclease that removes 5' leaders from precursor tRNAs
-    explanation: This identifies the cleavage that counts for membership. Cutting elsewhere in the precursor would leave the wrong 5′ end.
+    explanation: The excerpt identifies which part of the precursor RNase P removes. It leaves open whether RNA alone catalyzes that reaction.
 status: PROPOSED
 trait_axis: FUNCTION
 trait_category: FUNC_CATALYSIS
@@ -45,7 +45,7 @@ molecular_functions:
         snippet: Compensatory mutations at N(-1) restore correct cleavage in both the RNA-alone and holoenzyme reactions
         explanation: The RNA alone can cleave at the correct site in the tested substrate. This result does not imply that every cut is correct.
 creation_date: '2026-12-30'
-updated_date: '2026-12-30'
+updated_date: '2026-12-31'
 curation_history:
   - timestamp: '2026-12-30T09:42:15+00:00'
     curator: codex
@@ -107,3 +107,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Replaced the shortened PMID:12756331 quotation with the checked excerpt that identifies compensatory mutations at N(-1) as the cause of restored cleavage. Clarified the accompanying explanation.
+  - timestamp: '2026-12-31T00:41:35+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Marked the separate evidence for catalysis and leader removal as partial. Retained direct support for correct cleavage by RNA alone from PMID:12756331.
