@@ -63,8 +63,12 @@ def check_table(xml: str) -> None:
     body = table.findall("tbody/tr")
     if len(header) != 2 or len(body) < 2:
         raise ValueError("Recheck Table 1 layout")
-    proteins = [(cell.text or "", cell.get("colspan", "1")) for cell in header[0].findall("th")]
-    rnas, ids, resolutions = header[1].findall("th"), body[0].findall("td"), body[1].findall("td")
+    # Filtering the children by tag would silently shift a mixed header or body row.
+    if (any(cell.tag != "th" for row in header for cell in row)
+            or any(cell.tag != "td" for row in body[:2] for cell in row)):
+        raise ValueError("Unexpected Table 1 cell type")
+    proteins = [(cell.text or "", cell.get("colspan", "1")) for cell in header[0]]
+    rnas, ids, resolutions = list(header[1]), list(body[0]), list(body[1])
     column = DEPOSITS.index("3Q0N") + 1
     if (proteins != [("", "1"), ("PUM1-HD", "5"), ("PUM2-HD", "3")]
             or [x.text for x in ids] != ["PDB ID", *DEPOSITS]
@@ -88,16 +92,20 @@ def check_manuscript(data: bytes) -> None:
     for key, expected in (("doi", DOI), ("pmid", PMID), ("pmc", "3063405")):
         if [n.text for n in passages[0].findall(f"infon[@key='article-id_{key}']")] != [expected]:
             raise ValueError("Recheck manuscript identifiers")
-    methods = [p.findtext("text", "") for p in passages
+    methods = [" ".join(p.findtext("text", "").split()) for p in passages
                if p.findtext("infon[@key='section_type']") == "METHODS"]
     # The caption and footnote share the table identifier in this BioC record.
     tables = [p for p in passages if p.findtext("infon[@key='id']") == "T1"
               and p.findtext("infon[@key='section_type']") == "TABLE"
               and p.findtext("infon[@key='type']") == "table"]
     payloads = [n.text for table in tables for n in table.findall("infon[@key='xml']")]
+    # This manuscript reports both proteins. Bind the model to the same
+    # affirmative statement as the two complex types in the reviewed methods.
+    prefix = ("The structures of PUM1-HD:RNA and PUM2-HD:RNA complexes "
+              "were determined by molecular replacement ")
+    assignments = [m.partition(".")[0] for m in methods if m.startswith(prefix)]
     if (not any("Diffraction data were collected" in m for m in methods)
-            or not any("molecular replacement" in m and "PDB ID: 1M8Y) as a search model" in m
-                       for m in methods)
+            or len(assignments) != 1 or "PDB ID: 1M8Y) as a search model" not in assignments[0]
             or len(tables) != 1 or len(payloads) != 1 or not payloads[0]):
         raise ValueError("Recheck diffraction data, model reuse and Table 1")
     check_table(payloads[0])

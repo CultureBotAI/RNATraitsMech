@@ -4,9 +4,9 @@ Count one observation per selected primary study in this pilot. Each paper
 identifies both partners, the deposit supplies their experimental
 sequences and UniProtKB identifies the reference protein. The same
 experiment appears in all three sources. Extra database records, crystal
-copies and NMR conformers do not add observations. The last two studies
-share a reference protein and a search model. Their diffraction data
-come from separate experiments.
+copies and NMR conformers do not add observations. The two PUM1 studies
+collected separate diffraction data. The authors of the later study
+used the earlier structure, 1M8Y, to solve 3Q0N.
 
 | Study and procedure | Protein reference | Aligned segment | What the checker must preserve |
 |---|---|---|---|

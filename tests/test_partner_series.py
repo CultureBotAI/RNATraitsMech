@@ -334,6 +334,15 @@ def test_same_paper_with_different_structure_is_not_independent(workspace):
         series.run(root)
 
 
+@pytest.mark.parametrize("name", ["partner368", "partner373"])
+def test_missing_pum1_pair_has_its_own_diagnostic(workspace, name):
+    root, results, _, stage = workspace
+    results[name]["example"]["protein_reference"]["accession"] = "UniProtKB:other"
+    stage()
+    with pytest.raises(ValueError, match="Missing expected PUM1"):
+        series.run(root)
+
+
 def test_third_use_of_pum1_accession_is_rejected(workspace):
     root, results, _, stage = workspace
     results["partner362"]["example"]["protein_reference"]["accession"] = "UniProtKB:Q14671"

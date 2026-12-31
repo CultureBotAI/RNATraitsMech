@@ -72,7 +72,8 @@ def manuscript():
     <passage><infon key="section_type">METHODS</infon><infon key="type">paragraph</infon>
     <text>Diffraction data were collected for synthetic tests.</text></passage>
     <passage><infon key="section_type">METHODS</infon><infon key="type">paragraph</infon>
-    <text>Test molecular replacement with (PDB ID: 1M8Y) as a search model.</text>
+    <text>The structures of PUM1-HD:RNA and PUM2-HD:RNA complexes were determined by molecular replacement
+    with test coordinates (PDB ID: 1M8Y) as a search model.</text>
     </passage><passage><infon key="section_type">TABLE</infon><infon key="type">table_caption</infon>
     <infon key="id">T1</infon><text>Test caption</text></passage>
     <passage><infon key="section_type">TABLE</infon><infon key="type">table</infon>
@@ -361,6 +362,33 @@ def test_manuscript_proves_pair_and_model_dependency(manuscript, old, bad):
     assert old in manuscript
     with pytest.raises(ValueError):
         checker.check_manuscript(manuscript.replace(old, bad, 1))
+
+
+@pytest.mark.parametrize(("path", "tag", "position"), [
+    ("thead/tr[1]", "td", 1), ("thead/tr[2]", "td", 3),
+    ("tbody/tr[1]", "th", 3), ("tbody/tr[2]", "th", 3),
+])
+def test_mixed_cells_cannot_shift_columns(manuscript, path, tag, position):
+    root = ET.fromstring(manuscript)
+    payload = root.find("document/passage[infon='table']/infon[@key='xml']")
+    table = ET.fromstring(payload.text)
+    extra = ET.Element(tag)
+    extra.text = "shift"
+    table.find(path).insert(position, extra)
+    payload.text = ET.tostring(table, encoding="unicode")
+    with pytest.raises(ValueError, match="Table 1"):
+        checker.check_manuscript(ET.tostring(root))
+
+
+@pytest.mark.parametrize("replacement", [
+    b"PUM2-HD:RNA", b"PUM1-HD:RNA was analyzed separately. Only PUM2-HD:RNA",
+])
+def test_search_model_must_cover_pum1(manuscript, replacement):
+    checker.check_manuscript(manuscript)
+    subject = b"PUM1-HD:RNA and PUM2-HD:RNA"
+    assert manuscript.count(subject) == 1
+    with pytest.raises(ValueError, match="model"):
+        checker.check_manuscript(manuscript.replace(subject, replacement))
 
 
 @pytest.mark.parametrize("duplicate", ["body", "xml"])

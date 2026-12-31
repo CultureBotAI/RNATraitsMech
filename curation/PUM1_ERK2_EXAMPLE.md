@@ -1,7 +1,7 @@
 # Can two studies of the same PUM1 fragment count separately?
 
-**Yes for the diffraction experiments. Both structure models share a
-dependency.** [Lu and Hall (2011)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3063405/)
+**Yes for the diffraction experiments. The 3Q0N analysis relied on
+1M8Y.** [Lu and Hall (2011)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3063405/)
 collected new data for a different RNA. They used the PUM1 structure
 from [1M8Y](PUM1_EXAMPLE.md) as the search model for molecular
 replacement. We count one observation per study and retain that link.

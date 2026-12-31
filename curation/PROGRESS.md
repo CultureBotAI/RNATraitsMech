@@ -9,8 +9,8 @@ earlier results when a source changes.
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 [Six primary studies](PARTNER_SERIES.md) support six private observations
-across five human protein references. The two PUM1 studies share a search
-model and use different diffraction data. [Screen yeast Puf4](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
+across five human protein references. The authors of 3Q0N collected
+new diffraction data and used 1M8Y as their search model. [Screen yeast Puf4](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
 to check a protein from another species.
 Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
@@ -158,11 +158,13 @@ numbers. All 496 focused tests passed.
 [Issue #373](https://github.com/CultureBotAI/RNATraitsMech/issues/373) checked
 [3Q0N revision 1.3](PUM1_ERK2_EXAMPLE.md) against the authors' Table 1,
 methods and the same Q14671 reference as 1M8Y. The new diffraction
-data support a separate observation. The two models share a dependency.
-The checker records it and counts all eight related deposits once.
+data support a separate observation. The authors used 1M8Y as the
+search model for 3Q0N. The checker records that dependency and counts
+the eight related deposits once.
 A preview and first write matched at 10,057 bytes. A repeat and the
-six-study replay preserved the file checksums and inodes. All 602
-focused tests passed. [Issue #377](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
+six-study replay preserved the file checksums and inodes. After [PR #378](https://github.com/CultureBotAI/RNATraitsMech/pull/378)
+review, all 610 focused tests passed, including checks for shifted
+table columns and a model attribution limited to the wrong protein. [Issue #377](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
 will screen a yeast protein.
 
 ## Before scaling

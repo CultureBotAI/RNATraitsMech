@@ -188,6 +188,8 @@ def run(directory: Path) -> int:
     if any(len({key[i] for key in observed.values()}) != len(observed) for i in range(3)):
         raise ValueError("Repeated study or structure")
     shared = {accession: names for accession, names in accessions.items() if len(names) > 1}
+    if not shared:
+        raise ValueError("Missing expected PUM1 accession match between 1M8Y and 3Q0N")
     if shared != {"UniProtKB:Q14671": {"partner368", "partner373"}}:
         raise ValueError("Repeated protein accession outside the reviewed PUM1 pair")
     if any(key != STUDIES[name][3] for name, key in observed.items()):
