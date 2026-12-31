@@ -49,17 +49,18 @@ the extra residue unmapped pending [#367](https://github.com/CultureBotAI/RNATra
 | Aligned protein segment | 2–87 | 5–90 | 406–491 |
 | RNA | 1–20 | 1–20 | Outside the protein reference |
 
-Compare the complete aligned segment with the reference, including
-residues absent from one coordinate model. Keep separate SHA-256 digests
-for the RNA, the deposited protein, the aligned segment and the full
-reference. The cloning artifact remains in the deposited protein digest
-and coordinate coverage.
+Compare the full aligned segment with the reference. Include the three
+residues without coordinates in protein chain D. Keep separate SHA-256
+digests for the RNA, the deposited protein, the aligned segment and the
+full reference. The cloning artifact remains in the deposited protein
+digest and coordinate coverage.
 
 ## How do the assemblies differ?
 
-Use the archive assembly membership to pair chains. The RNA chains occur
-in reverse label order. Each chain column lists the **label / author** IDs.
-The positions below use archive labels.
+Both assemblies share a single coordinate model. Use the archive assembly
+membership to pair chains. The RNA chains occur in reverse label order.
+Each chain column lists the **label / author** IDs. The positions below
+use archive labels.
 
 | Assembly | RNA | RNA with coordinates | Protein | Protein with coordinates | Protein lacking individual atoms |
 |---|---|---|---|---|---|
