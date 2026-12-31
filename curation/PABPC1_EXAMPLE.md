@@ -1,0 +1,95 @@
+# Which PABPC1 residues match the protein in 1CVJ?
+
+[Deo et al. (1999)](https://pubmed.ncbi.nlm.nih.gov/10499800/) describe
+a cocrystal of polyadenylate with the first two RNA recognition domains
+of human poly(A)-binding protein. [1CVJ](https://www.rcsb.org/structure/1CVJ)
+revision 2.0 supplies the deposited sequences and chain assignments.
+All 190 residues of the deposited protein match positions 1–190 of
+[UniProtKB P11940](https://www.uniprot.org/uniprotkb/P11940/entry).
+The displayed reference P11940-1 has 636 residues in release 2026_04,
+entry version 274, sequence version 2.
+
+This is the second private example under
+[#328](https://github.com/CultureBotAI/RNATraitsMech/issues/328).
+The [first example](PARTNER_EXAMPLE.md) used a different study,
+structure and protein. The eight assemblies in 1CVJ count as **one**
+observation. The UniProtKB record and the PDB entry cite the same
+experiment, [DOI 10.1016/S0092-8674(00)81517-2](https://doi.org/10.1016/S0092-8674%2800%2981517-2).
+The primary abstract identifies both partners. The archive provides
+the exact boundaries and 2.6 Å X-ray model.
+
+## What has coordinates?
+
+Entity 1 is an 11-residue synthetic RNA. Entity 2 is the expressed
+protein fragment. The separate AMP molecules and water are outside
+both sequences. The [checker](../scripts/adhoc/verify_pabpc1_example.py)
+uses the author-defined assemblies and the identity operation. It
+compares the polymer sequence scheme, reference alignments, atoms,
+missing residues and zero-occupancy polymer atoms for every copy.
+
+Chain pairs below give the archive label first and author identifier
+second. For example, label A denotes RNA in assembly 1, while author
+chain A denotes its protein. Positions are one-based and inclusive.
+Where atoms are present, author and label residue numbers agree. The
+protein also uses the same numbering in the reference. The tabulated
+intervals use label positions. Missing positions follow from the
+deposited spans and the archive's missing-residue rows. Searching for
+a run of adenines would leave the placement ambiguous.
+
+| Assembly | RNA chains | RNA with coordinates | RNA with mixed occupancy | Protein chains | Protein with coordinates |
+|---|---|---|---|---|---|
+| 1 | A / M | 1–9 | 1, 9 | I / A | 11–179 |
+| 2 | B / N | 1–7 | 7 | J / B | 11–132, 137–159, 170–175 |
+| 3 | C / O | 1–7 | 7 | K / C | 11–178 |
+| 4 | D / P | 1–7 | 7 | L / D | 11–132, 137–175 |
+| 5 | E / Q | 1–8 | 8 | M / E | 11–178 |
+| 6 | F / R | 1–7 | 1, 7 | N / F | 11–101, 112–132, 137–149, 168–173 |
+| 7 | G / S | 1–7 | 7 | O / G | 11–175 |
+| 8 | H / T | 1–7 | 7 | P / H | 11–103, 113–132, 137–152, 173–175 |
+
+Every position with coordinates here has at least one atom with
+positive occupancy. Mixed positions also have atoms with zero occupancy.
+Even positive occupancy for one atom cannot establish that a whole
+base was resolved or that it contacted a particular residue.
+
+The result keeps the RNA taxon, natural transcript and assayed protein
+isoform unknown. The human taxon belongs to the protein reference.
+This experiment cannot establish cellular binding, a processing role
+for AAUAAA or membership in a reusable trait class.
+
+## Reproduce privately
+
+Use a trusted checkout with `just install` and `umask 077`. Under an
+owner-controlled `.temp/`, create `.temp/partner328/` with mode 0700.
+Stage three private, single-link regular files with mode 0600. Retrieve
+the exact snapshots by the SHA-256 values in the checker. An updated
+response or a different abstract serialization needs a fresh review.
+
+| Private filename | Source and date (UTC) | Format and size |
+|---|---|---|
+| `P11940.json` | [UniProtKB entry](https://rest.uniprot.org/uniprotkb/P11940.json) retrieved 2026-12-31T02:02:37Z. The response header identifies release 2026_04. | HTTP `application/json`, 109,108 bytes |
+| `1cvj-v2-0.cif.gz` | [Versioned wwPDB file](https://files-versioned.rcsb.org/pdb_versioned/data/entries/cv/pdb_00001cvj/pdb_00001cvj_xyz_v2-0.cif.gz) retrieved 2026-12-31T02:03:04Z. Revision dated 2024-05-29. | Gzipped mmCIF, HTTP `application/octet-stream`, 295,359 bytes |
+| `PMID_10499800.md` | [Primary abstract](https://pubmed.ncbi.nlm.nih.gov/10499800/) retrieved from the private cache 2026-12-31T02:02:12Z. Extractor version 1, abstract only. | Markdown, 1,953 bytes. Original HTTP type unverified. |
+
+Keep console output private. Preview reads the pinned inputs. The full
+`--apply` flag writes `assessment.json` once and rejects conflicting
+content. The output has one `example` with an `assemblies` list and
+separate SHA-256 values for the RNA, protein fragment and full reference.
+
+```bash
+just test -q tests/test_pabpc1_example.py tests/test_partner_example.py tests/test_uniprot_example.py tests/test_rnacompete_protein.py tests/test_attract.py
+just verify-pabpc1-example
+just verify-pabpc1-example --apply
+just verify-pabpc1-example --apply
+```
+
+On M5 the first write matched all 12,463 preview bytes. Repetition
+preserved the inode and checksum. With the [previous inputs](PARTNER_EXAMPLE.md#reproduce-privately),
+`just verify-partner-example` reproduced all 2,970 saved bytes. That check
+rejects RNCMPT00168 as evidence for a specific RNA paired with RBFOX1.
+It supplies no evidence about PABPC1.
+
+Keep the source files, sequences and both assessments outside Git,
+the browser and exports under [the reuse review](SOURCE_RIGHTS.md).
+Before expanding toward ten observations, select a third independent
+study and check whether the same fields can describe its constructs.

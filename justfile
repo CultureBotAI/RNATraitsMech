@@ -394,6 +394,10 @@ verify-rnacompete-protein *args:
 verify-partner-example *args:
     uv run python -m scripts.adhoc.verify_partner_example "$@"
 
+# Reconcile the deposited 1CVJ partners and coordinate coverage for one private example.
+verify-pabpc1-example *args:
+    uv run python -m scripts.adhoc.verify_pabpc1_example "$@"
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh
