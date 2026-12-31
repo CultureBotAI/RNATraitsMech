@@ -7,18 +7,19 @@ observation. Resolve author chains and archive labels in pairs.
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import yaml
-from Bio.Data.IUPACData import protein_letters_1to3
 
 from rnatraitsmech.paths import REPO_ROOT
+from scripts.adhoc import partner_crystal
+from scripts.adhoc.partner_crystal import Layout, expect
+from scripts.adhoc.partner_sources import release, snapshots
 from scripts.adhoc.pilot_io import save_once
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
 from scripts.adhoc.verify_partner_example import encoded
-from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
+from scripts.adhoc.verify_sam_ii_family import check_file
 from scripts.adhoc.verify_uniprot_example import unique_keys
 
 DIRECTORY = REPO_ROOT / ".temp/partner328"
@@ -54,19 +55,6 @@ def check_article(data: bytes) -> None:
             raise ValueError("Recheck the experimental complex")
 
 
-def release(directory: Path, body: bytes) -> str:
-    path = directory / HEADER
-    check_file(path)
-    block = path.read_bytes()
-    if hashlib.sha256(block).hexdigest() != HEADER_SHA256:
-        raise ValueError("Recheck the UniProtKB header block")
-    lines = [line for line in block.splitlines(keepends=True)
-             if line.partition(b":")[0].lower() == b"x-uniprot-release"]
-    if len(lines) != 1 or hashlib.sha256(lines[0] + body).hexdigest() != RELEASE_AND_BODY:
-        raise ValueError("Recheck UniProtKB release header and response")
-    return lines[0].partition(b":")[2].strip().decode("ascii")
-
-
 def reference(entry: dict) -> str:
     audit = entry["entryAudit"]
     sequence = entry["sequence"]["value"]
@@ -92,12 +80,6 @@ def reference(entry: dict) -> str:
     if studies != [(TITLE, ["X-RAY CRYSTALLOGRAPHY"], [DOI])]:
         raise ValueError("Recheck the UniProtKB primary citation")
     return sequence
-
-
-def expect(cif: dict, category: str, fields: str, expected) -> None:
-    """Compare complete rows with multiplicity, independent of loop order."""
-    if sorted(rows(cif, category, fields)) != sorted(expected):
-        raise ValueError(f"Recheck 1CVJ {category}")
 
 
 def polymers(cif: dict, sequence: str) -> tuple[str, str]:
@@ -143,156 +125,24 @@ def polymers(cif: dict, sequence: str) -> tuple[str, str]:
     return sequences[0][-1], sequences[1][-1]
 
 
-def ranges(positions: set[int]) -> list[list[int]]:
-    result = []
-    for pos in sorted(positions):
-        if result and result[-1][1] == pos - 1:
-            result[-1][1] = pos
-        else:
-            result.append([pos, pos])
-    return result
+LAYOUT = Layout(
+    RNA_LABELS, RNA_AUTHORS, PROTEIN_LABELS, PROTEIN_AUTHORS, protein_offset=0,
+    nonpolymers={"3": ("AMP", tuple(AMP_LABELS)), "4": ("HOH", tuple(",".join(WATER_LABELS).split(",")))},
+    extras=tuple(f"{amp},{water}" for amp, water in zip(AMP_LABELS, WATER_LABELS, strict=True)),
+)
 
 
 def coverage(cif: dict, rna: str, protein: str) -> dict:
-    """Join by chain and position, never by searching for a run of identical bases."""
-    chains = {}
-    residues = []
-    for entity, labels, authors, sequence in (
-        ("1", RNA_LABELS, RNA_AUTHORS, rna), ("2", PROTEIN_LABELS, PROTEIN_AUTHORS, protein)
-    ):
-        names = [aa if entity == "1" else protein_letters_1to3[aa].upper() for aa in sequence]
-        residues.extend((entity, str(i), name) for i, name in enumerate(names, 1))
-        for label, author in zip(labels, authors, strict=True):
-            chains[label] = (entity, author, dict(enumerate(names, 1)))
-    expect(cif, "entity_poly_seq", "entity_id num mon_id", residues)
-    entity_ids = {label: chain[0] for label, chain in chains.items()}
-    entity_ids.update(dict.fromkeys(AMP_LABELS, "3"))
-    entity_ids.update(dict.fromkeys(",".join(WATER_LABELS).split(","), "4"))
-    expect(cif, "struct_asym", "id entity_id", entity_ids.items())
-    expect(cif, "pdbx_entity_nonpoly", "entity_id comp_id", [("3", "AMP"), ("4", "HOH")])
-    sites = rows(cif, "atom_site", "pdbx_PDB_model_num label_entity_id label_asym_id auth_asym_id "
-                 "label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id "
-                 "label_atom_id auth_atom_id occupancy group_PDB label_alt_id Cartn_x Cartn_y Cartn_z")
-    present = {label: set() for label in chains}
-    positive = {label: set() for label in chains}
-    zero = {label: set() for label in chains}
-    modeled, zero_atoms, nonpoly = set(), set(), set()
-    for site in sites:
-        (model, entity, label, author, pos, number, ins, mon, comp, atom, name,
-         occupancy, group, alt, *xyz) = site
-        if model != "1" or entity_ids.get(label) != entity:
-            raise ValueError("Recheck model and atom entity")
-        if entity in ("3", "4"):
-            if group != "HETATM" or mon != comp or mon != {"3": "AMP", "4": "HOH"}[entity]:
-                raise ValueError("Recheck nonpolymer identity")
-            nonpoly.add(label)
-            continue
-        if group != "ATOM" or alt != "." or not all(math.isfinite(float(v)) for v in xyz):
-            raise ValueError("Recheck atom type, alternate sites and coordinates")
-        _, strand, names = chains[label]
-        index, value = int(pos), float(occupancy)
-        if (author != strand or pos != number or ins != "?" or mon != comp or names.get(index) != mon
-                or atom != name or not math.isfinite(value) or not 0 <= value <= 1):
-            raise ValueError("Recheck residue coordinates and occupancy")
-        key = (label, index, atom)
-        if key in modeled:
-            raise ValueError("Duplicate polymer atom")
-        modeled.add(key)
-        present[label].add(index)
-        if value > 0:
-            positive[label].add(index)
-        else:
-            zero[label].add(index)
-            zero_atoms.add(key)
-    if nonpoly != entity_ids.keys() - chains.keys():
-        raise ValueError("Recheck nonpolymer labels")
-
-    partial = atom_exceptions(cif, chains, positive, modeled, zero_atoms)
-    scheme, missing, result = [], [], {}
-    for label, (entity, author, names) in chains.items():
-        if not positive[label]:
-            raise ValueError("Expected positive occupancy in each partner")
-        for i, mon in names.items():
-            pos = str(i)
-            auth = (pos, mon, mon) if i in present[label] else ("?", "?", "?")
-            scheme.append((label, entity, pos, mon, pos, *auth, author, "."))
-            if i not in positive[label]:
-                flag = "0" if i in present[label] else "1"
-                missing.append(("1", "Y", flag, author, mon, pos, "?", label, mon, pos))
-        result[label] = {
-            "label_chain": label, "author_chain": author,
-            "with_coordinates": ranges(present[label]),
-            "any_positive_occupancy": ranges(positive[label]),
-            "mixed_occupancy": ranges(zero[label] & positive[label]),
-            "zero_only": ranges(present[label] - positive[label]),
-            "missing": ranges(names.keys() - present[label]),
-            "with_unobserved_atoms": ranges(partial[label]),
-        }
-    expect(cif, "pdbx_poly_seq_scheme", "asym_id entity_id seq_id mon_id pdb_seq_num auth_seq_num "
-           "pdb_mon_id auth_mon_id pdb_strand_id pdb_ins_code", scheme)
-    expect(cif, "pdbx_unobs_or_zero_occ_residues", EXCEPTION_FIELDS, missing)
-    return result
-
-
-EXCEPTION_FIELDS = ("PDB_model_num polymer_flag occupancy_flag auth_asym_id auth_comp_id auth_seq_id "
-                    "PDB_ins_code label_asym_id label_comp_id label_seq_id")
-
-
-def atom_exceptions(cif, chains, positive, modeled, zero_atoms):
-    """Reconcile individual atoms only in residues with some positive occupancy."""
-    exceptions = rows(cif, "pdbx_unobs_or_zero_occ_atoms", EXCEPTION_FIELDS + " auth_atom_id label_atom_id")
-    partial = {label: set() for label in chains}
-    seen, annotated_zero = set(), set()
-    for model, polymer, flag, author, comp, number, ins, label, mon, pos, name, atom in exceptions:
-        if label not in chains and polymer == "N":
-            continue
-        _, strand, names = chains[label]
-        index = int(pos)
-        key = (label, index, atom)
-        if (model != "1" or polymer != "Y" or flag not in ("0", "1") or ins != "?" or author != strand
-                or number != pos or names.get(index) != mon or comp != mon or atom != name or key in seen
-                or index not in positive[label]):
-            raise ValueError("Recheck polymer atom exception")
-        seen.add(key)
-        if flag == "0":
-            annotated_zero.add(key)
-        elif key in modeled:
-            raise ValueError("Unobserved atom has coordinates")
-        else:
-            partial[label].add(index)
-    # Whole zero-only residues are accounted for by the residue table instead.
-    if annotated_zero != {key for key in zero_atoms if key[1] in positive[key[0]]}:
-        raise ValueError("Recheck zero-occupancy atom annotations")
-    return partial
+    return partner_crystal.coverage(cif, rna, protein, LAYOUT)
 
 
 def assemblies(cif: dict, chains: dict) -> list[dict]:
-    expect(cif, "pdbx_struct_oper_list", "id type", [("1", "identity operation")])
-    expect(cif, "pdbx_struct_assembly", "id details oligomeric_count",
-           [(str(i), "author_defined_assembly", "2") for i in range(1, 9)])
-    groups = rows(cif, "pdbx_struct_assembly_gen", "assembly_id oper_expression asym_id_list")
-    # Nonpolymer labels are assembly-specific even where author IDs overlap.
-    pairs = zip(RNA_LABELS, PROTEIN_LABELS, AMP_LABELS, WATER_LABELS, strict=True)
-    result = []
-    paired = zip(pairs, sorted(groups), strict=True)
-    for i, ((rna, protein, ligand, water), (key, operation, members)) in enumerate(paired, 1):
-        labels = [rna, protein, ligand, *water.split(",")]
-        if key != str(i) or operation != "1" or sorted(members.split(",")) != sorted(labels):
-            raise ValueError("Recheck the partners in each assembly")
-        result.append({"assembly": key, "rna": chains[rna], "protein": chains[protein]})
-    return result
+    return partner_crystal.assemblies(cif, chains, LAYOUT)
 
 
 def run(directory: Path, *, apply: bool = False) -> dict:
-    check_workspace(directory)
-    inputs = {}
-    for name, expected in DIGESTS.items():
-        path = directory / name
-        check_file(path)
-        inputs[name] = path.read_bytes()
-        if hashlib.sha256(inputs[name]).hexdigest() != expected:
-            raise ValueError(f"Check SHA-256 of {name}")
-    version = release(directory, inputs[UNIPROT])
+    inputs = snapshots(directory, DIGESTS)
+    version = release(directory / HEADER, inputs[UNIPROT], HEADER_SHA256, RELEASE_AND_BODY)
     check_article(inputs[ARTICLE])
     sequence = reference(json.loads(inputs[UNIPROT], object_pairs_hook=unique_keys))
     cif = read_cif(inputs[PDB])
