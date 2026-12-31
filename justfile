@@ -398,6 +398,14 @@ verify-partner-example *args:
 verify-pabpc1-example *args:
     uv run python -m scripts.adhoc.verify_pabpc1_example "$@"
 
+# Check the U1A hairpin and the differences between the construct and its reference.
+verify-u1a-example *args:
+    uv run python -m scripts.adhoc.verify_u1a_example "$@"
+
+# Replay three independent studies and compare their saved observations without writing.
+verify-partner-series:
+    uv run python -m scripts.adhoc.verify_partner_series
+
 # Compare the shared files with CLAW at the commit in scripts/.vendored_canon_ref (network).
 check-vendored-sync:
     bash scripts/check_vendored_sync.sh

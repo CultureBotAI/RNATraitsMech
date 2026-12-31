@@ -13,10 +13,11 @@ from pathlib import Path
 from Bio.Data.IUPACData import protein_letters_1to3
 
 from rnatraitsmech.paths import REPO_ROOT
+from scripts.adhoc.partner_sources import snapshots
 from scripts.adhoc.pilot_io import save_once
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
-from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
+from scripts.adhoc.verify_sam_ii_family import check_file
 
 DIRECTORY = REPO_ROOT / ".temp/uniprot"
 UNIPROT, PDB, ARTICLE = "Q9NWB1.json", "2err-v1-4.cif.gz", "PMID_16362037.xml"
@@ -160,15 +161,7 @@ def check_models(cif: dict, rna: str, segment: str) -> None:
 
 
 def run(directory: Path, *, apply: bool = False) -> dict:
-    check_workspace(directory)
-    inputs = {}
-    for name, expected in DIGESTS.items():
-        path = directory / name
-        check_file(path)
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError(f"Check SHA-256 of {name}")
-        inputs[name] = data
+    inputs = snapshots(directory, DIGESTS)
     entry = json.loads(inputs[UNIPROT], object_pairs_hook=unique_keys)
     seq = reference(entry)
     cif = read_cif(inputs[PDB])

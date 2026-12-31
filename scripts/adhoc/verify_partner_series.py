@@ -1,0 +1,100 @@
+"""Replay three pinned RNA–protein studies for #359, 2026-12-31 UTC.
+
+Read private sources and saved assessments under .temp. Report only the
+number of independent observations. The individual checks own chain mapping,
+construct differences, copies, conformers and source-specific evidence.
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+from rnatraitsmech.paths import REPO_ROOT
+from scripts.adhoc import verify_pabpc1_example, verify_partner_example
+from scripts.adhoc.verify_partner_example import encoded
+from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
+
+DIRECTORY = REPO_ROOT / ".temp"
+# Assessment format, PDB revision and independent study identifiers, in replay order.
+STUDIES = {
+    "partner226": (1, "1.4", ("16362037", "10.1038/sj.emboj.7600918", "2ERR", "UniProtKB:Q9NWB1")),
+    "partner328": (2, "2.0", ("10499800", "10.1016/s0092-8674(00)81517-2", "1CVJ", "UniProtKB:P11940")),
+    "partner359": (1, "1.4", ("7984237", "10.1038/372432a0", "1URN", "UniProtKB:P09012")),
+}
+
+
+def readers():
+    from scripts.adhoc import verify_u1a_example
+
+    # Replay the full 2ERR check, including its RNAcompete negative control.
+    return verify_partner_example.run, verify_pabpc1_example.run, verify_u1a_example.run
+
+
+def positive(value) -> bool:
+    return type(value) is int and value > 0
+
+
+def width(span: list[int]) -> int:
+    if (not isinstance(span, list) or len(span) != 2 or not all(map(positive, span))
+            or span[0] > span[1]):
+        raise ValueError("Invalid one-based inclusive span")
+    return span[1] - span[0] + 1
+
+
+def identity(example: dict) -> tuple[str, str, str, str]:
+    """Check the common fields without imposing one deposit's chain layout on the others."""
+    study, ref = example["study"], example["protein_reference"]
+    rna, protein = example["rna"], example["assayed_protein"]
+    if (example["coordinates"] != "one-based inclusive" or not study["method"]
+            or not ref["release"] or not positive(ref["entry_version"])
+            or not positive(ref["sequence_version"]) or not positive(ref["length"])):
+        raise ValueError("Check study, reference versions and coordinate convention")
+    if rna["taxon"] is not None or rna["transcript"] is not None or protein["assayed_isoform"] is not None:
+        raise ValueError("Reassess previously unresolved RNA or protein qualifiers")
+    width(rna["label_span"])
+    length = width(protein["reference_span"])
+    changes = protein.get("differences", [])
+    if (width(protein["label_span"]) != length or protein["reference_span"][1] > ref["length"]
+            or not positive(protein["matched_residues"]) or not isinstance(changes, list)
+            or protein["matched_residues"] + len(changes) != length):
+        raise ValueError("Check aligned span and identity count")
+    sources = example["source_sha256"]
+    digests = (rna["sequence_sha256"], protein["segment_sha256"], ref["sequence_sha256"])
+    if len(sources) < 3 or any(not re.fullmatch("[0-9a-f]{64}", d) for d in (*digests, *sources.values())):
+        raise ValueError("Check sequence and source digests")
+    return study["pmid"], study["doi"].casefold(), study["pdb"], ref["accession"]
+
+
+def run(directory: Path) -> int:
+    observed, expected = [], []
+    for (name, (version, revision, key)), replay in zip(STUDIES.items(), readers(), strict=True):
+        folder = directory / name
+        check_workspace(folder)
+        saved = folder / "assessment.json"
+        check_file(saved)
+        result = replay(folder, apply=False)
+        if saved.read_bytes() != encoded(result):
+            raise ValueError(f"Saved assessment differs from fresh replay for {name}")
+        if (type(result["format_version"]) is not int or result["format_version"] != version
+                or result["example"]["study"]["revision"] != revision):
+            raise ValueError(f"Reassess format or revision for {name}")
+        if name == "partner226" and result["negative_control"]["pair_supported"] is not False:
+            raise ValueError("RNAcompete preference cannot support a specific RNA partner")
+        observed.append(identity(result["example"]))
+        expected.append(key)
+    # Each identifier must be distinct for this pilot, even when the other three differ.
+    if any(len(set(column)) != len(observed) for column in zip(*observed, strict=True)):
+        raise ValueError("Repeated study, structure or protein accession")
+    if observed != expected:
+        raise ValueError("Replayed study does not match its pinned identity")
+    return len(observed)
+
+
+def main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args(argv)
+    count = run(DIRECTORY)
+    print(f"Verified {count} independent private RNA–protein observations.")
+
+
+if __name__ == "__main__":
+    main()

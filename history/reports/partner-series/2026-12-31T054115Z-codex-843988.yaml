@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: report
+  slug: partner-series
+  path: curation/PARTNER_SERIES.md
+session:
+  id: 2026-12-31T054115Z-codex-843988
+  timestamp: '2026-12-31T05:41:15Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/359
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Compare three independent RNA–protein examples against their reviewed UniProtKB references.
+  details: Verified the U1A hairpin study against 1URN revision 1.4 and P09012 in release 2026_04. Two
+    documented differences limit the observation to the deposited construct. Replayed 2ERR, 1CVJ and 1URN
+    against their own pinned inputs on M5. All three saved assessments retained their bytes and inodes.
+    Kept experimental inputs and results private. Tracked the shared RNA recognition motif limitation
+    in issue 362.
