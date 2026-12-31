@@ -406,7 +406,11 @@ verify-u1a-example *args:
 verify-nova2-example *args:
     uv run python -m scripts.adhoc.verify_nova2_example "$@"
 
-# Replay four independent studies and compare their saved observations without writing.
+# Check PUM1 repeat boundaries, their annotation sources and one deposited RNA pair.
+verify-pum1-example *args:
+    uv run python -m scripts.adhoc.verify_pum1_example "$@"
+
+# Replay five independent studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 

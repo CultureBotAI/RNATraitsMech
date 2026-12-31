@@ -1,4 +1,4 @@
-"""Check the #359 and #362 read-only series receipt using synthetic replay data, 2026-12-31 UTC."""
+"""Check synthetic replay data and read-only receipts for #359, #362 and #368, 2026-12-31 UTC."""
 
 import hashlib
 import json
@@ -13,6 +13,20 @@ def domain(description, first, last):
     return {"type": "Domain", "description": description, "location": {
         "start": {"value": first, "modifier": "EXACT"}, "end": {"value": last, "modifier": "EXACT"},
     }}
+
+
+def pum1_features():
+    """Use the pinned annotation metadata with synthetic study and assessment files."""
+    features = []
+    for kind, name, start, end, evidence in series.verify_pum1_example.FEATURES:
+        feature = domain(name, start, end)
+        feature["type"] = kind
+        feature["evidences"] = [
+            {"evidenceCode": code, "source": source, "id": identifier}
+            for code, source, identifier in evidence
+        ]
+        features.append(feature)
+    return features
 
 
 @pytest.fixture
@@ -32,14 +46,15 @@ def workspace(tmp_path, monkeypatch):
         (root / name).mkdir(mode=0o700)
         identifier = accession.removeprefix("UniProtKB:")
         filename = identifier + ".json"
-        if name == "partner362":
-            # Exercise the pinned KH interval even when the individual reader is stubbed.
-            feature = domain("KH 3", 406, 473)
+        if name == "partner368":
+            features = pum1_features()
+        elif name == "partner362":
+            features = [domain("KH 3", 406, 473)]
         else:
             monkeypatch.setitem(series.DOMAINS, accession, [("RRM", 11, 13)])
-            feature = domain("RRM", 11, 13)
+            features = [domain("RRM", 11, 13)]
         entry = {"primaryAccession": identifier, "features": [
-            feature, domain("Other", 15, 19), {"type": "Region"},
+            *features, domain("Other", 15, 19), {"type": "Region"},
         ]}
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
@@ -59,6 +74,16 @@ def workspace(tmp_path, monkeypatch):
             },
             "source_sha256": {filename: digest, "deposit": "5" * 64, "paper": "6" * 64},
         }
+        if name == "partner368":
+            example["rna"].update(label_span=[1, 10], author_span=[11, 20])
+            span = [828, 1176]
+            example["assayed_protein"].update(
+                label_span=[1, 349], author_span=span, reference_span=span, matched_residues=349,
+            )
+            example["protein_reference"].update(
+                length=1186, entry_version=213, sequence_version=3, release="2026_04", displayed="Q14671-1",
+                features=series.verify_pum1_example.check_repeats(entry, span),
+            )
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
@@ -75,6 +100,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_pabpc1_example, "run", reader("partner328"))
     monkeypatch.setattr(series.verify_u1a_example, "run", reader("partner359"))
     monkeypatch.setattr(series.verify_nova2_example, "run", reader("partner362"))
+    monkeypatch.setattr(series.verify_pum1_example, "run", reader("partner368"))
 
     def stage():
         for name, result in results.items():
@@ -94,15 +120,15 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 4 independent private RNA–protein observations.\n"
-    assert series.run(root) == 4
+    assert capsys.readouterr().out == "Verified 5 independent private RNA–protein observations.\n"
+    assert series.run(root) == 5
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
     assert snapshot() == before
 
 
-@pytest.mark.parametrize("name", ["partner359", "partner362"])
+@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368"])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
 ])
@@ -220,4 +246,70 @@ def test_nova2_domain_must_match_the_reference(workspace, change):
     stage()
     reason = "Wrong UniProtKB entry" if change == "swapped" else "Reassess domains overlapping"
     with pytest.raises(ValueError, match=reason):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", [
+    "missing", "duplicate", "type", "name", "start", "end", "id", "source", "evidenceCode",
+])
+def test_recheck_pum1_repeat_evidence_against_source(workspace, change):
+    root, results, _, stage = workspace
+    path = root / "partner368" / "Q14671.json"
+    entry = json.loads(path.read_bytes())
+    features = entry["features"]
+    repeat = next(f for f in features if f["type"] == "Repeat")
+    if change == "missing":
+        features.remove(repeat)
+    elif change == "duplicate":
+        features.append(repeat)
+    elif change == "type":
+        repeat["type"] = "Region"
+    elif change == "name":
+        repeat["description"] = "Different"
+    elif change in ("start", "end"):
+        repeat["location"][change]["value"] += 1
+    else:
+        repeat["evidences"][0][change] = "changed"
+    path.write_bytes(json.dumps(entry).encode())
+    hashes = results["partner368"]["example"]["source_sha256"]
+    hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    stage()
+    with pytest.raises(ValueError):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["missing", "extra", "evidence"])
+def test_pum1_summary_must_match_even_when_saved_and_reader_agree(workspace, change):
+    root, results, _, stage = workspace
+    ref = results["partner368"]["example"]["protein_reference"]
+    if change == "missing":
+        del ref["features"]
+    elif change == "extra":
+        ref["features"].append(ref["features"][0])
+    else:
+        repeat = next(f for f in ref["features"] if f["type"] == "Repeat")
+        repeat["evidences"] = []
+    stage()
+    with pytest.raises(ValueError, match="PUM1 domain and repeat evidence"):
+        series.run(root)
+
+
+def test_domain_overlap_alone_does_not_preserve_pum1_repeats(workspace):
+    root, results, _, stage = workspace
+    protein = results["partner368"]["example"]["assayed_protein"]
+    # Retain the length and touch the PUM-HD boundary, but lose the eight repeats.
+    protein["reference_span"] = [480, 828]
+    stage()
+    with pytest.raises(ValueError):
+        series.run(root)
+
+
+def test_same_paper_with_different_structure_is_not_independent(workspace):
+    root, results, _, stage = workspace
+    paper = results["partner368"]["example"]["study"]
+    other = results["partner362"]["example"]["study"]
+    assert other["pdb"] != paper["pdb"]
+    other.update(pmid=paper["pmid"], doi=paper["doi"].upper())
+    stage()
+    with pytest.raises(ValueError, match="Repeated"):
         series.run(root)
