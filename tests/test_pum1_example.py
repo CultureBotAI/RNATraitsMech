@@ -301,7 +301,7 @@ def test_author_component_exceptions_are_local(cif, chain, pos, bad):
 
 @pytest.mark.parametrize("category", ["atom_site", "pdbx_unobs_or_zero_occ_atoms"])
 @pytest.mark.parametrize(("chain", "pos"), [("C", "341"), ("D", "341"), ("D", "342")])
-@pytest.mark.parametrize("change", ["rename", "extra", "missing"])
+@pytest.mark.parametrize("change", ["rename", "extra", "missing", "padded-extra"])
 def test_partial_residue_requires_exact_atom_names(cif, category, chain, pos, change):
     prefix = f"_{category}."
     keys = list(zip(cif[prefix + "label_asym_id"], cif[prefix + "label_seq_id"], strict=True))
@@ -312,10 +312,13 @@ def test_partial_residue_requires_exact_atom_names(cif, category, chain, pos, ch
         if change == "missing":
             column.pop(index)
             continue
-        if change == "extra":
+        extra = change in {"extra", "padded-extra"}
+        if extra:
             column.append(column[index])
+            if change == "padded-extra" and name == prefix + "label_seq_id":
+                column[-1] = "0" + pos
         if name.endswith("_atom_id"):
-            column[-1 if change == "extra" else index] = "XX"
+            column[-1 if extra else index] = "XX"
     with pytest.raises(ValueError):
         checker.crystal(cif, *checker.polymers(cif, REFERENCE))
 

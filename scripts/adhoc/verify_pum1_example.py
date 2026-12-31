@@ -169,9 +169,10 @@ def crystal(cif: dict, rna: str, deposited: str) -> list[dict]:
     modeled = list(rows(cif, "atom_site", "label_asym_id label_seq_id label_atom_id"))
     missing = list(rows(cif, "pdbx_unobs_or_zero_occ_atoms", "label_asym_id label_seq_id label_atom_id"))
     absent = {"TYR": {"CG", "CD1", "CD2", "CE1", "CE2", "CZ", "OH"}, "MET": {"CG", "SD", "CE"}}
+    # Match coverage's numeric label positions, including zero-padded values.
     for chain, pos, mon in PARTIAL:
-        seen = {atom for c, i, atom in modeled if (c, i) == (chain, str(pos))}
-        unobserved = {atom for c, i, atom in missing if (c, i) == (chain, str(pos))}
+        seen = {atom for c, i, atom in modeled if c == chain and int(i) == pos}
+        unobserved = {atom for c, i, atom in missing if c == chain and int(i) == pos}
         if seen != {"N", "CA", "C", "O", "CB"} or unobserved != absent[mon]:
             raise ValueError("Reassess the partial side chains and differing author names")
     return assemblies(cif, chains, LAYOUT)

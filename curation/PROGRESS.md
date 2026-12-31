@@ -64,7 +64,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Four private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. Assayed isoforms and natural transcripts remain unresolved. |
+| 20 | UniProtKB | [Five private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. Assayed isoforms and natural transcripts remain unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -149,8 +149,9 @@ Both assemblies count once. The fragment includes PUM-HD and all eight
 Pumilio repeats. Three partial residues have unresolved author names
 under [#372](https://github.com/CultureBotAI/RNATraitsMech/issues/372).
 A preview and two writes agreed on 9,003 bytes. M5 reproduced all five
-assessments without changing their checksums or inodes. All 490 focused
-tests passed. [Issue #373](https://github.com/CultureBotAI/RNATraitsMech/issues/373)
+assessments without changing their checksums or inodes. After [PR #374](https://github.com/CultureBotAI/RNATraitsMech/pull/374)
+review, the partial atom checks also recognize zero-padded position
+numbers. All 496 focused tests passed. [Issue #373](https://github.com/CultureBotAI/RNATraitsMech/issues/373)
 asks whether a second study on the same protein can count independently.
 
 ## Before scaling
