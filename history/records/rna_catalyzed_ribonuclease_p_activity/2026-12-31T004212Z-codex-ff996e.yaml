@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_catalyzed_ribonuclease_p_activity
+  path: data/traits/rna_catalyzed_ribonuclease_p_activity.yaml
+session:
+  id: 2026-12-31T004212Z-codex-ff996e
+  timestamp: '2026-12-31T00:42:12Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/326
+events:
+- type: EDIT
+  outcome: changed
+  summary: Qualify two excerpts that establish only part of the RNase P definition.
+  details: PMID:6197186 supports catalysis and the short PMID:28694328 excerpt describes the cleavage.
+    PMID:12756331 directly supports correct cleavage by RNA alone. Checked descriptor evidence separately.
+    Keep the proposal limited to the reported in vitro criterion. Validated the proposal on M5 against
+    the cached sources.

@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: gnra_tetraloop
+  path: data/traits/gnra_tetraloop.yaml
+session:
+  id: 2026-12-31T005039Z-codex-9da823
+  timestamp: '2026-12-31T00:50:39Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/331
+events:
+- type: EDIT
+  outcome: changed
+  summary: Specified how to count loop positions, distinguished the SO scope and replaced generic descriptor
+    evidence with the GNRA base choices.
+  details: PMID:12592009 now supplies the pattern on the descriptor, while PMID:27999116 supports the
+    distinction between sequence and fold. Keep SO:0001008 related only. Validated the proposal on M5
+    against the cached sources.

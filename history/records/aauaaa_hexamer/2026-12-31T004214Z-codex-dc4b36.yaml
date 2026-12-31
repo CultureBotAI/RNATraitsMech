@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: aauaaa_hexamer
+  path: data/traits/aauaaa_hexamer.yaml
+session:
+  id: 2026-12-31T004214Z-codex-dc4b36
+  timestamp: '2026-12-31T00:42:14Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/327
+events:
+- type: EDIT
+  outcome: changed
+  summary: Confine the AAUAAA explanation to the exact sequence and its variants.
+  details: Checked PMID:822353 and PMID:19032167. The descriptor quotation supports the sequence comparison.
+    Preserve the broader SO binding without inferring processing activity. Validated the proposal on M5
+    against the cached sources.

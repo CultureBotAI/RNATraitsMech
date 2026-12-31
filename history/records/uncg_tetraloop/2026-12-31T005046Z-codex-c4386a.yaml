@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: uncg_tetraloop
+  path: data/traits/uncg_tetraloop.yaml
+session:
+  id: 2026-12-31T005046Z-codex-c4386a
+  timestamp: '2026-12-31T00:50:46Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/331
+events:
+- type: EDIT
+  outcome: changed
+  summary: Clarified the loop boundary and SO scope, restored context for the fold evidence and recorded
+    the discovery role of the Rfam model.
+  details: Checked PMID:24079463 and PMID:27999116. Rfam 15.2 RM00029 remains a discovery accession, with
+    no sequence-to-fold inference. Validated the proposal on M5 against the cached sources.
