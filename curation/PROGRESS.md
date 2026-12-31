@@ -8,10 +8,10 @@ earlier results when a source changes.
 
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
-[Five independent studies](PARTNER_SERIES.md) each support one private
-observation. Three protein fragments include RNA recognition motifs.
-The fourth includes a KH domain and the fifth includes eight Pumilio
-repeats. [Check whether two independent studies share a protein](https://github.com/CultureBotAI/RNATraitsMech/issues/373).
+[Six primary studies](PARTNER_SERIES.md) support six private observations
+across five human protein references. The two PUM1 studies share a search
+model and use different diffraction data. [Screen yeast Puf4](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
+to check a protein from another species.
 Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 
@@ -64,7 +64,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Five private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. Assayed isoforms and natural transcripts remain unresolved. |
+| 20 | UniProtKB | [Six private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. Assayed isoforms and natural transcripts remain unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -151,8 +151,19 @@ under [#372](https://github.com/CultureBotAI/RNATraitsMech/issues/372).
 A preview and two writes agreed on 9,003 bytes. M5 reproduced all five
 assessments without changing their checksums or inodes. After [PR #374](https://github.com/CultureBotAI/RNATraitsMech/pull/374)
 review, the partial atom checks also recognize zero-padded position
-numbers. All 496 focused tests passed. [Issue #373](https://github.com/CultureBotAI/RNATraitsMech/issues/373)
-asks whether a second study on the same protein can count independently.
+numbers. All 496 focused tests passed.
+
+### Sixth private RNA–protein example · 2026-12-31 UTC
+
+[Issue #373](https://github.com/CultureBotAI/RNATraitsMech/issues/373) checked
+[3Q0N revision 1.3](PUM1_ERK2_EXAMPLE.md) against the authors' Table 1,
+methods and the same Q14671 reference as 1M8Y. The new diffraction
+data support a separate observation. The two models share a dependency.
+The checker records it and counts all eight related deposits once.
+A preview and first write matched at 10,057 bytes. A repeat and the
+six-study replay preserved the file checksums and inodes. All 602
+focused tests passed. [Issue #377](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
+will screen a yeast protein.
 
 ## Before scaling
 

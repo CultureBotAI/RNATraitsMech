@@ -3,7 +3,7 @@
 **All eight repeats fall inside the deposited fragment.** Its 349
 residues match positions 828–1176 of the reviewed human PUM1 reference.
 The two crystal assemblies give one observation for the
-[five-study comparison](PARTNER_SERIES.md).
+[study comparison](PARTNER_SERIES.md).
 
 [Wang et al. (2002)](https://pubmed.ncbi.nlm.nih.gov/12202039/) report a
 complex of human PUM1 with RNA. We chose [1M8Y](https://www.rcsb.org/structure/1M8Y)
@@ -36,8 +36,8 @@ The `Domain` feature PUM-HD spans 828–1168. UniProtKB attributes it to
 PROSITE-ProRule PRU00318 (ECO:0000255). The eight `Repeat` features
 each cite PRU00317 (ECO:0000255) and
 [PMID 21397187](https://pubmed.ncbi.nlm.nih.gov/21397187/) (ECO:0000269).
-These are UniProtKB's attributions. No second observation follows from
-the citation. The intervals alone cannot identify residue contacts.
+These are UniProtKB's attributions. The [second PUM1 observation](PUM1_ERK2_EXAMPLE.md)
+rests on a separate experiment verified against the paper and 3Q0N. The intervals alone cannot identify residue contacts.
 
 | Repeat | Q14671 positions | Repeat | Q14671 positions |
 |---|---|---|---|

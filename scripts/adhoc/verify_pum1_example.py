@@ -91,7 +91,8 @@ def check_article(data: bytes) -> None:
         raise ValueError("Recheck the experimental pair and repeats")
 
 
-def reference(entry: dict) -> str:
+def checked_reference(entry: dict, pdb: str, resolution: str, pmid: str, doi: str, title: str,
+                      positions: tuple[str, ...]) -> str:
     audit, sequence = entry["entryAudit"], entry["sequence"]
     displayed = [iso["isoformIds"] for comment in entry["comments"]
                  if comment["commentType"] == "ALTERNATIVE PRODUCTS"
@@ -101,12 +102,16 @@ def reference(entry: dict) -> str:
             or (audit["entryVersion"], audit["sequenceVersion"]) != (213, 3)
             or len(sequence["value"]) != 1186 or sequence["length"] != 1186 or displayed != [["Q14671-1"]]):
         raise ValueError("Recheck the human PUM1 reference and displayed isoform")
-    links = [r for r in entry["uniProtKBCrossReferences"] if (r["database"], r["id"]) == ("PDB", "1M8Y")]
-    expected = [("Chains", "A/B=828-1176"), ("Method", "X-ray"), ("Resolution", "2.60 A")]
+    links = [r for r in entry["uniProtKBCrossReferences"] if (r["database"], r["id"]) == ("PDB", pdb)]
+    expected = [("Chains", "A/B=828-1176"), ("Method", "X-ray"), ("Resolution", resolution)]
     if len(links) != 1 or sorted((p["key"], p["value"]) for p in links[0]["properties"]) != expected:
         raise ValueError("Recheck UniProtKB structure link")
-    check_study(entry, PMID, DOI, TITLE, *POSITIONS)
+    check_study(entry, pmid, doi, title, *positions)
     return sequence["value"]
+
+
+def reference(entry: dict) -> str:
+    return checked_reference(entry, "1M8Y", "2.60 A", PMID, DOI, TITLE, POSITIONS)
 
 
 def align(cif: dict, deposited: str, sequence: str) -> None:

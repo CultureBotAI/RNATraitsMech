@@ -1,7 +1,7 @@
-"""Replay five pinned RNA–protein studies for #359, #362 and #368, 2026-12-31 UTC.
+"""Replay six pinned RNA–protein studies for #359, #362, #368 and #373, 2026-12-31 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
-number of independent observations. The individual checks own chain mapping,
+number of primary studies. The individual checks own chain mapping,
 construct differences, copies, conformers and source-specific evidence.
 """
 
@@ -15,6 +15,7 @@ from scripts.adhoc import (
     verify_nova2_example,
     verify_pabpc1_example,
     verify_partner_example,
+    verify_pum1_erk2_example,
     verify_pum1_example,
     verify_u1a_example,
 )
@@ -47,6 +48,10 @@ STUDIES = {
         verify_pum1_example, 1, "1.3",
         ("12202039", "10.1016/s0092-8674(02)00873-5", "1M8Y", "UniProtKB:Q14671"),
     ),
+    "partner373": (
+        verify_pum1_erk2_example, 1, "1.3",
+        ("21397187", "10.1016/j.str.2010.12.019", "3Q0N", "UniProtKB:Q14671"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -64,6 +69,8 @@ def check_features(folder: Path, example: dict) -> None:
     accession = example["protein_reference"]["accession"]
     identifier = accession.removeprefix("UniProtKB:")
     filename = identifier + ".json"
+    if filename not in example["source_sha256"]:
+        raise ValueError("Missing UniProtKB source digest")
     inputs = snapshots(folder, {filename: example["source_sha256"][filename]})
     entry = json.loads(inputs[filename], object_pairs_hook=unique_keys)
     if entry["primaryAccession"] != identifier:
@@ -128,9 +135,40 @@ def identity(example: dict) -> tuple[str, str, str, str]:
     return study["pmid"], study["doi"].casefold(), study["pdb"], ref["accession"]
 
 
+def check_pum1_studies(first: dict, second: dict) -> None:
+    """Compare these experiments while retaining the 1M8Y search-model dependency."""
+    if ("search_model_pdb" in first["study"] or "search_model_source" in first["study"]
+            or second["study"].get("search_model_pdb") != first["study"]["pdb"]
+            or second["study"].get("search_model_source") != "PMC3063405"):
+        raise ValueError("Recheck the molecular replacement search model")
+
+    earlier, later = first["source_sha256"], second["source_sha256"]
+    for shared in (verify_pum1_example.UNIPROT, verify_pum1_example.HEADER):
+        if shared not in earlier or earlier[shared] != later.get(shared):
+            raise ValueError("The PUM1 studies require the same UniProtKB source and header")
+    for sources, checker in ((earlier, verify_pum1_example), (later, verify_pum1_erk2_example)):
+        if checker.ARTICLE not in sources or checker.PDB not in sources:
+            raise ValueError("Missing primary source for a PUM1 study")
+    if verify_pum1_erk2_example.MANUSCRIPT not in later:
+        raise ValueError("Missing primary source for the search model")
+    if (earlier[verify_pum1_example.ARTICLE] == later[verify_pum1_erk2_example.ARTICLE]
+            or earlier[verify_pum1_example.PDB] == later[verify_pum1_erk2_example.PDB]):
+        raise ValueError("Repeated PUM1 paper or deposit")
+
+    if encoded(first["protein_reference"]) != encoded(second["protein_reference"]):
+        raise ValueError("PUM1 reference metadata differs between the two studies")
+    for experiment in (first, second):
+        protein = experiment["assayed_protein"]
+        if (protein["reference_span"] != [828, 1176] or protein["matched_residues"] != 349
+                or protein["segment_sha256"] != first["assayed_protein"]["segment_sha256"]):
+            raise ValueError("Both PUM1 studies require the same matched protein segment")
+    if first["rna"]["sequence_sha256"] == second["rna"]["sequence_sha256"]:
+        raise ValueError("These PUM1 studies require different deposited RNAs")
+
+
 def run(directory: Path) -> int:
-    observed, expected, examples = [], [], []
-    for name, (checker, version, revision, key) in STUDIES.items():
+    observed, examples, accessions = {}, {}, {}
+    for name, (checker, version, revision, _) in STUDIES.items():
         folder = directory / name
         check_workspace(folder)
         saved = folder / "assessment.json"
@@ -143,23 +181,27 @@ def run(directory: Path) -> int:
             raise ValueError(f"Reassess format or revision for {name}")
         if name == "partner226" and result["negative_control"]["pair_supported"] is not False:
             raise ValueError("RNAcompete preference cannot support a specific RNA partner")
-        observed.append(identity(result["example"]))
-        examples.append((folder, result["example"]))
-        expected.append(key)
-    # Each identifier must be distinct for this pilot, even when the other three differ.
-    if any(len(set(column)) != len(observed) for column in zip(*observed, strict=True)):
-        raise ValueError("Repeated study, structure or protein accession")
-    if observed != expected:
+        examples[name] = result["example"]
+        observed[name] = identity(examples[name])
+        accessions.setdefault(observed[name][3], set()).add(name)
+    # A paper, a sibling deposit or an assembly cannot add a second observation.
+    if any(len({key[i] for key in observed.values()}) != len(observed) for i in range(3)):
+        raise ValueError("Repeated study or structure")
+    shared = {accession: names for accession, names in accessions.items() if len(names) > 1}
+    if shared != {"UniProtKB:Q14671": {"partner368", "partner373"}}:
+        raise ValueError("Repeated protein accession outside the reviewed PUM1 pair")
+    if any(key != STUDIES[name][3] for name, key in observed.items()):
         raise ValueError("Replayed study does not match its pinned identity")
-    for folder, example in examples:
-        check_features(folder, example)
+    for name, example in examples.items():
+        check_features(directory / name, example)
+    check_pum1_studies(examples["partner368"], examples["partner373"])
     return len(observed)
 
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args(argv)
     count = run(DIRECTORY)
-    print(f"Verified {count} independent private RNA–protein observations.")
+    print(f"Verified {count} private RNA–protein studies.")
 
 
 if __name__ == "__main__":
