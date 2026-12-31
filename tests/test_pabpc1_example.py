@@ -120,6 +120,10 @@ def entry():
 
 @pytest.fixture
 def workspace(tmp_path, monkeypatch, entry, cif):
+    return stage(tmp_path, monkeypatch, entry, cif)
+
+
+def stage(tmp_path, monkeypatch, entry, cif):
     path = tmp_path.resolve() / "private"
     path.mkdir(mode=0o700)
     abstract = (f"---\nreference_id: PMID:{checker.PMID}\ndoi: {checker.DOI}\ntitle: {checker.TITLE}\n"
@@ -135,7 +139,12 @@ def workspace(tmp_path, monkeypatch, entry, cif):
         (path / name).write_bytes(data)
         (path / name).chmod(0o600)
         monkeypatch.setitem(checker.DIGESTS, name, hashlib.sha256(data).hexdigest())
-    monkeypatch.setattr(checker, "RELEASE_AND_BODY", hashlib.sha256(checker.RELEASE_LINE + body).hexdigest())
+    release = b"x-uniprot-release: test_release\r\n"
+    header = b"HTTP/2 200\r\n" + release + b"x-uniprot-release-date: other\r\n\r\n"
+    (path / checker.HEADER).write_bytes(header)
+    (path / checker.HEADER).chmod(0o600)
+    monkeypatch.setattr(checker, "HEADER_SHA256", hashlib.sha256(header).hexdigest())
+    monkeypatch.setattr(checker, "RELEASE_AND_BODY", hashlib.sha256(release + body).hexdigest())
     return path
 
 
@@ -148,6 +157,7 @@ def test_one_observation(workspace):
     assert example["rna"]["transcript"] is example["rna"]["taxon"] is None
     assert example["assayed_protein"]["assayed_isoform"] is None
     assert example["assayed_protein"]["matched_residues"] == 190
+    assert example["protein_reference"]["release"] == "test_release"
     for role, field, sequence in (
         ("rna", "sequence_sha256", "U" * 11), ("assayed_protein", "segment_sha256", "M" * 190),
         ("protein_reference", "sequence_sha256", "M" * 190 + "G" * 446),
@@ -285,11 +295,59 @@ def test_receipt_only(workspace, monkeypatch, capsys):
     assert receipt == f"Verified one 1CVJ example, {len(data)} bytes, SHA-256 {digest}\n"
 
 
-def test_release_binding(workspace, monkeypatch):
-    monkeypatch.setattr(checker, "RELEASE_LINE", b"x-uniprot-release: changed\r\n")
+def test_header_required_and_pinned(workspace):
+    header = workspace / checker.HEADER
+    header.write_bytes(header.read_bytes().replace(b"other", b"changed"))
+    with pytest.raises(ValueError, match="header block"):
+        checker.run(workspace, apply=True)
+    header.unlink()
+    with pytest.raises(FileNotFoundError):
+        checker.run(workspace, apply=True)
+    assert not (workspace / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("replacement", [b"", b"x-uniprot-release: changed\r\n",
+                                         b"x-uniprot-release: test_release\r\n" * 2])
+def test_release_binding(workspace, monkeypatch, replacement):
+    header = workspace / checker.HEADER
+    changed = header.read_bytes().replace(b"x-uniprot-release: test_release\r\n", replacement)
+    header.write_bytes(changed)
+    monkeypatch.setattr(checker, "HEADER_SHA256", hashlib.sha256(changed).hexdigest())
     with pytest.raises(ValueError, match="release header"):
         checker.run(workspace, apply=True)
     assert not (workspace / "assessment.json").exists()
+
+
+def test_unexpected_unobserved_rna_atom(tmp_path, monkeypatch, entry, cif):
+    # A second exception for label A position 2 names an absent atom.
+    for key, cells in cif.items():
+        if key.startswith("_pdbx_unobs_or_zero_occ_atoms."):
+            cells.append(cells[0])
+    for field in ("auth_atom_id", "label_atom_id"):
+        cif["_pdbx_unobs_or_zero_occ_atoms." + field][-1] = "C2"
+    cif["_pdbx_unobs_or_zero_occ_atoms.occupancy_flag"][-1] = "1"
+    path = stage(tmp_path, monkeypatch, entry, cif)
+    with pytest.raises(ValueError, match="Reassess mixed protein occupancy or missing RNA atoms"):
+        checker.run(path, apply=True)
+    assert not (path / "assessment.json").exists()
+
+
+def test_unexpected_mixed_protein(tmp_path, monkeypatch, entry, cif):
+    # Give the previously unobserved CB coordinates at zero occupancy beside positive CA.
+    row = next(i for i, pair in enumerate(zip(cif["_atom_site.label_asym_id"],
+                                               cif["_atom_site.label_seq_id"], strict=True))
+               if pair == ("P", "109"))
+    for key, cells in cif.items():
+        if key.startswith("_atom_site."):
+            cells.append(cells[row])
+    for field in ("auth_atom_id", "label_atom_id"):
+        cif["_atom_site." + field][-1] = "CB"
+    cif["_atom_site.occupancy"][-1] = "0"
+    cif["_pdbx_unobs_or_zero_occ_atoms.occupancy_flag"][-1] = "0"
+    path = stage(tmp_path, monkeypatch, entry, cif)
+    with pytest.raises(ValueError, match="Reassess mixed protein occupancy or missing RNA atoms"):
+        checker.run(path, apply=True)
+    assert not (path / "assessment.json").exists()
 
 
 def test_guard_private_paths(workspace):

@@ -1,7 +1,7 @@
 """Audit 1CVJ against UniProt and a primary abstract for #328, 2026-12-31 UTC.
 
-Read three private snapshots and emit one sequence-free observation. Author
-chains and archive labels overlap in this entry. Always resolve them in pairs.
+Read three private snapshots and a header sidecar. Emit one sequence-free
+observation. Resolve author chains and archive labels in pairs.
 """
 
 import argparse
@@ -28,8 +28,9 @@ DIGESTS = {
     PDB: "b03cd05ba12a194bfab9bb52db161e29152b53d491938f2b18b3acea229a0d3c",
     ARTICLE: "2dbed4c06a5395680412745c430362b60bf5e8cb06edbb3e0cfec0375ba730ad",
 }
+HEADER = "P11940.json.headers"
+HEADER_SHA256 = "519de91ecac4e73807ec899ce2824c0143ec4e377b219d576a20511215e35aa7"
 # Selected response line including its original CRLF followed by the exact JSON.
-RELEASE_LINE = b"x-uniprot-release: 2026_04\r\n"
 RELEASE_AND_BODY = "a64e5ff69d7bc097374664c50dc74c833dab85e10640852b4d4247627882c739"
 RNA_MONOMER = "A"
 PMID, DOI = "10499800", "10.1016/s0092-8674(00)81517-2"
@@ -51,6 +52,19 @@ def check_article(data: bytes) -> None:
     for phrase in ("cocrystal structure of human poly(A)-binding protein", "RRM1/2", "polyadenylate RNA"):
         if phrase not in content:
             raise ValueError("Recheck the experimental complex")
+
+
+def release(directory: Path, body: bytes) -> str:
+    path = directory / HEADER
+    check_file(path)
+    block = path.read_bytes()
+    if hashlib.sha256(block).hexdigest() != HEADER_SHA256:
+        raise ValueError("Recheck the UniProtKB header block")
+    lines = [line for line in block.splitlines(keepends=True)
+             if line.partition(b":")[0].lower() == b"x-uniprot-release"]
+    if len(lines) != 1 or hashlib.sha256(lines[0] + body).hexdigest() != RELEASE_AND_BODY:
+        raise ValueError("Recheck UniProtKB release header and response")
+    return lines[0].partition(b":")[2].strip().decode("ascii")
 
 
 def reference(entry: dict) -> str:
@@ -278,8 +292,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         inputs[name] = path.read_bytes()
         if hashlib.sha256(inputs[name]).hexdigest() != expected:
             raise ValueError(f"Check SHA-256 of {name}")
-    if hashlib.sha256(RELEASE_LINE + inputs[UNIPROT]).hexdigest() != RELEASE_AND_BODY:
-        raise ValueError("Recheck UniProtKB release header and response")
+    version = release(directory, inputs[UNIPROT])
     check_article(inputs[ARTICLE])
     sequence = reference(json.loads(inputs[UNIPROT], object_pairs_hook=unique_keys))
     cif = read_cif(inputs[PDB])
@@ -299,7 +312,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
                             "segment_sha256": hashlib.sha256(segment.encode()).hexdigest()},
         "protein_reference": {
             "accession": "UniProtKB:P11940", "displayed": "P11940-1", "taxon": "NCBITaxon:9606",
-            "release": RELEASE_LINE.decode("ascii").split()[1], "entry_version": 274,
+            "release": version, "entry_version": 274,
             "sequence_version": 2, "length": len(sequence),
             "sequence_sha256": hashlib.sha256(sequence.encode()).hexdigest(),
         },

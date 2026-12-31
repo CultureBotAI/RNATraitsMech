@@ -72,12 +72,15 @@ for AAUAAA or membership in a reusable trait class.
 
 Use a trusted checkout with `just install` and `umask 077`. Under an
 owner-controlled `.temp/`, create `.temp/partner328/` with mode 0700.
-Stage three private, single-link regular files with mode 0600. Retrieve
-the exact snapshots by the SHA-256 values in the checker. An updated
+Stage three source files and the accompanying private UniProtKB HTTP
+headers. Use single-link regular files with mode 0600. Retrieve the
+exact snapshots by the SHA-256 values in the checker. An updated
 response or a different abstract serialization needs a fresh review.
 The live UniProtKB URL can change. Use the stored object matching
-`DIGESTS[UNIPROT]`. The checker pins the original release header line
-(including CRLF) together with the JSON bytes. The full saved header
+`DIGESTS[UNIPROT]`. Use the original `P11940.json.headers` (889 bytes)
+retained alongside that response. The checker verifies the entire
+header file, then binds its single release line (including CRLF) to the
+JSON bytes. A new request will have different headers. The original
 block has SHA-256 `519de91ecac4e73807ec899ce2824c0143ec4e377b219d576a20511215e35aa7`.
 The [source terms](SOURCE_RIGHTS.md) cover attribution.
 
