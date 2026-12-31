@@ -1,12 +1,18 @@
 """Check the #359 read-only series receipt using synthetic replay data, 2026-12-31 UTC."""
 
+import hashlib
+import json
 from copy import deepcopy
-from types import SimpleNamespace
 
 import pytest
 
-from scripts import adhoc
 from scripts.adhoc import verify_partner_series as series
+
+
+def domain(description, first, last):
+    return {"type": "Domain", "description": description, "location": {
+        "start": {"value": first, "modifier": "EXACT"}, "end": {"value": last, "modifier": "EXACT"},
+    }}
 
 
 @pytest.fixture
@@ -24,6 +30,16 @@ def workspace(tmp_path, monkeypatch):
 
     for name, (version, revision, (pmid, doi, pdb, accession)) in series.STUDIES.items():
         (root / name).mkdir(mode=0o700)
+        identifier = accession.removeprefix("UniProtKB:")
+        filename = identifier + ".json"
+        monkeypatch.setitem(series.DOMAINS, accession, [("RRM", 11, 13)])
+        entry = {"primaryAccession": identifier, "features": [
+            domain("RRM", 11, 13), domain("Other", 15, 19), {"type": "Region"},
+        ]}
+        source = root / name / filename
+        source.write_bytes(json.dumps(entry).encode())
+        source.chmod(0o600)
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
         example = {
             "study": {"pmid": pmid, "doi": doi, "pdb": pdb, "revision": revision, "method": "test"},
             "coordinates": "one-based inclusive",
@@ -36,7 +52,7 @@ def workspace(tmp_path, monkeypatch):
                 "accession": accession, "entry_version": 3, "sequence_version": 1, "release": "test",
                 "length": 60, "sequence_sha256": "3" * 64,
             },
-            "source_sha256": {"entry": "4" * 64, "deposit": "5" * 64, "paper": "6" * 64},
+            "source_sha256": {filename: digest, "deposit": "5" * 64, "paper": "6" * 64},
         }
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
@@ -48,8 +64,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series, "DIRECTORY", root)
     monkeypatch.setattr(series.verify_partner_example, "run", reader("partner226"))
     monkeypatch.setattr(series.verify_pabpc1_example, "run", reader("partner328"))
-    third = SimpleNamespace(run=reader("partner359"))
-    monkeypatch.setattr(adhoc, "verify_u1a_example", third, raising=False)
+    monkeypatch.setattr(series.verify_u1a_example, "run", reader("partner359"))
 
     def stage():
         for name, result in results.items():
@@ -138,4 +153,36 @@ def test_assessment_must_be_private(workspace):
     path.unlink()
     path.symlink_to(root / "partner328" / "assessment.json")
     with pytest.raises(ValueError, match="private regular"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", [
+    "missing", "wrong_name", "shifted", "uncertain", "boundary", "duplicate", "swapped", "digest",
+])
+def test_domain_annotations(workspace, change):
+    root, results, _, stage = workspace
+    path = root / "partner359" / "P09012.json"
+    entry = json.loads(path.read_bytes())
+    features = entry["features"]
+    if change == "missing":
+        features.pop(0)
+    elif change == "wrong_name":
+        features[0]["description"] = "Different"
+    elif change == "shifted":
+        features[0]["location"]["start"]["value"] = 12
+    elif change == "uncertain":
+        features[0]["location"]["end"]["modifier"] = "OUTSIDE"
+    elif change == "boundary":
+        # An additional domain beginning at the last aligned residue overlaps.
+        features[1]["location"]["start"]["value"] = 14
+    elif change == "duplicate":
+        features.append(features[0])
+    elif change == "swapped":
+        entry["primaryAccession"] = "Q9NWB1"
+    path.write_bytes(json.dumps(entry, indent=1).encode())
+    if change != "digest":
+        hashes = results["partner359"]["example"]["source_sha256"]
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        stage()
+    with pytest.raises(ValueError, match="domain|SHA-256"):
         series.run(root)

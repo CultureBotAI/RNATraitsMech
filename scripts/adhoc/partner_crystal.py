@@ -76,19 +76,20 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout) -> dict:
          occupancy, group, alt, *xyz) = site
         if model != "1" or entity_ids.get(label) != entity:
             raise ValueError("Recheck model and atom entity")
+        value = float(occupancy)
+        if (alt != "." or not all(math.isfinite(float(v)) for v in xyz)
+                or not math.isfinite(value) or not 0 <= value <= 1):
+            raise ValueError("Recheck alternate sites, coordinates or occupancy")
         if entity in components:
             if group != "HETATM" or mon != comp or mon != components[entity]:
                 raise ValueError("Recheck nonpolymer identity")
             nonpoly.add(label)
             continue
-        if group != "ATOM" or alt != "." or not all(math.isfinite(float(v)) for v in xyz):
-            raise ValueError("Recheck atom type, alternate sites and coordinates")
         _, strand, names, offset = chains[label]
-        index, value = int(pos), float(occupancy)
-        if (author != strand or str(index + offset) != number or ins != "?" or mon != comp
-                or names.get(index) != mon
-                or atom != name or not math.isfinite(value) or not 0 <= value <= 1):
-            raise ValueError("Recheck residue coordinates and occupancy")
+        index = int(pos)
+        if (group != "ATOM" or author != strand or str(index + offset) != number or ins != "?"
+                or mon != comp or names.get(index) != mon or atom != name):
+            raise ValueError("Recheck polymer atom type and residue identifiers")
         key = (label, index, atom)
         if key in modeled:
             raise ValueError("Duplicate polymer atom")

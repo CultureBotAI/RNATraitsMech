@@ -21,8 +21,11 @@ copies and NMR conformers do not add independent observations.
 - [Crystal coverage](../scripts/adhoc/partner_crystal.py) reconciles label
   and author chains, residue numbering, component names, atom coordinates,
   missing positions and assembly members. This covers the two selected
-  single-model deposits with an identity operation and no alternate sites.
-  The 2ERR checker handles the NMR ensemble separately.
+  single-model deposits with an identity operation. Every atom row,
+  including water and other nonpolymers, must have finite coordinates,
+  occupancy between zero and one inclusive and no alternate site.
+  Only polymer atoms contribute to residue coverage. The 2ERR checker
+  handles the NMR ensemble separately.
 - [Series replay](../scripts/adhoc/verify_partner_series.py) runs each
   checker on its own sources, compares the saved assessment byte for byte
   and verifies a common set of fields. It checks experiment and reference
@@ -59,10 +62,13 @@ RNCMPT00168 as evidence for the identity of an individual RNA.
 
 ## What to test next
 
-In the reviewed UniProtKB 2026_04 snapshots, the `Domain` annotations
-overlapping the aligned fragments include RNA recognition motifs (RRMs)
-at Q9NWB1 positions 117–193, P11940 positions 11–89 and 99–175, and
-P09012 positions 10–89. The three cases therefore leave other protein
+The replay reads the `Domain` annotations from each pinned UniProtKB
+2026_04 entry and checks which intervals overlap the aligned fragment.
+It requires exact endpoints and checks the domain names. The overlapping
+RNA recognition motifs (RRMs) span Q9NWB1 positions 117–193,
+P11940 positions 11–89 and 99–175, and P09012 positions 10–89.
+These annotations describe the reference protein. The primary studies
+supply the binding evidence. The three cases therefore leave other protein
 domain families untested. [Issue #362](https://github.com/CultureBotAI/RNATraitsMech/issues/362)
 tracks a fourth independent example outside that family.
 

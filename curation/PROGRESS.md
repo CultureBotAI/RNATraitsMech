@@ -125,7 +125,9 @@ The next study tested a protein fragment with documented substitutions.
 [1URN revision 1.4 and P09012 release 2026_04](U1A_EXAMPLE.md).
 The three assemblies support one observation about the engineered fragment.
 The [shared procedure](PARTNER_SERIES.md) reproduced all three studies on M5
-without changing any saved assessment. All 319 focused tests passed.
+without changing any saved assessment. After [PR #363](https://github.com/CultureBotAI/RNATraitsMech/pull/363)
+review, the replay also checks the overlapping UniProtKB domains. All 338
+focused tests passed.
 [Issue #362](https://github.com/CultureBotAI/RNATraitsMech/issues/362)
 tracks a fourth example outside the RNA recognition motif family.
 

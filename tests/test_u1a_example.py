@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import json
+import xml.etree.ElementTree as ET
 
 import pytest
 from Bio.PDB import MMCIFIO
@@ -227,11 +228,27 @@ def test_wrong_version_or_preference_only(entry):
         checker.reference(entry)
 
 
-def test_primary_study(article):
+@pytest.mark.parametrize(("path", "message"), [
+    ("MedlineCitation/PMID", "primary PMID"),
+    ("PubmedData/ArticleIdList/ArticleId[@IdType='pubmed']", "article identifiers"),
+    ("PubmedData/ArticleIdList/ArticleId[@IdType='doi']", "article identifiers"),
+    ("MedlineCitation/Article/ArticleTitle", "article title"),
+])
+def test_primary_identifiers_and_title(article, path, message):
     checker.check_article(article)
-    for old in (checker.PMID.encode(), checker.DOI.encode(), b"21-nucleotide", b"1.92 A resolution"):
-        with pytest.raises(ValueError):
-            checker.check_article(article.replace(old, b"unknown"))
+    root = ET.fromstring(article)
+    root.find("PubmedArticle/" + path).text = "unknown"
+    with pytest.raises(ValueError, match=message):
+        checker.check_article(ET.tostring(root))
+
+
+@pytest.mark.parametrize("phrase", ["21-nucleotide", "1.92 A resolution"])
+def test_experimental_pair_in_abstract(article, phrase):
+    root = ET.fromstring(article)
+    node = root.find("PubmedArticle/MedlineCitation/Article/Abstract/AbstractText")
+    node.text = node.text.replace(phrase, "unknown")
+    with pytest.raises(ValueError, match="experimental pair"):
+        checker.check_article(ET.tostring(root))
 
 
 @pytest.mark.parametrize("name", [*checker.DIGESTS, checker.HEADER])
@@ -265,3 +282,14 @@ def test_private_receipt(workspace, monkeypatch, capsys):
     assert receipt == capsys.readouterr().out
     assert hashlib.sha256(output.read_bytes()).hexdigest() in receipt
     assert RNA not in receipt and SEGMENT not in receipt and "assemblies" not in receipt
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("label_alt_id", "A"), ("Cartn_x", "inf"), ("Cartn_z", "nan"),
+    ("occupancy", "nan"), ("occupancy", "-0.1"), ("occupancy", "1.1"),
+])
+def test_nonpolymer_atom_checks(cif, field, value):
+    i = cif["_atom_site.group_PDB"].index("HETATM")
+    cif["_atom_site." + field][i] = value
+    with pytest.raises(ValueError, match="alternate sites, coordinates or occupancy"):
+        checker.crystal(cif, *checker.polymers(cif, REFERENCE))

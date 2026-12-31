@@ -6,13 +6,16 @@ construct differences, copies, conformers and source-specific evidence.
 """
 
 import argparse
+import json
 import re
 from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
-from scripts.adhoc import verify_pabpc1_example, verify_partner_example
+from scripts.adhoc import verify_pabpc1_example, verify_partner_example, verify_u1a_example
+from scripts.adhoc.partner_sources import snapshots
 from scripts.adhoc.verify_partner_example import encoded
 from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
+from scripts.adhoc.verify_uniprot_example import unique_keys
 
 DIRECTORY = REPO_ROOT / ".temp"
 # Assessment format, PDB revision and independent study identifiers, in replay order.
@@ -22,10 +25,43 @@ STUDIES = {
     "partner359": (1, "1.4", ("7984237", "10.1038/372432a0", "1URN", "UniProtKB:P09012")),
 }
 
+# Only domains overlapping the assayed segment of each reference belong here.
+DOMAINS = {
+    "UniProtKB:Q9NWB1": [("RRM", 117, 193)],
+    "UniProtKB:P11940": [("RRM 1", 11, 89), ("RRM 2", 99, 175)],
+    "UniProtKB:P09012": [("RRM 1", 10, 89)],
+}
+
+
+def check_domains(folder: Path, example: dict) -> None:
+    """Recheck the annotations behind #362 without changing any saved assessment."""
+    accession = example["protein_reference"]["accession"]
+    identifier = accession.removeprefix("UniProtKB:")
+    filename = identifier + ".json"
+    inputs = snapshots(folder, {filename: example["source_sha256"][filename]})
+    entry = json.loads(inputs[filename], object_pairs_hook=unique_keys)
+    if entry["primaryAccession"] != identifier:
+        raise ValueError("Wrong UniProtKB entry for domain comparison")
+    first, last = example["assayed_protein"]["reference_span"]
+    observed = []
+    for feature in entry["features"]:
+        if feature["type"] != "Domain":
+            continue
+        location = feature["location"]
+        start, end = location["start"], location["end"]
+        if start["modifier"] != "EXACT" or end["modifier"] != "EXACT":
+            raise ValueError("Reassess uncertain UniProtKB domain coordinates")
+        left, right = start["value"], end["value"]
+        width([left, right])
+        if right > example["protein_reference"]["length"]:
+            raise ValueError("Domain exceeds the protein reference")
+        if left <= last and right >= first:
+            observed.append((feature["description"], left, right))
+    if sorted(observed) != sorted(DOMAINS[accession]):
+        raise ValueError("Reassess domains overlapping the aligned protein segment")
+
 
 def readers():
-    from scripts.adhoc import verify_u1a_example
-
     # Replay the full 2ERR check, including its RNAcompete negative control.
     return verify_partner_example.run, verify_pabpc1_example.run, verify_u1a_example.run
 
@@ -66,7 +102,7 @@ def identity(example: dict) -> tuple[str, str, str, str]:
 
 
 def run(directory: Path) -> int:
-    observed, expected = [], []
+    observed, expected, examples = [], [], []
     for (name, (version, revision, key)), replay in zip(STUDIES.items(), readers(), strict=True):
         folder = directory / name
         check_workspace(folder)
@@ -81,12 +117,15 @@ def run(directory: Path) -> int:
         if name == "partner226" and result["negative_control"]["pair_supported"] is not False:
             raise ValueError("RNAcompete preference cannot support a specific RNA partner")
         observed.append(identity(result["example"]))
+        examples.append((folder, result["example"]))
         expected.append(key)
     # Each identifier must be distinct for this pilot, even when the other three differ.
     if any(len(set(column)) != len(observed) for column in zip(*observed, strict=True)):
         raise ValueError("Repeated study, structure or protein accession")
     if observed != expected:
         raise ValueError("Replayed study does not match its pinned identity")
+    for folder, example in examples:
+        check_domains(folder, example)
     return len(observed)
 
 
