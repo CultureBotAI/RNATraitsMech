@@ -63,7 +63,7 @@ def article():
 
 
 @pytest.fixture
-def manuscript():
+def manuscript(monkeypatch):
     data = ET.fromstring(f"""<collection><source>BioC-API</source><document><id>3063405</id>
     <infon key="license">author_manuscript</infon><passage>
     <infon key="article-id_pmc">3063405</infon><infon key="article-id_pmid">21397187</infon>
@@ -80,6 +80,10 @@ def manuscript():
     <infon key="id">T1</infon><text>Test refinement</text></passage>
     <passage><infon key="section_type">TABLE</infon><infon key="type">table_footnote</infon>
     <infon key="id">T1</infon><text>Test note</text></passage></document></collection>""")
+    # Pin the unmodified synthetic statement before any negative-control edits.
+    model_text = data.findall("document/passage[infon='METHODS']/text")[1].text
+    sentence = " ".join(model_text.split()).partition(".")[0]
+    monkeypatch.setattr(checker, "MODEL_SENTENCE_SHA256", hashlib.sha256(sentence.encode()).hexdigest())
     heads = ["p38αNREa", "p38αNREb", "erk2NRE", "erk2NRE", "hbNRE1", "p38αNREa", "p38αNREb", "erk2NRE"]
     limits = ["50-2.5", "50-2.7", "50-2.4", "50-2.8", "50-2.6", "50-2.0", "50-2.0", "50-2.0"]
     table = ET.fromstring("""<table><thead><tr><th colspan="1"/><th colspan="5">PUM1-HD</th>
@@ -389,6 +393,15 @@ def test_search_model_must_cover_pum1(manuscript, replacement):
     assert manuscript.count(subject) == 1
     with pytest.raises(ValueError, match="model"):
         checker.check_manuscript(manuscript.replace(subject, replacement))
+
+
+def test_pum2_only_qualification_in_the_same_sentence(manuscript):
+    checker.check_manuscript(manuscript)
+    assert manuscript.count(b"with test coordinates") == 1
+    excluded = manuscript.replace(b"with test coordinates",
+                                  b"with another model for PUM1 and only for PUM2 with test coordinates")
+    with pytest.raises(ValueError, match="model"):
+        checker.check_manuscript(excluded)
 
 
 @pytest.mark.parametrize("duplicate", ["body", "xml"])

@@ -163,7 +163,7 @@ search model for 3Q0N. The checker records that dependency and counts
 the eight related deposits once.
 A preview and first write matched at 10,057 bytes. A repeat and the
 six-study replay preserved the file checksums and inodes. After [PR #378](https://github.com/CultureBotAI/RNATraitsMech/pull/378)
-review, all 610 focused tests passed, including checks for shifted
+review, all 611 focused tests passed, including checks for shifted
 table columns and a model attribution limited to the wrong protein. [Issue #377](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
 will screen a yeast protein.
 

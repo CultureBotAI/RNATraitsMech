@@ -32,7 +32,9 @@ The collection dates and space groups come from the two versioned
 archive files. The 3Q0N file reports 31,306 observed reflections.
 It records molecular replacement and leaves the starting model ID
 unknown. The authors name 1M8Y in *Crystallization and Structure
-Determination*. This distinction matters when deciding what to count
+Determination*. The checker verifies the complete model attribution
+sentence by digest after normalizing whitespace. This keeps any qualifier
+about which protein the model applies to. That matters when deciding what to count
 under [#373](https://github.com/CultureBotAI/RNATraitsMech/issues/373).
 
 The [series replay](PARTNER_SERIES.md) permits exactly this pair to

@@ -33,6 +33,8 @@ DIGESTS = {
     MANUSCRIPT: "f629c38cb0804be7c802e256736e1d4af9e57c00a56040a0aa99e24135b49ca0",
 }
 RNA_SHA256 = "a5048c4f0f4dcdac245cb104bfd93f5913888d764407e9960f1f48467c6c27f7"
+# Reviewed BioC Methods assignment up to the first period, with normalized whitespace.
+MODEL_SENTENCE_SHA256 = "3e6cf10204d1f217589d5118f308f2177fa1bc1395c6a378b90f38463e4ed246"
 PMID, DOI = "21397187", "10.1016/j.str.2010.12.019"
 TITLE = "Alternate modes of cognate RNA recognition by human PUMILIO proteins."
 POSITIONS = ("X-RAY CRYSTALLOGRAPHY IN COMPLEX WITH CONSENSUS MRNA", "FUNCTION", "RNA-BINDING", "DOMAIN")
@@ -106,6 +108,7 @@ def check_manuscript(data: bytes) -> None:
     assignments = [m.partition(".")[0] for m in methods if m.startswith(prefix)]
     if (not any("Diffraction data were collected" in m for m in methods)
             or len(assignments) != 1 or "PDB ID: 1M8Y) as a search model" not in assignments[0]
+            or hashlib.sha256(assignments[0].encode()).hexdigest() != MODEL_SENTENCE_SHA256
             or len(tables) != 1 or len(payloads) != 1 or not payloads[0]):
         raise ValueError("Recheck diffraction data, model reuse and Table 1")
     check_table(payloads[0])
