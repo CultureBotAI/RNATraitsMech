@@ -7,10 +7,11 @@ explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
-under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3). For the next
-[UniProtKB example](https://github.com/CultureBotAI/RNATraitsMech/issues/328),
-choose a different primary study, structure and protein accession. Keep
-[2ERR](PARTNER_EXAMPLE.md) as a separate check. Revisit the [RNAcentral type
+under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
+The [2ERR](PARTNER_EXAMPLE.md) and [1CVJ](PABPC1_EXAMPLE.md) checks each
+verified one private observation. For the [third example](https://github.com/CultureBotAI/RNATraitsMech/issues/359),
+choose a different primary study, structure and reviewed UniProtKB accession.
+Compare the evidence fields across all three. Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 
 **RMDB follow-up** — Keep [#87](https://github.com/CultureBotAI/RNATraitsMech/issues/87) open. Compare the [two preprint versions](RMDB_ATTRIBUTION.md#check-the-panel-labels) when available. Require a dated accession and revision or a correction that explains the duplicate label before changing attribution.
