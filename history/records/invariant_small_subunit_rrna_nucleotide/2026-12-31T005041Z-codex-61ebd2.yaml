@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: invariant_small_subunit_rrna_nucleotide
+  path: data/traits/invariant_small_subunit_rrna_nucleotide.yaml
+session:
+  id: 2026-12-31T005041Z-codex-61ebd2
+  timestamp: '2026-12-31T00:50:41Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/332
+events:
+- type: EDIT
+  outcome: changed
+  summary: Scoped the invariant position to a structure-based comparison and identified the study sample
+    in both excerpts.
+  details: Both excerpts identify the alignment context of PMID:35115361. Gaps or ambiguity leave identity
+    unresolved under this proposal. No claim extends to unsampled organisms. Validated the proposal on
+    M5 against the cached sources.

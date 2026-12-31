@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_z_turn
+  path: data/traits/rna_z_turn.yaml
+session:
+  id: 2026-12-31T005045Z-codex-ef48a5
+  timestamp: '2026-12-31T00:50:45Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/335
+events:
+- type: EDIT
+  outcome: changed
+  summary: Removed the sequence shorthand from the structural definition and recorded the open ontology
+    question.
+  details: SO searches for Z turn and Z_turn did not yield a verified descriptor. The tetraloop control
+    resolved SO:0001008. Leave the structural term open and retain the scope of PMID:27999116. Validated
+    the proposal on M5 against the cached sources.

@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_tetraloop
+  path: data/traits/rna_tetraloop.yaml
+session:
+  id: 2026-12-31T005044Z-codex-908bc0
+  timestamp: '2026-12-31T00:50:44Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/331
+events:
+- type: EDIT
+  outcome: changed
+  summary: Made the four-position counting convention explicit and restored the uninterrupted survey sentence
+    on the descriptor.
+  details: PMID:28673616 supplies the four-nucleotide hairpin definition. Count the internal contacts
+    illustrated in PMID:27999116 under the local convention. Validated the proposal on M5 against the
+    cached sources.

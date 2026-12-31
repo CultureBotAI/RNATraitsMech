@@ -1,6 +1,6 @@
 id: rnatraitsmech:fe4dca23-a01a-4fe9-a1db-b52106481617
 name: RNA Z-turn
-description: A four-nucleotide segment of an RNA hairpin loop that adopts the UNCG-type fold. In this conformation a backbone oxygen stacks against the fourth base of the segment. Identifying the turn requires structural evidence.
+description: A four-nucleotide turn in an RNA hairpin loop. In this conformation a backbone oxygen stacks against the fourth base of the turn. Identifying the turn requires structural evidence because the sequence alone can fit different folds.
 description_evidence:
   - reference: PMID:27999116
     reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
@@ -17,6 +17,14 @@ description_evidence:
 status: PROPOSED
 trait_axis: STRUCTURE
 trait_category: STRUCT_TERTIARY
+discussions:
+  - discussion_id: z-turn-structural-descriptor
+    kind: CURATION_TODO
+    status: OPEN
+    prompt: Which ontology term captures the three-dimensional Z-turn in an RNA hairpin?
+    rationale: A tetraloop term describes loop length. A Z-turn can also occur within a longer loop, and a sequence pattern cannot identify its fold.
+    posed_by: codex
+    posed_date: '2026-12-31'
 creation_date: '2026-12-25'
 updated_date: '2026-12-31'
 curation_history:
@@ -50,3 +58,9 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Located the contact at the fourth base of the turn after checking Figure 3B in PMID:27999116.
+  - timestamp: '2026-12-31T00:49:31+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Removed the sequence shorthand from the structural definition and recorded the open ontology question.

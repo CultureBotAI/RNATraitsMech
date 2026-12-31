@@ -6,7 +6,7 @@ to follow work across pull requests. The [source survey](../research/rna-trait-s
 explains the priorities. Update the log below at each checkpoint. Keep
 earlier results when a source changes.
 
-**Next steps** — Review the [seven proposed definitions](../docs/ROADMAP.md#questions-for-the-curator)
+**Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3). For the next
 [UniProtKB example](https://github.com/CultureBotAI/RNATraitsMech/issues/328),
 choose a different primary study, structure and protein accession. Keep
@@ -22,6 +22,27 @@ Keep [bpRNA citation fields](BPRNA_CITATION.md) unresolved under [#124](https://
 Keep [oRNAment V1 site mapping](ORNAMENT_ORIGINS.md) on hold under [#112](https://github.com/CultureBotAI/RNATraitsMech/issues/112).
 Keep pilot results private under the [release review](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
 Review the proposed UNCG class before adding more Rfam motifs.
+
+## Questions for the curator
+
+These are proposed membership rules. Check each against the linked record
+and decide whether the observations support that scope. Sequence patterns
+use the usual 5′ to 3′ reading order. A repeated quotation from the same
+article supplies one study, even when it supports multiple fields.
+
+| Record | Decision and evidence to inspect |
+|---|---|
+| [RNA tetraloop](../data/traits/rna_tetraloop.yaml) | Count all four positions inside the closing pair? [Figures 1A and 1C](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F1) illustrate why internal contacts matter for the distinction from SO:0001008. |
+| [GNRA](../data/traits/gnra_tetraloop.yaml) | Do the four loop positions and the GNRA pattern suffice when the observed turn varies? Compare the base choices in PMID:12592009 with the structural survey in PMID:28673616. |
+| [UNCG](../data/traits/uncg_tetraloop.yaml) | Should sequence in the loop suffice without a Z-turn observation? The [Rfam 15.2 table and hashes](RFAM_MOTIFS.md) document discovery of RM00029. The model supplies no evidence for a particular fold. |
+| [RNA Z-turn](../data/traits/rna_z_turn.yaml) | Include turns embedded in longer hairpins? Check [Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F3) and the open structural descriptor question. |
+| [AAUAAA](../data/traits/aauaaa_hexamer.yaml) | Keep an exact sequence criterion? The cited observations concern mRNAs. Establishing a processing role would require separate evidence. |
+| [RNase P](../data/traits/rna_catalyzed_ribonuclease_p_activity.yaml) | Require both RNA-alone catalysis and correct cleavage? Read the [assay limits](GO_ACTIVITY.md) alongside PMID:12756331. |
+| [Invariant SSU rRNA nucleotide](../data/traits/invariant_small_subunit_rrna_nucleotide.yaml) | Is complete identity in a specified comparison the right scope? A new alignment needs its own assessment. |
+
+[Issue #336](https://github.com/CultureBotAI/RNATraitsMech/issues/336) tracks evidence categories,
+discovery provenance and mapping choices. Keep biological acceptance separate
+from the [release decision](SOURCE_RIGHTS.md).
 
 ## Priorities in queue order
 
@@ -83,7 +104,7 @@ Review the proposed UNCG class before adding more Rfam motifs.
 | 2026-12-30 | [Equality comparisons #298](https://github.com/CultureBotAI/RNATraitsMech/issues/298) | All 214 files from the [#296 deployment](https://github.com/CultureBotAI/RNATraitsMech/actions/runs/52723148517) matched the live site. Synthetic [inspection tests](SOURCE_RIGHTS.md#citation-only-pages-inspection) cover `==` and `!=` in HTML and search, including complete titles and repeated excerpts. | Repeat the deployment comparison under #4. Track mixed encodings under #299. |
 | 2026-12-30 | [Title positions #304](https://github.com/CultureBotAI/RNATraitsMech/issues/304) and [#318](https://github.com/CultureBotAI/RNATraitsMech/issues/318) | Checked the [#301 archive](https://github.com/CultureBotAI/RNATraitsMech/actions/runs/52828236082). All 217 files from the subsequent [seven-record deployment](https://github.com/CultureBotAI/RNATraitsMech/actions/runs/52828295595) matched the live site. [Synthetic examples](SOURCE_RIGHTS.md#citation-only-pages-inspection) distinguish the same title characters from separate occurrences. | Repeat the comparison after merge under #4. Keep exports and quotation-bearing pages on hold. |
 | 2026-12-30 | [Attribution #321](https://github.com/CultureBotAI/RNATraitsMech/issues/321) | [PR #324](https://github.com/CultureBotAI/RNATraitsMech/pull/324) added the SO and GO credits. All 217 live files matched the [deployment](https://github.com/CultureBotAI/RNATraitsMech/actions/runs/52850407279). | Repeat the [citation-only inspection](SOURCE_RIGHTS.md#citation-only-pages-inspection) after changes under [#4](https://github.com/CultureBotAI/RNATraitsMech/issues/4). |
-| 2026-12-31 | [Class review #3](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | At [0e7cf07](https://github.com/CultureBotAI/RNATraitsMech/commit/0e7cf07d11a81e0d5f7f6b2460c69caf26cbcbde), `just validate` checked all 23 excerpts from 11 papers across seven proposals. The [review questions](../docs/ROADMAP.md#questions-for-the-curator) distinguish membership from the limits of each observation. | Human review remains open. A synthetic mapping tested SSSOM round trips. A claim about an actual mapping needs its own evidence. |
+| 2026-12-31 | [Class review #3](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | At [0e7cf07](https://github.com/CultureBotAI/RNATraitsMech/commit/0e7cf07d11a81e0d5f7f6b2460c69caf26cbcbde), `just validate` checked all 23 excerpts from 11 papers across seven proposals. The [review questions](#questions-for-the-curator) distinguish membership from the limits of each observation. | Human review remains open. A synthetic mapping tested SSSOM round trips. A claim about an actual mapping needs its own evidence. |
 
 For each new row, link the issue, source version, procedure and validation
 results. Name the next decision. A procedure becomes active on merge.

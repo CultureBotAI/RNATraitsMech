@@ -1,19 +1,19 @@
 id: rnatraitsmech:0658e7f8-c23d-4cf4-961e-cb9e384c11c7
 name: AAUAAA hexamer
-description: An RNA segment matches this motif when its six consecutive nucleotides read AAUAAA from 5′ to 3′. A change at any position gives a different hexamer.
+description: An RNA segment with the exact six-base sequence AAUAAA.
 description_evidence:
   - reference: PMID:822353
     reference_title: 3' non-coding region sequences in eukaryotic messenger RNA.
     supports: SUPPORT
     evidence_source: OTHER
     snippet: The sequence A-A-U-A-A-A is present in six different purified messenger RNA molecules
-    explanation: Proudfoot and Brownlee found the same ordered bases in several mRNAs. Their observation supports recurrence without making a transcript or a position part of the definition.
+    explanation: The same ordered bases occurred in six purified mRNAs. This observation supports recurrence in the sampled molecules.
   - reference: PMID:19032167
     reference_title: Identification and characterization of polyadenylation signal (PAS) variants in human genomic sequences based on modified EST clustering.
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
     snippet: AAUAAA hexamer and its 11 single-nucleotide variants
-    explanation: Kamasawa and Horiuchi distinguish AAUAAA from hexamers with a single substitution.
+    explanation: The study compared AAUAAA with selected variants. Only the exact hexamer meets this proposal’s sequence criterion.
 status: PROPOSED
 trait_axis: SEQUENCE
 trait_category: SEQ_MOTIF
@@ -26,12 +26,12 @@ sequence_features:
       label: nucleotide_motif
     notes: The SO search for nucleotide_motif narrowed sequence_motif to nucleotide patterns. This trait requires only the exact AAUAAA sequence. RNA_motif requires activity in RNA, and polyA_signal_sequence requires a role in cleavage and polyadenylation. A sequence match alone establishes neither.
     evidence:
-      - reference: PMID:19032167
-        reference_title: Identification and characterization of polyadenylation signal (PAS) variants in human genomic sequences based on modified EST clustering.
+      - reference: PMID:822353
+        reference_title: 3' non-coding region sequences in eukaryotic messenger RNA.
         supports: SUPPORT
-        evidence_source: COMPUTATIONAL
-        snippet: The most canonical AAUAAA hexamer and its 11 single-nucleotide variants
-        explanation: The authors distinguish the exact six-base motif from its variants. The motif alone does not establish a role in RNA processing.
+        evidence_source: OTHER
+        snippet: The sequence A-A-U-A-A-A is present in six different purified messenger RNA molecules
+        explanation: The same six bases recur in the purified mRNAs. Whether a particular match acts as a signal is a separate question.
 creation_date: '2026-12-30'
 updated_date: '2026-12-31'
 curation_history:
@@ -83,3 +83,15 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Focused the interpretation of PMID:19032167 on the distinction between AAUAAA and its variants.
+  - timestamp: '2026-12-31T00:48:07+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:822353 to sequence_features[0].
+  - timestamp: '2026-12-31T00:49:31+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Kept the exact hexamer as a local sequence criterion and attached the observed mRNA sequence to its descriptor.

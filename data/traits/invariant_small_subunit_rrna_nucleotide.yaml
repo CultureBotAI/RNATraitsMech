@@ -1,13 +1,13 @@
 id: rnatraitsmech:1e21ef5f-54db-4c27-abd5-2af59aba061c
 name: Invariant small-subunit rRNA nucleotide
-description: A position in small-subunit rRNA is invariant when the same nucleotide occupies the corresponding position in every species in a specified alignment spanning multiple lineages. The claim applies to the species compared.
+description: A position in a specified structure-based alignment of small-subunit rRNAs is invariant when every sampled species across the compared lineages has the same identified nucleotide there. A gap or an ambiguous base leaves complete identity unconfirmed. The result applies only to that alignment.
 description_evidence:
   - reference: PMID:35115361
     reference_title: The universally conserved nucleotides of the small subunit ribosomal RNAs.
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
-    snippet: entire phylogenetic spectrum ... 140 that are absolutely invariant among the 1961 species in our alignment
-    explanation: Noller, Donohue and Gutell reported 140 positions with no variation in their cross-lineage comparison. The sample defines the scope of the result. A different alignment requires a fresh comparison.
+    snippet: small-subunit rRNA has ∼1500 nt, of which we identify 140 that are absolutely invariant among the 1961 species in our alignment.
+    explanation: The authors found complete identity at 140 nucleotide positions among the species they compared.
 status: PROPOSED
 trait_axis: EVOLUTION
 trait_category: EVO_CONSERVATION
@@ -24,10 +24,10 @@ sequence_features:
         reference_title: The universally conserved nucleotides of the small subunit ribosomal RNAs.
         supports: SUPPORT
         evidence_source: COMPUTATIONAL
-        snippet: structure-based alignments of sequences of the small-subunit rRNAs ... absolutely invariant
-        explanation: The alignment places corresponding bases in the same column. The SO descriptor covers the conserved sequence, while this trait requires identity at a single position.
+        snippet: structure-based alignments of sequences of the small-subunit rRNAs ... we identify 140 that are absolutely invariant among the 1961 species in our alignment.
+        explanation: The comparison identifies invariant nucleotides in aligned small-subunit rRNAs. Each result belongs to the alignment used.
 creation_date: '2026-12-30'
-updated_date: '2026-12-30'
+updated_date: '2026-12-31'
 curation_history:
   - timestamp: '2026-12-30T09:42:17+00:00'
     curator: codex
@@ -59,3 +59,21 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Proposed the comparative definition after validating the draft. Restricted invariance to the sampled alignment and left individual sites and functions unassigned.
+  - timestamp: '2026-12-31T00:47:48+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:35115361 to description.
+  - timestamp: '2026-12-31T00:47:50+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:35115361 to sequence_features[0].
+  - timestamp: '2026-12-31T00:48:58+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Scoped the invariant position to a structure-based comparison and identified the study sample in both excerpts.

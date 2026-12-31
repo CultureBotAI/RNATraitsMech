@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: record
+  slug: aauaaa_hexamer
+  path: data/traits/aauaaa_hexamer.yaml
+session:
+  id: 2026-12-31T005038Z-codex-e1b463
+  timestamp: '2026-12-31T00:50:38Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/334
+events:
+- type: EDIT
+  outcome: changed
+  summary: Kept the exact hexamer as a local sequence criterion and attached the observed mRNA sequence
+    to its descriptor.
+  details: PMID:822353 documents the RNA sequence directly. PMID:19032167 compares a selected subset of
+    variants. Neither establishes processing at an arbitrary match. Validated the proposal on M5 against
+    the cached sources.

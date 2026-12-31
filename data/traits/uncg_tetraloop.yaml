@@ -1,6 +1,6 @@
 id: rnatraitsmech:8e8add65-311f-4ad5-9a32-8e19150bcdd0
 name: UNCG tetraloop
-description: An RNA hairpin with a four-nucleotide loop matching UNCG. N can be A, C, G or U. The sequence alone leaves the three-dimensional fold unresolved.
+description: An RNA hairpin whose four loop positions match UNCG. Count all four positions between the closing stem bases even if loop residues hydrogen bond to one another. N can be A, C, G or U. The sequence alone leaves the three-dimensional fold unresolved.
 description_evidence:
   - reference: PMID:24079463
     reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
@@ -18,8 +18,8 @@ description_evidence:
     reference_title: 'Revisiting GNRA and UNCG folds: U-turns versus Z-turns in RNA hairpin loops.'
     supports: SUPPORT
     evidence_source: STRUCTURAL_ANALYSIS
-    snippet: refrain from using sequences to distinguish between loop conformations
-    explanation: The authors distinguish a sequence pattern from an observed turn. Assigning a U-turn or a Z-turn requires structural evidence.
+    snippet: some structured tetranucleotide sequences starting with G or U can adopt either of these folds. ... We thereby propose to refrain from using sequences to distinguish between loop conformations.
+    explanation: The authors observed more than one fold for some four-base sequences. A UNCG match leaves the turn unresolved.
 status: PROPOSED
 trait_axis: SEQUENCE_STRUCTURE
 trait_category: MIXED_MOTIF
@@ -29,22 +29,22 @@ sequence_features:
       id: SO:0001008
       label: tetraloop
     notes: >-
-      A UNCG match alone establishes neither a U-turn nor a Z-turn. We count all four loop positions even when the first and fourth residues form a U•G pair (PMID:27999116, Fig. 1).
-      SO:0001008 describes four loop nucleotides without hydrogen bonds. We use it as a related feature and leave exact and hierarchical mappings unset in both directions.
+      SO:0001008 specifies four loop nucleotides without hydrogen bonds and places no UNCG restriction on the sequence.
+      Our counting rule allows internal contacts and requires the UNCG pattern. Use the term as a related feature only.
     evidence:
       - reference: PMID:24079463
         reference_title: Investigating the thermodynamics of UNCG tetraloops using infrared spectroscopy.
         supports: SUPPORT
         evidence_source: IN_VITRO
         snippet: UNCG class of RNA hairpin tetraloops (N = U, A, C, or G)
-        explanation: The study defines the UNCG sequence in a hairpin. SO:0001008 is a related descriptor because this proposal allows hydrogen bonds within the loop.
+        explanation: The cited definition gives all four alternatives at the second position of the UNCG hairpin loop.
 datasets:
   - accession: RM00029
     title: UNCG tetraloop
     url: https://rfam.org/motif/RM00029
-    description: The Rfam 15.2 motif table supplied this candidate. The model accession identifies the source, without asserting an exact mapping or any observed occurrences.
+    description: The Rfam 15.2 motif table supplied this candidate. RM00029 identifies the discovery model in that release. The accession carries no mapping or occurrence claim.
 creation_date: '2026-12-26'
-updated_date: '2026-12-30'
+updated_date: '2026-12-31'
 curation_history:
   - timestamp: '2026-12-26T09:32:16+00:00'
     curator: codex
@@ -94,3 +94,15 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Moved the turn warning from the SO feature to the definition evidence. Left exact and hierarchical mappings unset.
+  - timestamp: '2026-12-31T00:47:57+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:27999116 to description.
+  - timestamp: '2026-12-31T00:49:31+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Clarified the loop boundary and SO scope, restored context for the fold evidence and recorded the discovery role of the Rfam model.
