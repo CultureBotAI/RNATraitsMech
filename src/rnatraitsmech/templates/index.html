@@ -5,26 +5,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore RNA sequence patterns, structures and their supporting publications in RNATraitsMech.">
-<title>{{ 'RNATraitsMech · RNA trait catalogue' if home else site.title }}</title>
+{% set title = 'RNATraitsMech · RNA trait catalogue' if home else site.title -%}
+{% set summary = 'Explore RNA sequence patterns, structures and their supporting publications in RNATraitsMech.' -%}
+<meta name="description" content="{{ summary }}">
+<title>{{ title }}</title>
 {% if home %}
-<link rel="canonical" href="https://culturebotai.github.io/RNATraitsMech/">
+{% set landing = 'https://culturebotai.github.io/RNATraitsMech/' -%}
+<link rel="canonical" href="{{ landing }}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://culturebotai.github.io/RNATraitsMech/">
-<meta property="og:title" content="RNATraitsMech · RNA trait catalogue">
-<meta property="og:description" content="Explore RNA sequence patterns, structures and their supporting publications in RNATraitsMech.">
+<meta property="og:url" content="{{ landing }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ summary }}">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  "name": "RNATraitsMech · RNA trait catalogue",
-  "url": "https://culturebotai.github.io/RNATraitsMech/",
-  "description": "Explore RNA sequence patterns, structures and their supporting publications in RNATraitsMech.",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "RNATraitsMech",
-    "url": "https://culturebotai.github.io/RNATraitsMech/"
-  }
+  "name": {{ title|tojson }},
+  "url": {{ landing|tojson }},
+  "description": {{ summary|tojson }},
+  "isPartOf": {"@type": "WebSite", "name": "RNATraitsMech", "url": {{ landing|tojson }}}
 }
 </script>
 {% endif %}

@@ -1,5 +1,6 @@
 """Release checks for the Pages catalogue, its evidence boundary and the shared facets."""
 
+import json
 from copy import deepcopy
 from pathlib import Path
 
@@ -7,6 +8,24 @@ import pytest
 
 from rnatraitsmech import docs, render
 from rnatraitsmech.paths import PACKAGE_DIR, PAGES_DIR
+
+
+def test_only_home_claims_the_public_root():
+    pages = render.build(public=True)
+    home = pages[PAGES_DIR / "home.html"]
+    catalogue = pages[PAGES_DIR / "index.html"]
+    url = "https://culturebotai.github.io/RNATraitsMech/"
+    assert home.count('rel="canonical"') == 1
+    assert f'<link rel="canonical" href="{url}">' in home
+    assert f'<meta property="og:url" content="{url}">' in home
+    data = json.loads(home.split('<script type="application/ld+json">', 1)[1].split('</script>', 1)[0])
+    assert data["@type"] == "CollectionPage" and data["url"] == url
+    assert f'<title>{data["name"]}</title>' in home
+    assert f'<meta property="og:title" content="{data["name"]}">' in home
+    assert f'<meta name="description" content="{data["description"]}">' in home
+    assert f'<meta property="og:description" content="{data["description"]}">' in home
+    assert f'rel="canonical" href="{url}"' not in catalogue
+    assert f'property="og:url" content="{url}"' not in catalogue
 
 
 def test_public_citations_keep_credit_without_source_text_or_review_notes(monkeypatch):
