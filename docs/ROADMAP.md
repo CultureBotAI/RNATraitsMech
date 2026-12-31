@@ -8,10 +8,30 @@ tracks the procedures tested so far and the next sources to check.
 
 | Priority | Decision | What would settle it |
 |---|---|---|
-| First | [Review the trait boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | A person evaluates each definition, the scope of its evidence and the ontology binding. Next, test sequence-only, activity and comparative traits before expanding the categories. |
-| First | [Prepare fleet enrollment](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | The [shared files](XMECH.md) are installed, and [CLAW pull request 1529](https://github.com/CultureBotAI/culturebotai-claw/pull/1529) admits the project for those files only. Each further capability needs its own decision. |
+| First | [Review the trait boundaries](https://github.com/CultureBotAI/RNATraitsMech/issues/3) | A person checks the [seven proposals](#questions-for-the-curator) against their evidence. These include sequence-only, catalytic and comparative examples. |
+| Next | [Validate a second RNA–protein pair](https://github.com/CultureBotAI/RNATraitsMech/issues/328) | Check a different primary study, structure and UniProt accession. Reject mismatched chains and evidence of preference alone. Verify that a repeat run preserves one private observation. |
+| In parallel | [Check a ProteinTraitsMech link](https://github.com/CultureBotAI/RNATraitsMech/issues/1) | [CLAW pull request 1529](https://github.com/CultureBotAI/culturebotai-claw/pull/1529) enabled [shared files](XMECH.md). Require a verified target revision and evidence of the relationship before exporting a link. |
 | Before ingestion | [Model a release-specific occurrence](https://github.com/CultureBotAI/RNATraitsMech/issues/2) | Private checks now separate sequence identity, family intervals, structural observations and measurements. A single-record replay does not qualify a source for bulk ingestion. Review each new source and coordinate system before expanding. |
 | Before release | [Review rights and supplementary evidence](https://github.com/CultureBotAI/RNATraitsMech/issues/4) | Run the [release checks](https://github.com/CultureBotAI/RNATraitsMech/blob/main/curation/SOURCE_RIGHTS.md) at the candidate commit. The synthetic cell check leaves real assets subject to catalog review. Decide which outputs have clearance. |
+
+## Questions for the curator
+
+Read the [record evidence](https://github.com/CultureBotAI/RNATraitsMech/tree/main/data/traits)
+alongside the [membership rules](DOMAIN.md). Only a named human reviewer
+can accept a proposal under the [curation policy](CURATION.md#status).
+
+| Proposal | What should qualify? |
+|---|---|
+| RNA tetraloop | Does counting four loop residues regardless of internal hydrogen bonds justify keeping SO:0001008 as a related descriptor only? |
+| GNRA tetraloop | Do the loop boundaries and base choices establish membership even when the observed fold differs from a U-turn? |
+| UNCG tetraloop | Does the pattern in a four-residue loop suffice when the turn is unknown? RM00029 records how the candidate was found. |
+| RNA Z-turn | Should the class include a four-residue turn inside a longer hairpin loop, as in [Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC5311481/#DASCENZORNA059097F3)? |
+| AAUAAA hexamer | Does an exact sequence match qualify without evidence of RNA processing? |
+| RNA-catalyzed ribonuclease P activity | Does the cited assay show correct leader removal by RNA alone under at least one tested condition? |
+| Invariant small-subunit rRNA nucleotide | Does the alignment establish identity across all sampled species at one homologous position? |
+
+Use the decisions to guide expansion toward 25 proposed traits and ten
+independent RNA–protein examples. Each example needs its own evidence.
 
 ## What stays compatible today
 
