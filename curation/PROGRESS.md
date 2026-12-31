@@ -86,8 +86,9 @@ Each proposed class needs its own scientific review.
 
 [Issue #328](https://github.com/CultureBotAI/RNATraitsMech/issues/328) checked
 [1CVJ revision 2.0 and P11940 release 2026_04](PABPC1_EXAMPLE.md).
-Eight assemblies count once. Both examples reproduced on M5 and 242
-focused tests passed. Select a third independent study before scaling.
+Eight assemblies count once. After [PR #347](https://github.com/CultureBotAI/RNATraitsMech/pull/347)
+review, both examples reproduced on M5 and 256 focused tests passed.
+Select a third independent study before scaling.
 
 ## Before scaling
 

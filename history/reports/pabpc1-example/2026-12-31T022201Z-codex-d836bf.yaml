@@ -1,0 +1,33 @@
+history_version: 1
+target:
+  kind: report
+  slug: pabpc1-example
+  path: curation/PABPC1_EXAMPLE.md
+session:
+  id: 2026-12-31T022201Z-codex-d836bf
+  timestamp: '2026-12-31T02:22:01Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/328
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/349
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/350
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/351
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/352
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/353
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/354
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/355
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/347
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Reconcile unobserved atoms and verify all 1CVJ assembly members after review.
+  details: Compared the release header and JSON digest, checked the abstract format, verified finite Cartesian
+    values and separated missing residues, zero occupancy and unobserved atoms. Preserved the prior private
+    result. Tested real gzip and mmCIF parsing with synthetic data. The CLI reports only a size and checksum
+    for the private observation.

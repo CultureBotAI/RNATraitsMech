@@ -28,16 +28,23 @@ DIGESTS = {
     PDB: "b03cd05ba12a194bfab9bb52db161e29152b53d491938f2b18b3acea229a0d3c",
     ARTICLE: "2dbed4c06a5395680412745c430362b60bf5e8cb06edbb3e0cfec0375ba730ad",
 }
+# Selected response line including its original CRLF followed by the exact JSON.
+RELEASE_LINE = b"x-uniprot-release: 2026_04\r\n"
+RELEASE_AND_BODY = "a64e5ff69d7bc097374664c50dc74c833dab85e10640852b4d4247627882c739"
+RNA_MONOMER = "A"
 PMID, DOI = "10499800", "10.1016/s0092-8674(00)81517-2"
 TITLE = "Recognition of polyadenylate RNA by the poly(A)-binding protein."
 RNA_LABELS, RNA_AUTHORS = "ABCDEFGH", "MNOPQRST"
 PROTEIN_LABELS, PROTEIN_AUTHORS = "IJKLMNOP", "ABCDEFGH"
+AMP_LABELS = "UQRVSWTX"
+WATER_LABELS = ("DA", "Y,EA", "Z,FA", "AA,GA", "BA,HA", "IA", "JA", "CA,KA")
 
 
 def check_article(data: bytes) -> None:
     start, header, body = data.decode().split("---", 2)
     meta = yaml.safe_load(header)
-    if (start or meta["reference_id"] != "PMID:" + PMID or meta["doi"].lower() != DOI
+    if (start or meta["extractor_version"] != 1
+            or meta["reference_id"] != "PMID:" + PMID or meta["doi"].lower() != DOI
             or meta["title"] != TITLE or meta["content_type"] != "abstract_only"):
         raise ValueError("Recheck the primary abstract")
     content = body.partition("## Content\n")[2]
@@ -105,8 +112,10 @@ def polymers(cif: dict, sequence: str) -> tuple[str, str]:
         if target != "?" or seq != "".join(canonical.split()):
             raise ValueError("Reassess the target and modifications")
         sequences.append((entity, kind, authors, seq))
-    if sequences != [("1", "polyribonucleotide", ",".join(RNA_AUTHORS), "A" * 11),
-                     ("2", "polypeptide(L)", ",".join(PROTEIN_AUTHORS), sequence[:190])]:
+    if (len(sequences) != 2
+            or sequences[0][:3] != ("1", "polyribonucleotide", ",".join(RNA_AUTHORS))
+            or len(sequences[0][3]) != 11 or set(sequences[0][3]) != {RNA_MONOMER}
+            or sequences[1] != ("2", "polypeptide(L)", ",".join(PROTEIN_AUTHORS), sequence[:190])):
         raise ValueError("Recheck the deposited RNA and P11940 residues 1–190")
     alignments = []
     for ref, authors, accession, end in (
@@ -142,35 +151,49 @@ def coverage(cif: dict, rna: str, protein: str) -> dict:
         for label, author in zip(labels, authors, strict=True):
             chains[label] = (entity, author, dict(enumerate(names, 1)))
     expect(cif, "entity_poly_seq", "entity_id num mon_id", residues)
-    asym = list(rows(cif, "struct_asym", "id entity_id"))
-    if (len(dict(asym)) != len(asym)
-            or {k: v for k, v in asym if v in ("1", "2")} != {k: v[0] for k, v in chains.items()}):
-        raise ValueError("Recheck polymer label chains")
-    entity_ids = dict(asym)
+    entity_ids = {label: chain[0] for label, chain in chains.items()}
+    entity_ids.update(dict.fromkeys(AMP_LABELS, "3"))
+    entity_ids.update(dict.fromkeys(",".join(WATER_LABELS).split(","), "4"))
+    expect(cif, "struct_asym", "id entity_id", entity_ids.items())
+    expect(cif, "pdbx_entity_nonpoly", "entity_id comp_id", [("3", "AMP"), ("4", "HOH")])
     sites = rows(cif, "atom_site", "pdbx_PDB_model_num label_entity_id label_asym_id auth_asym_id "
                  "label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id "
-                 "label_atom_id auth_atom_id occupancy")
+                 "label_atom_id auth_atom_id occupancy group_PDB label_alt_id Cartn_x Cartn_y Cartn_z")
     present = {label: set() for label in chains}
     positive = {label: set() for label in chains}
     zero = {label: set() for label in chains}
-    zero_atoms = []
-    for model, entity, label, author, pos, number, ins, mon, comp, atom, name, occupancy in sites:
+    modeled, zero_atoms, nonpoly = set(), set(), set()
+    for site in sites:
+        (model, entity, label, author, pos, number, ins, mon, comp, atom, name,
+         occupancy, group, alt, *xyz) = site
         if model != "1" or entity_ids.get(label) != entity:
             raise ValueError("Recheck model and atom entity")
         if entity in ("3", "4"):
+            if group != "HETATM" or mon != comp or mon != {"3": "AMP", "4": "HOH"}[entity]:
+                raise ValueError("Recheck nonpolymer identity")
+            nonpoly.add(label)
             continue
+        if group != "ATOM" or alt != "." or not all(math.isfinite(float(v)) for v in xyz):
+            raise ValueError("Recheck atom type, alternate sites and coordinates")
         _, strand, names = chains[label]
         index, value = int(pos), float(occupancy)
         if (author != strand or pos != number or ins != "?" or mon != comp or names.get(index) != mon
                 or atom != name or not math.isfinite(value) or not 0 <= value <= 1):
             raise ValueError("Recheck residue coordinates and occupancy")
+        key = (label, index, atom)
+        if key in modeled:
+            raise ValueError("Duplicate polymer atom")
+        modeled.add(key)
         present[label].add(index)
         if value > 0:
             positive[label].add(index)
         else:
             zero[label].add(index)
-            zero_atoms.append(("1", "Y", "0", strand, mon, pos, "?", label, mon, pos, name, atom))
+            zero_atoms.add(key)
+    if nonpoly != entity_ids.keys() - chains.keys():
+        raise ValueError("Recheck nonpolymer labels")
 
+    partial = atom_exceptions(cif, chains, positive, modeled, zero_atoms)
     scheme, missing, result = [], [], {}
     for label, (entity, author, names) in chains.items():
         if not positive[label]:
@@ -179,8 +202,9 @@ def coverage(cif: dict, rna: str, protein: str) -> dict:
             pos = str(i)
             auth = (pos, mon, mon) if i in present[label] else ("?", "?", "?")
             scheme.append((label, entity, pos, mon, pos, *auth, author, "."))
-            if i not in present[label]:
-                missing.append(("1", "Y", "1", author, mon, pos, "?", label, mon, pos))
+            if i not in positive[label]:
+                flag = "0" if i in present[label] else "1"
+                missing.append(("1", "Y", flag, author, mon, pos, "?", label, mon, pos))
         result[label] = {
             "label_chain": label, "author_chain": author,
             "with_coordinates": ranges(present[label]),
@@ -188,17 +212,44 @@ def coverage(cif: dict, rna: str, protein: str) -> dict:
             "mixed_occupancy": ranges(zero[label] & positive[label]),
             "zero_only": ranges(present[label] - positive[label]),
             "missing": ranges(names.keys() - present[label]),
+            "with_unobserved_atoms": ranges(partial[label]),
         }
     expect(cif, "pdbx_poly_seq_scheme", "asym_id entity_id seq_id mon_id pdb_seq_num auth_seq_num "
            "pdb_mon_id auth_mon_id pdb_strand_id pdb_ins_code", scheme)
-    fields = ("PDB_model_num polymer_flag occupancy_flag auth_asym_id auth_comp_id auth_seq_id "
-              "PDB_ins_code label_asym_id label_comp_id label_seq_id")
-    expect(cif, "pdbx_unobs_or_zero_occ_residues", fields, missing)
-    exceptions = rows(cif, "pdbx_unobs_or_zero_occ_atoms", fields + " auth_atom_id label_atom_id")
-    # The separate AMP ligands also have zero-occupancy atoms.
-    if sorted(row for row in exceptions if row[1:3] == ("Y", "0")) != sorted(zero_atoms):
-        raise ValueError("Recheck zero-occupancy atom annotations")
+    expect(cif, "pdbx_unobs_or_zero_occ_residues", EXCEPTION_FIELDS, missing)
     return result
+
+
+EXCEPTION_FIELDS = ("PDB_model_num polymer_flag occupancy_flag auth_asym_id auth_comp_id auth_seq_id "
+                    "PDB_ins_code label_asym_id label_comp_id label_seq_id")
+
+
+def atom_exceptions(cif, chains, positive, modeled, zero_atoms):
+    """Reconcile individual atoms only in residues with some positive occupancy."""
+    exceptions = rows(cif, "pdbx_unobs_or_zero_occ_atoms", EXCEPTION_FIELDS + " auth_atom_id label_atom_id")
+    partial = {label: set() for label in chains}
+    seen, annotated_zero = set(), set()
+    for model, polymer, flag, author, comp, number, ins, label, mon, pos, name, atom in exceptions:
+        if label not in chains and polymer == "N":
+            continue
+        _, strand, names = chains[label]
+        index = int(pos)
+        key = (label, index, atom)
+        if (model != "1" or polymer != "Y" or flag not in ("0", "1") or ins != "?" or author != strand
+                or number != pos or names.get(index) != mon or comp != mon or atom != name or key in seen
+                or index not in positive[label]):
+            raise ValueError("Recheck polymer atom exception")
+        seen.add(key)
+        if flag == "0":
+            annotated_zero.add(key)
+        elif key in modeled:
+            raise ValueError("Unobserved atom has coordinates")
+        else:
+            partial[label].add(index)
+    # Whole zero-only residues are accounted for by the residue table instead.
+    if annotated_zero != {key for key in zero_atoms if key[1] in positive[key[0]]}:
+        raise ValueError("Recheck zero-occupancy atom annotations")
+    return partial
 
 
 def assemblies(cif: dict, chains: dict) -> list[dict]:
@@ -206,12 +257,13 @@ def assemblies(cif: dict, chains: dict) -> list[dict]:
     expect(cif, "pdbx_struct_assembly", "id details oligomeric_count",
            [(str(i), "author_defined_assembly", "2") for i in range(1, 9)])
     groups = rows(cif, "pdbx_struct_assembly_gen", "assembly_id oper_expression asym_id_list")
-    pairs = zip(RNA_LABELS, PROTEIN_LABELS, strict=True)
+    # Nonpolymer labels are assembly-specific even where author IDs overlap.
+    pairs = zip(RNA_LABELS, PROTEIN_LABELS, AMP_LABELS, WATER_LABELS, strict=True)
     result = []
     paired = zip(pairs, sorted(groups), strict=True)
-    for i, ((rna, protein), (key, operation, members)) in enumerate(paired, 1):
-        polymers = sorted(label for label in members.split(",") if label in chains)
-        if key != str(i) or operation != "1" or polymers != [rna, protein]:
+    for i, ((rna, protein, ligand, water), (key, operation, members)) in enumerate(paired, 1):
+        labels = [rna, protein, ligand, *water.split(",")]
+        if key != str(i) or operation != "1" or sorted(members.split(",")) != sorted(labels):
             raise ValueError("Recheck the partners in each assembly")
         result.append({"assembly": key, "rna": chains[rna], "protein": chains[protein]})
     return result
@@ -226,11 +278,15 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         inputs[name] = path.read_bytes()
         if hashlib.sha256(inputs[name]).hexdigest() != expected:
             raise ValueError(f"Check SHA-256 of {name}")
+    if hashlib.sha256(RELEASE_LINE + inputs[UNIPROT]).hexdigest() != RELEASE_AND_BODY:
+        raise ValueError("Recheck UniProtKB release header and response")
     check_article(inputs[ARTICLE])
     sequence = reference(json.loads(inputs[UNIPROT], object_pairs_hook=unique_keys))
     cif = read_cif(inputs[PDB])
     rna, segment = polymers(cif, sequence)
     copies = assemblies(cif, coverage(cif, rna, segment))
+    if any(pair["protein"]["mixed_occupancy"] or pair["rna"]["with_unobserved_atoms"] for pair in copies):
+        raise ValueError("Reassess mixed protein occupancy or missing RNA atoms")
     example = {
         "study": {"pmid": PMID, "doi": DOI, "pdb": "1CVJ", "revision": "2.0",
                   "method": "X-RAY DIFFRACTION", "resolution_angstrom": 2.6},
@@ -243,12 +299,13 @@ def run(directory: Path, *, apply: bool = False) -> dict:
                             "segment_sha256": hashlib.sha256(segment.encode()).hexdigest()},
         "protein_reference": {
             "accession": "UniProtKB:P11940", "displayed": "P11940-1", "taxon": "NCBITaxon:9606",
-            "release": "2026_04", "entry_version": 274, "sequence_version": 2, "length": len(sequence),
+            "release": RELEASE_LINE.decode("ascii").split()[1], "entry_version": 274,
+            "sequence_version": 2, "length": len(sequence),
             "sequence_sha256": hashlib.sha256(sequence.encode()).hexdigest(),
         },
         "source_sha256": DIGESTS.copy(),
     }
-    result = {"format_version": 1, "example": example}
+    result = {"format_version": 2, "example": example}
     if apply:
         output = directory / "assessment.json"
         check_file(output, optional=True)
@@ -260,7 +317,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--apply", action="store_true", help="save one private assessment")
     args = parser.parse_args(argv)
-    print(encoded(run(DIRECTORY, apply=args.apply)).decode(), end="")
+    payload = encoded(run(DIRECTORY, apply=args.apply))
+    print(f"Verified one 1CVJ example, {len(payload)} bytes, SHA-256 {hashlib.sha256(payload).hexdigest()}")
 
 
 if __name__ == "__main__":
