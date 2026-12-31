@@ -1,4 +1,4 @@
-"""Replay three pinned RNA–protein studies for #359, 2026-12-31 UTC.
+"""Replay four pinned RNA–protein studies for #359 and #362, 2026-12-31 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of independent observations. The individual checks own chain mapping,
@@ -11,18 +11,37 @@ import re
 from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
-from scripts.adhoc import verify_pabpc1_example, verify_partner_example, verify_u1a_example
+from scripts.adhoc import (
+    verify_nova2_example,
+    verify_pabpc1_example,
+    verify_partner_example,
+    verify_u1a_example,
+)
 from scripts.adhoc.partner_sources import snapshots
 from scripts.adhoc.verify_partner_example import encoded
 from scripts.adhoc.verify_sam_ii_family import check_file, check_workspace
 from scripts.adhoc.verify_uniprot_example import unique_keys
 
 DIRECTORY = REPO_ROOT / ".temp"
-# Assessment format, PDB revision and independent study identifiers, in replay order.
+# Keep the checker, assessment format, PDB revision and study identifiers together.
+# The 2ERR checker includes its RNAcompete negative control.
 STUDIES = {
-    "partner226": (1, "1.4", ("16362037", "10.1038/sj.emboj.7600918", "2ERR", "UniProtKB:Q9NWB1")),
-    "partner328": (2, "2.0", ("10499800", "10.1016/s0092-8674(00)81517-2", "1CVJ", "UniProtKB:P11940")),
-    "partner359": (1, "1.4", ("7984237", "10.1038/372432a0", "1URN", "UniProtKB:P09012")),
+    "partner226": (
+        verify_partner_example, 1, "1.4",
+        ("16362037", "10.1038/sj.emboj.7600918", "2ERR", "UniProtKB:Q9NWB1"),
+    ),
+    "partner328": (
+        verify_pabpc1_example, 2, "2.0",
+        ("10499800", "10.1016/s0092-8674(00)81517-2", "1CVJ", "UniProtKB:P11940"),
+    ),
+    "partner359": (
+        verify_u1a_example, 1, "1.4",
+        ("7984237", "10.1038/372432a0", "1URN", "UniProtKB:P09012"),
+    ),
+    "partner362": (
+        verify_nova2_example, 1, "1.4",
+        ("10676814", "10.1016/s0092-8674(00)80668-6", "1EC6", "UniProtKB:Q9UNW9"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -30,6 +49,7 @@ DOMAINS = {
     "UniProtKB:Q9NWB1": [("RRM", 117, 193)],
     "UniProtKB:P11940": [("RRM 1", 11, 89), ("RRM 2", 99, 175)],
     "UniProtKB:P09012": [("RRM 1", 10, 89)],
+    "UniProtKB:Q9UNW9": [("KH 3", 406, 473)],
 }
 
 
@@ -59,11 +79,6 @@ def check_domains(folder: Path, example: dict) -> None:
             observed.append((feature["description"], left, right))
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
-
-
-def readers():
-    # Replay the full 2ERR check, including its RNAcompete negative control.
-    return verify_partner_example.run, verify_pabpc1_example.run, verify_u1a_example.run
 
 
 def positive(value) -> bool:
@@ -103,12 +118,12 @@ def identity(example: dict) -> tuple[str, str, str, str]:
 
 def run(directory: Path) -> int:
     observed, expected, examples = [], [], []
-    for (name, (version, revision, key)), replay in zip(STUDIES.items(), readers(), strict=True):
+    for name, (checker, version, revision, key) in STUDIES.items():
         folder = directory / name
         check_workspace(folder)
         saved = folder / "assessment.json"
         check_file(saved)
-        result = replay(folder, apply=False)
+        result = checker.run(folder, apply=False)
         if saved.read_bytes() != encoded(result):
             raise ValueError(f"Saved assessment differs from fresh replay for {name}")
         if (type(result["format_version"]) is not int or result["format_version"] != version

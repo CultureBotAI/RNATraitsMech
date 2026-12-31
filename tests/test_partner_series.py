@@ -1,4 +1,4 @@
-"""Check the #359 read-only series receipt using synthetic replay data, 2026-12-31 UTC."""
+"""Check the #359 and #362 read-only series receipt using synthetic replay data, 2026-12-31 UTC."""
 
 import hashlib
 import json
@@ -28,13 +28,18 @@ def workspace(tmp_path, monkeypatch):
             return deepcopy(results[name])
         return replay
 
-    for name, (version, revision, (pmid, doi, pdb, accession)) in series.STUDIES.items():
+    for name, (_, version, revision, (pmid, doi, pdb, accession)) in series.STUDIES.items():
         (root / name).mkdir(mode=0o700)
         identifier = accession.removeprefix("UniProtKB:")
         filename = identifier + ".json"
-        monkeypatch.setitem(series.DOMAINS, accession, [("RRM", 11, 13)])
+        if name == "partner362":
+            # Exercise the pinned KH interval even when the individual reader is stubbed.
+            feature = domain("KH 3", 406, 473)
+        else:
+            monkeypatch.setitem(series.DOMAINS, accession, [("RRM", 11, 13)])
+            feature = domain("RRM", 11, 13)
         entry = {"primaryAccession": identifier, "features": [
-            domain("RRM", 11, 13), domain("Other", 15, 19), {"type": "Region"},
+            feature, domain("Other", 15, 19), {"type": "Region"},
         ]}
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
@@ -58,6 +63,10 @@ def workspace(tmp_path, monkeypatch):
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
     ]
+    nova = results["partner362"]["example"]
+    nova["protein_reference"].update(length=492, entry_version=174, release="2026_04")
+    nova["assayed_protein"].update(label_span=[2, 87], reference_span=[406, 491], matched_residues=86)
+    nova["assemblies"] = [{"assembly": "1"}, {"assembly": "2"}]
     results["partner226"]["negative_control"] = {"pair_supported": False}
     results["partner226"]["example"]["study"]["nmr_models"] = 30
     results["partner328"]["example"]["assemblies"] = [{"assembly": str(i)} for i in range(1, 9)]
@@ -65,6 +74,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_partner_example, "run", reader("partner226"))
     monkeypatch.setattr(series.verify_pabpc1_example, "run", reader("partner328"))
     monkeypatch.setattr(series.verify_u1a_example, "run", reader("partner359"))
+    monkeypatch.setattr(series.verify_nova2_example, "run", reader("partner362"))
 
     def stage():
         for name, result in results.items():
@@ -84,21 +94,22 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 3 independent private RNA–protein observations.\n"
-    assert series.run(root) == 3
+    assert capsys.readouterr().out == "Verified 4 independent private RNA–protein observations.\n"
+    assert series.run(root) == 4
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
     assert snapshot() == before
 
 
+@pytest.mark.parametrize("name", ["partner359", "partner362"])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
 ])
-def test_repeated_identity_even_with_different_other_fields(workspace, section, field):
+def test_repeated_identity_even_with_different_other_fields(workspace, name, section, field):
     root, results, _, stage = workspace
     value = results["partner328"]["example"][section][field]
-    results["partner359"]["example"][section][field] = value.upper() if field == "doi" else value
+    results[name]["example"][section][field] = value.upper() if field == "doi" else value
     stage()
     with pytest.raises(ValueError, match="Repeated"):
         series.run(root)
@@ -128,7 +139,7 @@ def test_preference_cannot_count_as_pair(workspace):
         series.run(root)
 
 
-@pytest.mark.parametrize("name", ["partner226", "partner328", "partner359"])
+@pytest.mark.parametrize("name", list(series.STUDIES))
 def test_missing_swapped_or_changed_assessment(workspace, name):
     root, results, _, _ = workspace
     path = root / name / "assessment.json"
@@ -185,4 +196,28 @@ def test_domain_annotations(workspace, change):
         hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
         stage()
     with pytest.raises(ValueError, match="domain|SHA-256"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["swapped", "rrm", "extra_domain", "disjoint", "shifted"])
+def test_nova2_domain_must_match_the_reference(workspace, change):
+    root, results, _, stage = workspace
+    example = results["partner362"]["example"]
+    path = root / "partner362" / "Q9UNW9.json"
+    entry = json.loads(path.read_bytes())
+    if change == "swapped":
+        entry = json.loads((root / "partner359" / "P09012.json").read_bytes())
+    elif change == "rrm":
+        entry["features"][0]["description"] = "RRM"
+    elif change == "extra_domain":
+        entry["features"].append(domain("RRM", 475, 487))
+    elif change == "disjoint":
+        example["assayed_protein"]["reference_span"] = [90, 175]
+    else:
+        entry["features"][0]["location"]["start"]["value"] += 1
+    path.write_bytes(json.dumps(entry).encode())
+    example["source_sha256"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    stage()
+    reason = "Wrong UniProtKB entry" if change == "swapped" else "Reassess domains overlapping"
+    with pytest.raises(ValueError, match=reason):
         series.run(root)

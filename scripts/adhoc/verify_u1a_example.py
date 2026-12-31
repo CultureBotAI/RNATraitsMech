@@ -7,14 +7,13 @@ sequence-free observation, preserving the construct's differences from P09012.
 import argparse
 import hashlib
 import json
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from Bio.Data.IUPACData import protein_letters_1to3
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc.partner_crystal import Layout, assemblies, coverage, expect
-from scripts.adhoc.partner_sources import release, snapshots
+from scripts.adhoc.partner_sources import check_study, primary_abstract, release, snapshots
 from scripts.adhoc.pilot_io import save_once
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
@@ -46,17 +45,7 @@ CHANGES = [(30, "TYR", "HIS"), (35, "GLN", "ARG")]
 
 
 def check_article(data: bytes) -> None:
-    papers = ET.fromstring(data).findall("PubmedArticle")
-    if len(papers) != 1 or papers[0].findtext("MedlineCitation/PMID") != PMID:
-        raise ValueError("Expected the primary PMID for 1URN")
-    ids = papers[0].findall("PubmedData/ArticleIdList/ArticleId")
-    for kind, value in (("doi", DOI), ("pubmed", PMID)):
-        if [i.text for i in ids if i.get("IdType") == kind] != [value]:
-            raise ValueError("Recheck the primary article identifiers")
-    article = papers[0].find("MedlineCitation/Article")
-    if article is None or article.findtext("ArticleTitle") != TITLE:
-        raise ValueError("Recheck the article title")
-    abstract = " ".join("".join(node.itertext()) for node in article.findall("Abstract/AbstractText"))
+    abstract = primary_abstract(data, PMID, DOI, TITLE)
     if "U1A bound to a 21-nucleotide RNA hairpin" not in abstract or "1.92 A resolution" not in abstract:
         raise ValueError("Recheck the experimental pair")
 
@@ -73,15 +62,7 @@ def reference(entry: dict) -> str:
     expected = [("Chains", "A/B/C=2-98"), ("Method", "X-ray"), ("Resolution", "1.92 A")]
     if len(links) != 1 or sorted((p["key"], p["value"]) for p in links[0]["properties"]) != expected:
         raise ValueError("Recheck UniProtKB structure link")
-    studies = []
-    for item in entry["references"]:
-        citation = item["citation"]
-        ids = citation.get("citationCrossReferences", [])
-        if any(r["database"] == "PubMed" and r["id"] == PMID for r in ids):
-            studies.append((citation["title"], item["referencePositions"],
-                            [r["id"] for r in ids if r["database"] == "DOI"]))
-    if studies != [(TITLE.replace("1.92 A", "1.92-A"), ["X-RAY CRYSTALLOGRAPHY"], [DOI])]:
-        raise ValueError("Recheck UniProtKB study")
+    check_study(entry, PMID, DOI, TITLE.replace("1.92 A", "1.92-A"), "X-RAY CRYSTALLOGRAPHY")
     return sequence["value"]
 
 
