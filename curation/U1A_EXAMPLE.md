@@ -89,7 +89,7 @@ just verify-u1a-example --apply
 Preview prints a size and digest without saving a result. The first
 write on M5 saved a 6,552-byte `assessment.json` matching the receipt.
 A repeat kept the inode and SHA-256. A conflicting file stops the run.
-Follow the [series procedure](PARTNER_SERIES.md) to recheck all
-four examples together. The [source terms](SOURCE_RIGHTS.md) and
+Follow the [series procedure](PARTNER_SERIES.md) to recheck the
+full set of examples. The [source terms](SOURCE_RIGHTS.md) and
 release review under [#4](https://github.com/CultureBotAI/RNATraitsMech/issues/4)
 apply throughout.

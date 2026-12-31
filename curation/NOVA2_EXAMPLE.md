@@ -98,7 +98,7 @@ just verify-nova2-example --apply
 The preview printed a receipt without writing an assessment. On M5 the
 first write matched that receipt at 4,409 bytes. Repeating the write
 preserved the file's inode and SHA-256. A conflicting saved result stops
-the run. Follow the [series procedure](PARTNER_SERIES.md) with all four
+the run. Follow the [series procedure](PARTNER_SERIES.md) with all input
 directories present. Keep the files and results private under the
 [source review](SOURCE_RIGHTS.md) in
 [#4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).

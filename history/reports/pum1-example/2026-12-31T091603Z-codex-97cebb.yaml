@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: pum1-example
+  path: curation/PUM1_EXAMPLE.md
+session:
+  id: 2026-12-31T091603Z-codex-97cebb
+  timestamp: '2026-12-31T09:16:03Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/368
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Verify a fifth private RNA–protein example with eight Pumilio repeats.
+  details: Checked 1M8Y revision 1.3 against Wang et al. and UniProtKB Q14671 release 2026_04. All 349
+    residues matched positions 828–1176. Both assemblies count once. Preserved three unresolved residue
+    names under issue 372. Replayed all five assessments on M5 with unchanged bytes and inodes. Tracked
+    study independence for a shared protein under issue 373.

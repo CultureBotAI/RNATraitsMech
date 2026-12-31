@@ -1,4 +1,4 @@
-"""Replay four pinned RNA–protein studies for #359 and #362, 2026-12-31 UTC.
+"""Replay five pinned RNA–protein studies for #359, #362 and #368, 2026-12-31 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of independent observations. The individual checks own chain mapping,
@@ -15,6 +15,7 @@ from scripts.adhoc import (
     verify_nova2_example,
     verify_pabpc1_example,
     verify_partner_example,
+    verify_pum1_example,
     verify_u1a_example,
 )
 from scripts.adhoc.partner_sources import snapshots
@@ -42,6 +43,10 @@ STUDIES = {
         verify_nova2_example, 1, "1.4",
         ("10676814", "10.1016/s0092-8674(00)80668-6", "1EC6", "UniProtKB:Q9UNW9"),
     ),
+    "partner368": (
+        verify_pum1_example, 1, "1.3",
+        ("12202039", "10.1016/s0092-8674(02)00873-5", "1M8Y", "UniProtKB:Q14671"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -50,11 +55,12 @@ DOMAINS = {
     "UniProtKB:P11940": [("RRM 1", 11, 89), ("RRM 2", 99, 175)],
     "UniProtKB:P09012": [("RRM 1", 10, 89)],
     "UniProtKB:Q9UNW9": [("KH 3", 406, 473)],
+    "UniProtKB:Q14671": [("PUM-HD", 828, 1168)],
 }
 
 
-def check_domains(folder: Path, example: dict) -> None:
-    """Recheck the annotations behind #362 without changing any saved assessment."""
+def check_features(folder: Path, example: dict) -> None:
+    """Recheck UniProtKB annotations for the aligned span against the pinned source."""
     accession = example["protein_reference"]["accession"]
     identifier = accession.removeprefix("UniProtKB:")
     filename = identifier + ".json"
@@ -62,7 +68,8 @@ def check_domains(folder: Path, example: dict) -> None:
     entry = json.loads(inputs[filename], object_pairs_hook=unique_keys)
     if entry["primaryAccession"] != identifier:
         raise ValueError("Wrong UniProtKB entry for domain comparison")
-    first, last = example["assayed_protein"]["reference_span"]
+    span = example["assayed_protein"]["reference_span"]
+    first, last = span
     observed = []
     for feature in entry["features"]:
         if feature["type"] != "Domain":
@@ -79,6 +86,11 @@ def check_domains(folder: Path, example: dict) -> None:
             observed.append((feature["description"], left, right))
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
+    if accession == "UniProtKB:Q14671":
+        features = verify_pum1_example.check_repeats(entry, span)
+        saved = example["protein_reference"].get("features")
+        if encoded({"features": saved}) != encoded({"features": features}):
+            raise ValueError("PUM1 domain and repeat evidence differs from the pinned reference")
 
 
 def positive(value) -> bool:
@@ -140,7 +152,7 @@ def run(directory: Path) -> int:
     if observed != expected:
         raise ValueError("Replayed study does not match its pinned identity")
     for folder, example in examples:
-        check_domains(folder, example)
+        check_features(folder, example)
     return len(observed)
 
 

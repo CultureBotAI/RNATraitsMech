@@ -1,4 +1,4 @@
-"""Verify private source files for RNA–protein studies, #359 and #362, 2026-12-31 UTC.
+"""Verify private source files for RNA–protein studies, #359, #362 and #368, 2026-12-31 UTC.
 
 Read the pinned bytes from one owner-controlled directory. Return the verified
 inputs and, where recorded, the release from the matching UniProt response.
@@ -51,7 +51,7 @@ def primary_abstract(data: bytes, pmid: str, doi: str, title: str) -> str:
     return abstract
 
 
-def check_study(entry: dict, pmid: str, doi: str, title: str, position: str) -> None:
+def check_study(entry: dict, pmid: str, doi: str, title: str, position: str, *others: str) -> None:
     """Require the reviewed structure study, including its evidence category."""
     studies = []
     for item in entry["references"]:
@@ -60,5 +60,5 @@ def check_study(entry: dict, pmid: str, doi: str, title: str, position: str) -> 
         if any(r["database"] == "PubMed" and r["id"] == pmid for r in ids):
             studies.append((citation["title"], item["referencePositions"],
                             [r["id"] for r in ids if r["database"] == "DOI"]))
-    if studies != [(title, [position], [doi])]:
+    if studies != [(title, [position, *others], [doi])]:
         raise ValueError("Recheck UniProtKB study")

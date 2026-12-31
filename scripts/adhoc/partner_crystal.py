@@ -1,7 +1,7 @@
-"""Reconcile the 1CVJ, 1URN and 1EC6 polymer coordinates, #359 and #362, 2026-12-31 UTC.
+"""Reconcile four crystal deposits for #359, #362 and #368, 2026-12-31 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
-coverage in label coordinates. All three entries have RNA entity 1 and protein
+coverage in label coordinates. All four entries have RNA entity 1 and protein
 entity 2, a single model, no alternative sites and author-defined dimers.
 """
 
@@ -25,6 +25,7 @@ class Layout:
     # Map each nonpolymer entity to its component and archive labels.
     nonpolymers: dict[str, tuple[str, tuple[str, ...]]]
     extras: tuple[str, ...]
+    rna_offset: int = 0
 
 
 def expect(cif: dict, category: str, fields: str, expected) -> None:
@@ -43,8 +44,12 @@ def ranges(positions: set[int]) -> list[list[int]]:
     return result
 
 
-def coverage(cif: dict, rna: str, protein: str, layout: Layout) -> dict:
+def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
+             scheme_names: dict[tuple[str, int, str], str] | None = None) -> dict:
     """Join by chain and position, never by searching for a run of identical bases."""
+    # Overrides apply only to the scheme's author monomer field. Check and
+    # consume each exact (label chain, label position, deposited component).
+    overrides = dict(scheme_names or {})
     chains = {}
     residues = []
     for entity, labels, authors, sequence in (
@@ -54,7 +59,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout) -> dict:
         names = [aa if entity == "1" else protein_letters_1to3[aa].upper() for aa in sequence]
         residues.extend((entity, str(i), name) for i, name in enumerate(names, 1))
         for label, author in zip(labels, authors, strict=True):
-            offset = layout.protein_offset if entity == "2" else 0
+            offset = layout.protein_offset if entity == "2" else layout.rna_offset
             chains[label] = (entity, author, dict(enumerate(names, 1)), offset)
     expect(cif, "entity_poly_seq", "entity_id num mon_id", residues)
     entity_ids = {label: chain[0] for label, chain in chains.items()}
@@ -110,7 +115,10 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout) -> dict:
             raise ValueError("Expected positive occupancy in each partner")
         for i, mon in names.items():
             pos, number = str(i), str(i + offset)
-            auth = (number, mon, mon) if i in present[label] else ("?", "?", "?")
+            if i in present[label]:
+                auth = (number, mon, overrides.pop((label, i, mon), mon))
+            else:
+                auth = ("?", "?", "?")
             scheme.append((label, entity, pos, mon, number, *auth, author, "."))
             if i not in positive[label]:
                 flag = "0" if i in present[label] else "1"
@@ -124,6 +132,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout) -> dict:
             "missing": ranges(names.keys() - present[label]),
             "with_unobserved_atoms": ranges(partial[label]),
         }
+    if overrides:
+        raise ValueError("Unmatched author component in the polymer scheme")
     expect(cif, "pdbx_poly_seq_scheme", "asym_id entity_id seq_id mon_id pdb_seq_num auth_seq_num "
            "pdb_mon_id auth_mon_id pdb_strand_id pdb_ins_code", scheme)
     expect(cif, "pdbx_unobs_or_zero_occ_residues", EXCEPTION_FIELDS, missing)
