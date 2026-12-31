@@ -50,10 +50,10 @@ the extra residue unmapped pending [#367](https://github.com/CultureBotAI/RNATra
 | RNA | 1–20 | 1–20 | Outside the protein reference |
 
 Compare the full aligned segment with the reference. Include the three
-residues without coordinates in protein chain D. Keep separate SHA-256
-digests for the RNA, the deposited protein, the aligned segment and the
-full reference. The cloning artifact remains in the deposited protein
-digest and coordinate coverage.
+residues without coordinates in protein label chain D (author chain B)
+of assembly 2. Keep separate SHA-256 digests for the RNA, the deposited
+protein, the aligned segment and the full reference. The cloning artifact
+remains in the deposited protein digest and coordinate coverage.
 
 ## How do the assemblies differ?
 
