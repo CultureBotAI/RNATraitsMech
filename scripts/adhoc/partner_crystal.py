@@ -1,7 +1,7 @@
-"""Reconcile the 1CVJ and 1URN polymer coordinates, #359, 2026-12-31 UTC.
+"""Reconcile the 1CVJ, 1URN and 1EC6 polymer coordinates, #359 and #362, 2026-12-31 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
-coverage in label coordinates. Both entries have RNA entity 1 and protein
+coverage in label coordinates. All three entries have RNA entity 1 and protein
 entity 2, a single model, no alternative sites and author-defined dimers.
 """
 

@@ -402,7 +402,11 @@ verify-pabpc1-example *args:
 verify-u1a-example *args:
     uv run python -m scripts.adhoc.verify_u1a_example "$@"
 
-# Replay three independent studies and compare their saved observations without writing.
+# Reconcile Nova-2 KH3 with the deposited hairpin, keeping the extra residue separate.
+verify-nova2-example *args:
+    uv run python -m scripts.adhoc.verify_nova2_example "$@"
+
+# Replay four independent studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 
