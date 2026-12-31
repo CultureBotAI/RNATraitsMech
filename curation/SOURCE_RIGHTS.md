@@ -10,7 +10,7 @@ The checks below run locally. They grant no publication permission.
 
 Updated 2026-12-31 UTC for [issue #4](https://github.com/CultureBotAI/RNATraitsMech/issues/4).
 Recheck this inventory against the candidate revision. The seven proposed
-traits use 23 evidence items from 11 articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
+traits use 24 evidence items from 11 articles. [NLM's terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions.html)
 do not settle reuse of individual articles. Retain the title, authors,
 identifier and source link for each quotation.
 
@@ -26,7 +26,7 @@ identifier and source link for each quotation.
 | Invariant small-subunit rRNA positions, PMID:35115361 | [Noller, Donohue and Gutell (2022)](https://pubmed.ncbi.nlm.nih.gov/35115361/) | Hold the excerpts pending reuse review. |
 | RNase P catalysis and descriptor, PMID:6197186 | [Guerrier-Takada, Gardiner, Marsh, Pace and Altman (1983)](https://pubmed.ncbi.nlm.nih.gov/6197186/) | Keep the abstract excerpt under the [existing hold](GO_ACTIVITY.md). |
 | RNase P cleavage position and descriptor, PMID:12756331 | [Zahler, Christian and Harris (2003)](https://pubmed.ncbi.nlm.nih.gov/12756331/) | Hold the excerpts pending reuse review. |
-| RNase P reaction background, PMID:28694328 | [Niland, Anderson, Jankowsky and Harris (2017)](https://pubmed.ncbi.nlm.nih.gov/28694328/) | Hold the excerpt pending reuse review. |
+| RNase P reaction background and descriptor, PMID:28694328 | [Niland, Anderson, Jankowsky and Harris (2017)](https://pubmed.ncbi.nlm.nih.gov/28694328/) | Hold the excerpts pending reuse review. |
 
 Credit the [Sequence Ontology project](https://obofoundry.org/ontology/so.html)
 for SO:0001008, SO:0000714 and SO:0000334 and their labels under

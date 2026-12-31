@@ -40,10 +40,16 @@ molecular_functions:
         explanation: The assay establishes catalysis by the RNA component. The cleavage site needs separate evidence.
       - reference: PMID:12756331
         reference_title: Recognition of the 5' leader of pre-tRNA substrates by the active site of ribonuclease P.
-        supports: SUPPORT
+        supports: PARTIAL
         evidence_source: IN_VITRO
         snippet: N(-1), the substrate nucleotide immediately 5' of the cleavage site ... Compensatory mutations at N(-1) restore correct cleavage in both the RNA-alone and holoenzyme reactions
         explanation: The authors report correct cleavage by isolated RNA on the tested substrates. This leaves room for other cuts.
+      - reference: PMID:28694328
+        reference_title: The contribution of the C5 protein subunit of Escherichia coli ribonuclease P to specificity for precursor tRNA is modulated by proximal 5' leader sequences.
+        supports: SUPPORT
+        evidence_source: IN_VITRO
+        snippet: RNase P is an endonuclease that removes 5' leaders from precursor tRNAs ... we compared the relative kcat/Km values ... for processing by the E. coli P RNA subunit alone and by the RNase P holoenzyme
+        explanation: The authors identify the leader-removal reaction and compare catalytic efficiency for isolated RNA and the complete enzyme. The separate site experiment locates the cut.
 creation_date: '2026-12-30'
 updated_date: '2026-12-31'
 curation_history:
@@ -137,3 +143,15 @@ curation_history:
     model: gpt-6
     action: EDIT
     description: Specified catalytic leader removal, separated reaction background from assay evidence and retained site context for RNA-alone cleavage.
+  - timestamp: '2026-12-31T00:58:15+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Added evidence from PMID:28694328 to molecular_functions[0].
+  - timestamp: '2026-12-31T00:58:38+00:00'
+    curator: codex
+    llm_assisted: true
+    model: gpt-6
+    action: EDIT
+    description: Qualified the cleavage-site observation as partial for the activity descriptor. The assay comparison in PMID:28694328 now supplies the leader-removal context.

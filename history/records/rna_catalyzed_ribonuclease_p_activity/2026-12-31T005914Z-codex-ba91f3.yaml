@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: record
+  slug: rna_catalyzed_ribonuclease_p_activity
+  path: data/traits/rna_catalyzed_ribonuclease_p_activity.yaml
+session:
+  id: 2026-12-31T005914Z-codex-ba91f3
+  timestamp: '2026-12-31T00:59:14Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/3
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/344
+events:
+- type: EDIT
+  outcome: changed
+  summary: Restore the assay comparing RNA and holoenzyme processing to the descriptor.
+  details: The descriptor retains PMID:6197186 for catalysis and PMID:12756331 for site context. PMID:28694328
+    documents leader removal and the comparative assay. Validated the proposal on M5 against the cached
+    sources.
