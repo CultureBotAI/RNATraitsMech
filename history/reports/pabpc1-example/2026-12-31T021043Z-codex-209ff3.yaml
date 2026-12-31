@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: pabpc1-example
+  path: curation/PABPC1_EXAMPLE.md
+session:
+  id: 2026-12-31T021043Z-codex-209ff3
+  timestamp: '2026-12-31T02:10:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/328
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Check the second private RNA and protein example against 1CVJ and UniProtKB P11940.
+  details: Matched the 190-residue fragment to P11940 sequence version 2 and verified PMID 10499800, the
+    deposited RNA, chain namespaces, coordinate gaps and mixed atom occupancy across eight assemblies.
+    Counted one study. Reproduced the 2ERR control and preserved both private assessments. Left the assayed
+    isoform, natural transcript and RNA taxon unresolved.

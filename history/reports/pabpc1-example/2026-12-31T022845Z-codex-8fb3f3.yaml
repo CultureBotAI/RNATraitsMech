@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: report
+  slug: pabpc1-example
+  path: curation/PABPC1_EXAMPLE.md
+session:
+  id: 2026-12-31T022845Z-codex-8fb3f3
+  timestamp: '2026-12-31T02:28:45Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/356
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/357
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/358
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/347
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Verify the saved P11940 response header and test both deposit-specific occupancy guards.
+  details: Checked the full private HTTP header block and joined its single release line to the pinned
+    JSON response. Tested missing and altered files, missing and duplicate release fields, a changed release
+    and two otherwise consistent occupancy changes. The private M5 assessment stayed byte-identical.
