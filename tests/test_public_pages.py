@@ -12,6 +12,8 @@ from rnatraitsmech.paths import PACKAGE_DIR, PAGES_DIR
 
 def test_only_home_claims_the_public_root():
     pages = render.build(public=True)
+    # docs.py writes the intermediate home.html to docs/index.html and
+    # copies the remaining files below docs/records/ for the Pages build.
     home = pages[PAGES_DIR / "home.html"]
     catalogue = pages[PAGES_DIR / "index.html"]
     url = "https://culturebotai.github.io/RNATraitsMech/"
@@ -24,8 +26,9 @@ def test_only_home_claims_the_public_root():
     assert f'<meta property="og:title" content="{data["name"]}">' in home
     assert f'<meta name="description" content="{data["description"]}">' in home
     assert f'<meta property="og:description" content="{data["description"]}">' in home
-    assert f'rel="canonical" href="{url}"' not in catalogue
-    assert f'property="og:url" content="{url}"' not in catalogue
+    assert 'rel="canonical"' not in catalogue
+    assert 'property="og:' not in catalogue
+    assert 'application/ld+json' not in catalogue
 
 
 def test_public_citations_keep_credit_without_source_text_or_review_notes(monkeypatch):
