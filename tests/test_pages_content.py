@@ -420,6 +420,23 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field, snippet, reject", [
+    ("When 0<i n-1<=j>0 holds", "When 0<i n-1<=j>0 holds", True),
+    ("When 0<i -1<=j>0 holds", "When 0<i -1<=j>0 holds", True),
+    ("When 0<i 0.5<=j>0 holds", "When 0<i 0.5<=j>0 holds", True),
+    ("<data> pri<data>vate</data> note", "data private note", True),
+    ("<data> pri<data>vate</data> note</data>", "data private note", False),
+    ("See <i>When 0<i n+1<=j>0</i> holds", "See When 0<i n+1<=j>0 holds", True),
+    ("See <i>When 0<i a[0]<=j>0</i> holds", "See When 0<i a[0]<=j>0 holds", True),
+    ("See <i>When 0<i <= j <= k>0</i> holds", "See When 0<i <= j <= k>0 holds", True),
+    ("See <i>When 0<i <=j<=k>0</i> holds", "See When 0<i <=j<=k>0 holds", True),
+    ("See <i>When 0<i &lt;= j &lt;= k>0</i> holds", "See When 0<i <= j <= k>0 holds", True),
+    ("<data>archive 0<data <= j <= k>1</data>", "data archive", False),
+    ("See <i>When 0<i loop <= j>0</i> holds", "See When 0<i loop <= j>0 holds", True),
+    ("See <i>When 0<i data-1 <= j>0</i> holds", "See When 0<i data-1 <= j>0 holds", True),
+    ("See <i>When 0<i k=1 <= j>0</i> holds", "See When 0<i k=1 <= j>0 holds", True),
+    ("See <i>When 0<i data-1 &lt;= j>0</i> holds", "See When 0<i data-1 <= j>0 holds", True),
+    ("See <i>When 0<i k=1 &#60;= j>0</i> holds", "See When 0<i k=1 <= j>0 holds", True),
+    ("See <i>When 0<i loop &lt;= j>0</i> holds", "See When 0<i loop <= j>0 holds", True),
     ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
     ("<data data-x>See <data> note</data>", "data note", True),
     ('<data data-x="">See <data> note</data>', "data note", True),
