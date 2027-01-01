@@ -23,11 +23,12 @@ _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
-# HTMLParser strips assignment quotes. Consume each complete value in the
-# original tag so a quote in one assignment cannot affect the next one.
-# Only an unquoted value fills the second group. Later quotes are data.
+# HTMLParser strips quote delimiters and accepts adjacent attributes after
+# a closing quote or a slash. Check one complete assignment at a time.
+# The last group is None for a quoted value and may be empty otherwise.
 _ASSIGNMENT = re.compile(
-    r"""(?<=\s)([^\s=>]+)\s*=+\s*(?:"[^"]*"|'[^']*'|([^\s"'>][^\s>]*))"""
+    r"""(?<=['"/\t\n\r\f ])([^\t\n\r\f />=]+)[\t\n\r\f ]*=[\t\n\r\f ]*"""
+    r"""(?:"[^"]*"|'[^']*'|((?!["'])[^>\t\n\r\f ]*))"""
 )
 # Keep paragraph boundaries when decoded text goes through the parser again.
 _PARAGRAPH = "\u2029"
@@ -64,13 +65,18 @@ _FLAGS = {
 }
 
 
-def _less_equal(raw: str) -> bool:
+def _comparison_assignment(raw: str, attrs) -> bool:
     # In "n<=j" the name is "n<". Decode names only after identifying
     # delimiters. An entity such as &quot; cannot start a quoted value.
+    data_operand = any(key.startswith("data-") and value is None for key, value in attrs)
     for match in _ASSIGNMENT.finditer(raw):
         name, unquoted = match.groups()
         if unquoted is None:
             continue
+        # In "data-1 != j" the left operand looks like an empty data
+        # attribute. Keep the expression without admitting a quoted RHS.
+        if name == "!" and data_operand:
+            return True
         # A custom attribute can have an encoded suffix (data-x&lt;=y).
         if name.endswith("<") or (
             not name.lower().startswith(("data-", "aria-")) and unescape(name).endswith("<")
@@ -234,7 +240,7 @@ class _Page(HTMLParser):
             self.extra.extend(value for _, value in attrs if value)
 
         comparison = (
-            equality or _less_equal(raw)
+            equality or _comparison_assignment(raw, attrs)
             or any(
                 value is None and name not in _FLAGS
                 and (not name.startswith("data-") or "<" in unescape(name))
