@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: pum1-erk2-example
+  path: curation/PUM1_ERK2_EXAMPLE.md
+session:
+  id: 2026-12-31T211024Z-codex-b2cf77
+  timestamp: '2026-12-31T21:10:24Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/373
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Verify a sixth RNA–protein study with a shared PUM1 reference and search model.
+  details: Checked 3Q0N revision 1.3 against Lu and Hall, the BioC manuscript and UniProtKB Q14671 release
+    2026_04. The diffraction data and RNA differ from 1M8Y. The authors used 1M8Y for molecular replacement.
+    Verified alternate locations and a missing RNA position. Replayed all six private assessments on M5
+    with unchanged bytes and inodes. Tracked yeast Puf4 under issue 377.

@@ -1,8 +1,8 @@
-"""Reconcile four crystal deposits for #359, #362 and #368, 2026-12-31 UTC.
+"""Reconcile five crystal deposits for #359, #362, #368 and #373, 2026-12-31 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
-coverage in label coordinates. All four entries have RNA entity 1 and protein
-entity 2, a single model, no alternative sites and author-defined dimers.
+coverage in label coordinates. All have a single model. Only 3Q0N reverses
+the polymer entity IDs and permits a specified set of alternate sites.
 """
 
 import math
@@ -26,6 +26,9 @@ class Layout:
     nonpolymers: dict[str, tuple[str, tuple[str, ...]]]
     extras: tuple[str, ...]
     rna_offset: int = 0
+    rna_entity: str = "1"
+    protein_entity: str = "2"
+    assembly_details: str = "author_defined_assembly"
 
 
 def expect(cif: dict, category: str, fields: str, expected) -> None:
@@ -45,21 +48,26 @@ def ranges(positions: set[int]) -> list[list[int]]:
 
 
 def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
-             scheme_names: dict[tuple[str, int, str], str] | None = None) -> dict:
+             scheme_names: dict[tuple[str, int, str], str] | None = None,
+             alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None) -> dict:
     """Join by chain and position, never by searching for a run of identical bases."""
     # Overrides apply only to the scheme's author monomer field. Check and
     # consume each exact (label chain, label position, deposited component).
     overrides = dict(scheme_names or {})
+    # Key by polymer atom. Keep a separate checklist so an ordinary site
+    # cannot replace an alternate or coexist with a completed pair.
+    required = alternate_sites or {}
+    remaining = {key: dict(sites) for key, sites in required.items()}
     chains = {}
     residues = []
     for entity, labels, authors, sequence in (
-        ("1", layout.rna_labels, layout.rna_authors, rna),
-        ("2", layout.protein_labels, layout.protein_authors, protein)
+        (layout.rna_entity, layout.rna_labels, layout.rna_authors, rna),
+        (layout.protein_entity, layout.protein_labels, layout.protein_authors, protein)
     ):
-        names = [aa if entity == "1" else protein_letters_1to3[aa].upper() for aa in sequence]
+        names = [aa if entity == layout.rna_entity else protein_letters_1to3[aa].upper() for aa in sequence]
         residues.extend((entity, str(i), name) for i, name in enumerate(names, 1))
         for label, author in zip(labels, authors, strict=True):
-            offset = layout.protein_offset if entity == "2" else layout.rna_offset
+            offset = layout.protein_offset if entity == layout.protein_entity else layout.rna_offset
             chains[label] = (entity, author, dict(enumerate(names, 1)), offset)
     expect(cif, "entity_poly_seq", "entity_id num mon_id", residues)
     entity_ids = {label: chain[0] for label, chain in chains.items()}
@@ -82,7 +90,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         if model != "1" or entity_ids.get(label) != entity:
             raise ValueError("Recheck model and atom entity")
         value = float(occupancy)
-        if (alt != "." or not all(math.isfinite(float(v)) for v in xyz)
+        if ((alt != "." and (entity in components or not required))
+                or not all(math.isfinite(float(v)) for v in xyz)
                 or not math.isfinite(value) or not 0 <= value <= 1):
             raise ValueError("Recheck alternate sites, coordinates or occupancy")
         if entity in components:
@@ -96,8 +105,11 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
                 or mon != comp or names.get(index) != mon or atom != name):
             raise ValueError("Recheck polymer atom type and residue identifiers")
         key = (label, index, atom)
-        if key in modeled:
-            raise ValueError("Duplicate polymer atom")
+        if key in required:
+            if (alt == "." or value <= 0 or remaining[key].pop(alt, None) != occupancy):
+                raise ValueError("Recheck alternate atom positions and occupancies")
+        elif key in modeled or alt != ".":
+            raise ValueError("Duplicate or unexpected alternate polymer atom")
         modeled.add(key)
         present[label].add(index)
         if value > 0:
@@ -105,6 +117,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         else:
             zero[label].add(index)
             zero_atoms.add(key)
+    if any(remaining.values()):
+        raise ValueError("Missing alternate atom position")
     if nonpoly != entity_ids.keys() - chains.keys():
         raise ValueError("Recheck nonpolymer labels")
 
@@ -176,7 +190,7 @@ def atom_exceptions(cif, chains, positive, modeled, zero_atoms):
 def assemblies(cif: dict, chains: dict, layout: Layout) -> list[dict]:
     expect(cif, "pdbx_struct_oper_list", "id type", [("1", "identity operation")])
     expect(cif, "pdbx_struct_assembly", "id details oligomeric_count",
-           [(str(i), "author_defined_assembly", "2") for i in range(1, len(layout.extras) + 1)])
+           [(str(i), layout.assembly_details, "2") for i in range(1, len(layout.extras) + 1)])
     groups = rows(cif, "pdbx_struct_assembly_gen", "assembly_id oper_expression asym_id_list")
     # Nonpolymer labels are assembly-specific even where author IDs overlap.
     pairs = zip(layout.rna_labels, layout.protein_labels, layout.extras, strict=True)

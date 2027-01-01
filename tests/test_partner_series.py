@@ -1,4 +1,4 @@
-"""Check synthetic replay data and read-only receipts for #359, #362 and #368, 2026-12-31 UTC."""
+"""Check synthetic replay data and read-only receipts for #359, #362, #368 and #373, 2026-12-31 UTC."""
 
 import hashlib
 import json
@@ -46,7 +46,7 @@ def workspace(tmp_path, monkeypatch):
         (root / name).mkdir(mode=0o700)
         identifier = accession.removeprefix("UniProtKB:")
         filename = identifier + ".json"
-        if name == "partner368":
+        if name in ("partner368", "partner373"):
             features = pum1_features()
         elif name == "partner362":
             features = [domain("KH 3", 406, 473)]
@@ -74,8 +74,23 @@ def workspace(tmp_path, monkeypatch):
             },
             "source_sha256": {filename: digest, "deposit": "5" * 64, "paper": "6" * 64},
         }
-        if name == "partner368":
-            example["rna"].update(label_span=[1, 10], author_span=[11, 20])
+        if name in ("partner368", "partner373"):
+            example["study"]["method"] = "X-RAY DIFFRACTION"
+            example["rna"]["synthetic"] = True
+            if name == "partner368":
+                example["rna"].update(label_span=[1, 10], author_span=[11, 20])
+                deposit, paper = "1m8y-v1-3.cif.gz", "PMID_12202039.xml"
+            else:
+                example["study"].update(search_model_pdb="1M8Y", search_model_source="PMC3063405")
+                example["rna"].update(label_span=[1, 8], sequence_sha256="7" * 64)
+                deposit, paper = "3q0n-v1-3.cif.gz", "PMID_21397187.xml"
+            example["source_sha256"] = {
+                filename: digest, filename + ".headers": "4" * 64,
+                deposit: "5" * 64 if name == "partner368" else "8" * 64,
+                paper: "6" * 64 if name == "partner368" else "9" * 64,
+            }
+            if name == "partner373":
+                example["source_sha256"]["PMC3063405.bioc.xml"] = "c" * 64
             span = [828, 1176]
             example["assayed_protein"].update(
                 label_span=[1, 349], author_span=span, reference_span=span, matched_residues=349,
@@ -101,6 +116,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_u1a_example, "run", reader("partner359"))
     monkeypatch.setattr(series.verify_nova2_example, "run", reader("partner362"))
     monkeypatch.setattr(series.verify_pum1_example, "run", reader("partner368"))
+    monkeypatch.setattr(series.verify_pum1_erk2_example, "run", reader("partner373"))
 
     def stage():
         for name, result in results.items():
@@ -120,15 +136,15 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 5 independent private RNA–protein observations.\n"
-    assert series.run(root) == 5
+    assert capsys.readouterr().out == "Verified 6 private RNA–protein studies.\n"
+    assert series.run(root) == 6
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
     assert snapshot() == before
 
 
-@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368"])
+@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368", "partner373"])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
 ])
@@ -252,9 +268,10 @@ def test_nova2_domain_must_match_the_reference(workspace, change):
 @pytest.mark.parametrize("change", [
     "missing", "duplicate", "type", "name", "start", "end", "id", "source", "evidenceCode",
 ])
-def test_recheck_pum1_repeat_evidence_against_source(workspace, change):
+@pytest.mark.parametrize("name", ["partner368", "partner373"])
+def test_recheck_pum1_repeat_evidence_against_source(workspace, change, name):
     root, results, _, stage = workspace
-    path = root / "partner368" / "Q14671.json"
+    path = root / name / "Q14671.json"
     entry = json.loads(path.read_bytes())
     features = entry["features"]
     repeat = next(f for f in features if f["type"] == "Repeat")
@@ -271,17 +288,18 @@ def test_recheck_pum1_repeat_evidence_against_source(workspace, change):
     else:
         repeat["evidences"][0][change] = "changed"
     path.write_bytes(json.dumps(entry).encode())
-    hashes = results["partner368"]["example"]["source_sha256"]
+    hashes = results[name]["example"]["source_sha256"]
     hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     stage()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Reassess PUM1 domain, repeats or evidence sources"):
         series.run(root)
 
 
 @pytest.mark.parametrize("change", ["missing", "extra", "evidence"])
-def test_pum1_summary_must_match_even_when_saved_and_reader_agree(workspace, change):
+@pytest.mark.parametrize("name", ["partner368", "partner373"])
+def test_pum1_summary_must_match_even_when_saved_and_reader_agree(workspace, change, name):
     root, results, _, stage = workspace
-    ref = results["partner368"]["example"]["protein_reference"]
+    ref = results[name]["example"]["protein_reference"]
     if change == "missing":
         del ref["features"]
     elif change == "extra":
@@ -294,13 +312,14 @@ def test_pum1_summary_must_match_even_when_saved_and_reader_agree(workspace, cha
         series.run(root)
 
 
-def test_domain_overlap_alone_does_not_preserve_pum1_repeats(workspace):
+@pytest.mark.parametrize("name", ["partner368", "partner373"])
+def test_domain_overlap_alone_does_not_preserve_pum1_repeats(workspace, name):
     root, results, _, stage = workspace
-    protein = results["partner368"]["example"]["assayed_protein"]
+    protein = results[name]["example"]["assayed_protein"]
     # Retain the length and touch the PUM-HD boundary, but lose the eight repeats.
     protein["reference_span"] = [480, 828]
     stage()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Reassess PUM1 reference span"):
         series.run(root)
 
 
@@ -312,4 +331,131 @@ def test_same_paper_with_different_structure_is_not_independent(workspace):
     other.update(pmid=paper["pmid"], doi=paper["doi"].upper())
     stage()
     with pytest.raises(ValueError, match="Repeated"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("name", ["partner368", "partner373"])
+def test_missing_pum1_pair_has_its_own_diagnostic(workspace, name):
+    root, results, _, stage = workspace
+    results[name]["example"]["protein_reference"]["accession"] = "UniProtKB:other"
+    stage()
+    with pytest.raises(ValueError, match="Missing expected PUM1"):
+        series.run(root)
+
+
+def test_third_use_of_pum1_accession_is_rejected(workspace):
+    root, results, _, stage = workspace
+    results["partner362"]["example"]["protein_reference"]["accession"] = "UniProtKB:Q14671"
+    stage()
+    with pytest.raises(ValueError, match="Repeated protein accession"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("field", ["pmid", "doi", "pdb"])
+def test_pum1_studies_must_have_distinct_identifiers(workspace, field):
+    root, results, _, stage = workspace
+    study = results["partner373"]["example"]["study"]
+    study[field] = results["partner368"]["example"]["study"][field]
+    if field == "doi":
+        study[field] = study[field].upper()
+    stage()
+    with pytest.raises(ValueError, match="Repeated study"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("field", "wrong"), [
+    ("pmid", "1234"), ("doi", "10.1000/other"), ("pdb", "3Q0M"), ("pdb", "1M8X"),
+])
+def test_unexpected_pum1_paper_or_sibling_deposit(workspace, field, wrong):
+    root, results, _, stage = workspace
+    results["partner373"]["example"]["study"][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="pinned identity"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["missing", "self", "reversed", "wrong_source", "missing_source"])
+def test_search_model_dependency(workspace, change):
+    root, results, _, stage = workspace
+    study = results["partner373"]["example"]["study"]
+    if change == "missing":
+        del study["search_model_pdb"]
+    elif change == "self":
+        study["search_model_pdb"] = "3Q0N"
+    elif change == "wrong_source":
+        study["search_model_source"] = "unknown"
+    elif change == "missing_source":
+        del study["search_model_source"]
+    else:
+        results["partner368"]["example"]["study"]["search_model_pdb"] = "3Q0N"
+    stage()
+    with pytest.raises(ValueError, match="search model"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("first", "second"), [
+    ("1m8y-v1-3.cif.gz", "3q0n-v1-3.cif.gz"), ("PMID_12202039.xml", "PMID_21397187.xml"),
+])
+def test_renaming_study_sources_does_not_create_a_second_experiment(workspace, first, second):
+    root, results, _, stage = workspace
+    old = results["partner368"]["example"]["source_sha256"]
+    new = results["partner373"]["example"]["source_sha256"]
+    new[second] = old[first]
+    stage()
+    with pytest.raises(ValueError, match="Repeated PUM1"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("source", [
+    "Q14671.json", "Q14671.json.headers", "3q0n-v1-3.cif.gz", "PMID_21397187.xml", "PMC3063405.bioc.xml",
+])
+def test_missing_pum1_source(workspace, source):
+    root, results, _, stage = workspace
+    del results["partner373"]["example"]["source_sha256"][source]
+    stage()
+    with pytest.raises(ValueError, match="UniProtKB|primary source"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["json", "header"])
+def test_pum1_requires_the_same_uniprot_snapshot(workspace, change):
+    root, results, _, stage = workspace
+    hashes = results["partner373"]["example"]["source_sha256"]
+    if change == "json":
+        path = root / "partner373" / "Q14671.json"
+        # Different bytes, identical features and accession on re-reading.
+        path.write_bytes(path.read_bytes() + b"\n")
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    else:
+        hashes["Q14671.json.headers"] = "a" * 64
+    stage()
+    with pytest.raises(ValueError, match="same UniProtKB"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("field", "wrong"), [
+    ("release", "2026_03"), ("entry_version", 212), ("sequence_version", 4),
+    ("sequence_sha256", "b" * 64), ("length", 1187), ("displayed", "Q14671-2"),
+])
+def test_different_pum1_reference_metadata(workspace, field, wrong):
+    root, results, _, stage = workspace
+    results["partner373"]["example"]["protein_reference"][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="PUM1 reference metadata"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["segment", "substitution", "rna"])
+def test_same_pum1_segment_and_distinct_rna(workspace, change):
+    root, results, _, stage = workspace
+    example = results["partner373"]["example"]
+    protein = example["assayed_protein"]
+    if change == "segment":
+        protein["segment_sha256"] = "a" * 64
+    elif change == "substitution":
+        protein.update(matched_residues=348, differences=[{"label_position": 4}])
+    else:
+        example["rna"] = deepcopy(results["partner368"]["example"]["rna"])
+    stage()
+    with pytest.raises(ValueError, match="protein segment|different deposited RNAs"):
         series.run(root)

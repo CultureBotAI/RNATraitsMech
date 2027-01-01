@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: pum1-erk2-example
+  path: curation/PUM1_ERK2_EXAMPLE.md
+session:
+  id: 2026-12-31T212956Z-codex-907e0a
+  timestamp: '2026-12-31T21:29:56Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/380
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Clarify that Lu and Hall used 1M8Y as the search model for 3Q0N.
+  details: The earlier audit summary described a shared model. The authors of 3Q0N used the earlier 1M8Y
+    structure for molecular replacement. PR 378 review also tightened table alignment, assignment of the
+    search model to PUM1 and the missing accession match diagnostic. All six private assessments reproduced
+    unchanged.
