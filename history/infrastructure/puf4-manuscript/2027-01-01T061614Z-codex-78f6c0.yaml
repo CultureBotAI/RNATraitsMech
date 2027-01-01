@@ -1,0 +1,23 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: puf4-manuscript
+  path: scripts/adhoc/verify_puf4_example.py
+session:
+  id: 2027-01-01T061614Z-codex-78f6c0
+  timestamp: '2027-01-01T06:16:14Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/397
+events:
+- type: EDIT
+  outcome: changed
+  summary: Reject duplicate id attributes on a manuscript paragraph before assigning its text.
+  details: Reproduced the post-merge finding from PR 385 on four synthetic inputs. Checked both attribute
+    orders, repeated values and mixed-case names. All 249 focused tests passed after the fix. M5 replayed
+    the pinned manuscript and seven private assessments with unchanged checksums and inodes.

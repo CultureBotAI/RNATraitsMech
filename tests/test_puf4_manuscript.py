@@ -50,6 +50,16 @@ def test_recheck_manuscript(manuscript, target, replacement):
         checker.check_manuscript(manuscript.replace(target, replacement).encode(), RNA)
 
 
+@pytest.mark.parametrize("attrs", [
+    'id="other" id="P9"', 'id="P9" id="other"', 'id="P9" id="P9"', 'ID="other" id="P9"',
+])
+def test_duplicate_id_attributes_cannot_assign_paragraph(manuscript, attrs):
+    # Keep the reviewed text intact so only the paragraph identity changes.
+    broken = manuscript.replace('<p id="P9">', f"<p {attrs}>")
+    with pytest.raises(ValueError, match="Ambiguous manuscript paragraph"):
+        checker.check_manuscript(broken.encode(), RNA)
+
+
 @pytest.mark.parametrize("tag", ["<p>", '<p id="other">', '<p id="P28">'])
 def test_nested_paragraph_cannot_supply_assignment(manuscript, tag):
     # Even if the normalized text would be identical, the paragraph boundary changed.
