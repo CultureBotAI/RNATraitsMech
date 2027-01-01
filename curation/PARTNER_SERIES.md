@@ -1,10 +1,11 @@
 # Which evidence can we reuse across seven RNA–protein studies?
 
 Count one observation per selected primary study in this pilot. Each paper
-identifies both partners, the deposit supplies sequences and UniProtKB identifies the reference
-protein. A deposited sequence can be shorter than the construct in the
-paper. UniProtKB can link the structure without citing the study. Extra database records, crystal
-copies and NMR conformers do not add observations. The two PUM1 studies
+identifies both partners. The deposit supplies sequences and UniProtKB
+identifies the reference protein. A deposited sequence can be shorter
+than the construct in the paper. UniProtKB can link the structure
+without citing the study. Extra database records, crystal copies and NMR
+conformers do not add observations. The two PUM1 studies
 collected separate diffraction data. The authors of the later study
 used the earlier structure, 1M8Y, to solve 3Q0N.
 
@@ -33,6 +34,8 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   alternate locations for five specified atoms of one residue.
   Only 3BX2 lacks the atom exception table. It must still account for
   every missing residue and cannot have zero-occupancy polymer atoms.
+  Its per-chain atom exception fields are `null` because the archive
+  provides no atom-level list.
   Only polymer atoms contribute to residue coverage. The 2ERR checker
   handles the NMR ensemble separately.
 - [Series replay](../scripts/adhoc/verify_partner_series.py) runs each

@@ -8,6 +8,7 @@ from scripts.adhoc import verify_puf4_example as checker
 
 RNA = "C" * 9
 PARAGRAPHS = {
+    "P9": f"HO endonuclease mRNA, {RNA} (test)",
     "P25": "Construct 536–888 and four additional residues.",
     "P27": "Nine bases in the recognition segment.",
     "P28": "Apo model via 1M8Z. Complex via 3BWT. B562–885. Two other bases disordered.",
@@ -20,7 +21,7 @@ def manuscript(monkeypatch):
     assert set(checker.PARAGRAPHS) == PARAGRAPHS.keys()
     monkeypatch.setattr(checker, "PARAGRAPHS",
                         {k: hashlib.sha256(v.encode()).hexdigest() for k, v in PARAGRAPHS.items()})
-    methods = "".join(f'<p id="{k}">{v}</p>' for k, v in PARAGRAPHS.items())
+    methods = "".join(f'<p id="{k}">{v}</p>' for k, v in PARAGRAPHS.items() if k != "P9")
     methods = methods.replace("B562–885", "<em>B562</em>&ndash;885")
     return f"""<html><head>
     <meta name="citation_pmid" content="18327269">
@@ -38,6 +39,7 @@ def manuscript(monkeypatch):
     ("Puf4p", "PUM1"), ("536", "554"), ("Nine", "Eleven"), ("885", "884"),
     ("1M8Z", "1M8Y"), ("via 3BWT", "via 3BX3"), ("Two other", "Zero other"),
     ("3BX2 complex", "3BX3 complex"), ('id="P28"', 'id="P29"'), ("HO", "other"),
+    ("(test)", "(mutant only)"),
     ("</body>", '<p id="P31">other</p></body>'),
     ("</head>", '<meta name="citation_pmid" content="18327269"></head>'),
 ])
@@ -46,6 +48,14 @@ def test_recheck_manuscript(manuscript, target, replacement):
     assert target in manuscript
     with pytest.raises(ValueError):
         checker.check_manuscript(manuscript.replace(target, replacement).encode(), RNA)
+
+
+@pytest.mark.parametrize("tag", ["<p>", '<p id="other">', '<p id="P28">'])
+def test_nested_paragraph_cannot_supply_assignment(manuscript, tag):
+    # Even if the normalized text would be identical, the paragraph boundary changed.
+    broken = manuscript.replace('<p id="P9">', '<p id="P9">' + tag)
+    with pytest.raises(ValueError, match="Ambiguous manuscript paragraph"):
+        checker.check_manuscript(broken.encode(), RNA)
 
 
 def test_deposited_rna_must_match_paper(manuscript):

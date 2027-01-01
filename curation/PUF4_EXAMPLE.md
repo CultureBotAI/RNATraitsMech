@@ -47,9 +47,10 @@ for 3BX2 only.
 | 2 | B / D | D / B | 9–331 | 562–884 | 562–885 |
 
 All positions use one-based inclusive numbering. The archive supplies a
-missing-residue list and omits the atom-level exception table. Empty
-atom exception lists mean no annotations were available. Residue
-coverage alone cannot establish that every atom was present.
+missing-residue list and omits the atom-level exception table. Each
+chain therefore has `null` for `with_unobserved_atoms`. A checked
+table with no such exceptions for a chain gives an empty list.
+Residue coverage alone cannot establish that every atom was present.
 
 ## What evidence carries over?
 
@@ -78,7 +79,7 @@ compared the raw diffraction images.
 Use a trusted checkout with `just install` and `umask 077`. Keep the
 original inputs as single-link files at mode 0600 under
 `.temp/partner377/` at mode 0700. The verifier pins the complete input
-digests and the normalized text of manuscript paragraphs P25, P27,
+digests and the normalized text of manuscript paragraphs P9, P25, P27,
 P28 and P31. A different rendering or release requires a new review.
 
 | Input | Source and retrieval time on 2027-01-01 UTC | Format and original size |
@@ -97,7 +98,9 @@ just verify-partner-series
 ```
 
 The M5 preview left the output path empty. The first write matched
-the preview at 7,063 bytes. A second write kept the checksum and inode.
+the revised preview at 7,071 bytes. A second write kept the checksum
+and inode. The earlier 7,063-byte assessment from commit `82ec574`
+remains archived separately. Only the four atom exception fields changed.
 A conflicting file stops the run. With all seven directories present,
 the replay reproduced every assessment without changing any of them.
 M5 holds verified copies of the four original inputs in the local

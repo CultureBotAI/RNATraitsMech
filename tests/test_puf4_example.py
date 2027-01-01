@@ -217,7 +217,9 @@ def test_yeast_partner_and_private_save(workspace):
         assert copy["rna"]["with_coordinates"] == [[1, 9]] and not copy["rna"]["missing"]
         assert copy["protein"]["with_coordinates"] == [[left, right]]
         assert copy["protein"]["missing"] == [[1, left - 1], [right + 1, 335]]
-        assert not copy["protein"]["with_unobserved_atoms"]
+        assert study["atom_exception_table_present"] is False
+        for partner in ("protein", "rna"):
+            assert copy[partner]["with_unobserved_atoms"] is None
 
     assert checker.run(workspace, apply=True) == preview
     payload, metadata = path.read_bytes(), path.stat()
@@ -337,6 +339,19 @@ def test_deposit_must_match_even_unmodeled_residues(cif):
 def test_do_not_extend_chain_b_to_paper_endpoint(cif):
     # Author B/885 is label D/332. All fixture tables agree on this extra residue.
     with pytest.raises(ValueError):
+        checker.crystal(cif, RNA, SEGMENT)
+
+
+def test_mixed_occupancy_without_atom_table(cif):
+    # Keep the final modeled residue's positive CA and all residue-level annotations unchanged.
+    for key, column in cif.items():
+        if key.startswith("_atom_site."):
+            column.append(column[-1])
+    for field in ("label_atom_id", "auth_atom_id"):
+        cif["_atom_site." + field][-1] = "CB"
+    checker.crystal(cif, RNA, SEGMENT)
+    cif["_atom_site.occupancy"][-1] = "0"
+    with pytest.raises(ValueError, match="Recheck atom exceptions"):
         checker.crystal(cif, RNA, SEGMENT)
 
 

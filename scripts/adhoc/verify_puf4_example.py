@@ -55,8 +55,9 @@ FEATURES = (
     ("Repeat", "Pumilio 8", 823, 861, ()),
 )
 # Hash the reviewed, whitespace-normalized paragraphs including inline markup's text.
-# Respectively the construct, RNA, structure determination and deposition assignments.
+# Recognition sequence, construct, RNA, structure determination and deposition assignments.
 PARAGRAPHS = {
+    "P9": "8ed44e64b82731f4b955506641f6419798be6b33543aa6823cd8da1db0db66d5",
     "P25": "a84bdb40f4cdf2f8b591e2de8a6e98e463cad9452e68b410babf9dd9f1945ce7",
     "P27": "0b8df13b2a2c77e935027244bf4a7d8adacfeda9b1014a6c1b10fc7864aeb9c3",
     "P28": "5ca66387aa4221be10b5cdc3199e407b2349158d6b8bff0d88f2a1c4d4af535e",
@@ -94,9 +95,11 @@ class Manuscript(HTMLParser):
         fields = dict(attrs)
         if tag == "meta":
             self.metadata.setdefault(fields.get("name"), []).append(fields.get("content"))
-        if tag == "p" and fields.get("id") in {*PARAGRAPHS, "P9"}:
+        if tag == "p" and self.current:
+            raise ValueError("Ambiguous manuscript paragraph")
+        if tag == "p" and fields.get("id") in PARAGRAPHS:
             key = fields["id"]
-            if self.current or key in self.paragraphs:
+            if key in self.paragraphs:
                 raise ValueError("Ambiguous manuscript paragraph")
             self.current = key
             self.paragraphs[key] = []

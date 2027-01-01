@@ -30,6 +30,16 @@ def puf_features(annotations):
     return features
 
 
+@pytest.mark.parametrize(("checker", "span"), [
+    (series.verify_puf4_example, [554, 888]), (series.verify_pum1_example, [828, 1176]),
+])
+def test_reassess_unsourced_repeat_evidence(checker, span):
+    features = puf_features(checker.FEATURES)
+    features[1]["evidences"] = [{"evidenceCode": "ECO:0000305"}]
+    with pytest.raises(ValueError, match="Reassess Pumilio"):
+        checker.check_repeats({"features": features}, span)
+
+
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
     root = tmp_path.resolve()

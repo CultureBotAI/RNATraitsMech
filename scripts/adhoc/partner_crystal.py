@@ -124,10 +124,10 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         raise ValueError("Recheck nonpolymer labels")
 
     if atom_table_absent:
-        # 3BX2 lacks atom-level annotations. Empty lists mean none reported.
+        # 3BX2 lacks atom-level annotations. Keep that distinct from a checked empty list.
         if zero_atoms or any(k.startswith("_pdbx_unobs_or_zero_occ_atoms.") for k in cif):
             raise ValueError("Recheck atom exceptions for this deposit")
-        partial = {label: set() for label in chains}
+        partial = None
     else:
         partial = atom_exceptions(cif, chains, positive, modeled, zero_atoms)
     scheme, missing, result = [], [], {}
@@ -151,7 +151,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             "mixed_occupancy": ranges(zero[label] & positive[label]),
             "zero_only": ranges(present[label] - positive[label]),
             "missing": ranges(names.keys() - present[label]),
-            "with_unobserved_atoms": ranges(partial[label]),
+            "with_unobserved_atoms": None if partial is None else ranges(partial[label]),
         }
     if overrides:
         raise ValueError("Unmatched author component in the polymer scheme")

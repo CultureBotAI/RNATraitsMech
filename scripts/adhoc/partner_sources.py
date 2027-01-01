@@ -63,8 +63,14 @@ def pumilio_features(entry: dict, span: list[int], length: int, expected: tuple)
                 or type(left) is not int or type(right) is not int or not 1 <= left <= right <= length):
             raise ValueError("Recheck the domain or repeat interval")
         if left <= span[1] and right >= span[0]:
-            evidence = tuple(sorted((e["evidenceCode"], e["source"], e["id"])
-                                    for e in feature.get("evidences", [])))
+            items = feature.get("evidences", [])
+            fields = ("evidenceCode", "source", "id")
+            if not isinstance(items, list) or any(
+                not isinstance(e, dict) or not all(isinstance(e.get(k), str) and e[k] for k in fields)
+                for e in items
+            ):
+                raise ValueError("Reassess Pumilio feature evidence attribution")
+            evidence = tuple(sorted((e["evidenceCode"], e["source"], e["id"]) for e in items))
             observed.append((feature["type"], feature["description"], left, right, evidence))
     observed.sort(key=lambda row: row[2])
     if tuple(observed) != expected:
