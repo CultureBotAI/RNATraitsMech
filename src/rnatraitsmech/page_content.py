@@ -238,13 +238,8 @@ class _Page(HTMLParser):
         if self_closed or comparison:
             return
 
-        stack = self.openings.setdefault(tag, [])
         opening = _Opening()
-        if self.ambiguous and stack and stack[-1].word is None:
-            # Nested wrappers share one list, so each possible word is
-            # recorded and cleared once, regardless of the nesting depth.
-            opening.pending_children = stack[-1].pending_children
-        stack.append(opening)
+        self.openings.setdefault(tag, []).append(opening)
         if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
             opening.word = len(self.literal)
             self.literal.append(f" {tag} ")
@@ -255,12 +250,11 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag):
         if stack := self.openings.get(tag):
             opening = stack.pop()
-            # In <data class="x">See <data> note</data>, the end tag
-            # might belong to the outer wrapper. Defer all sibling words
-            # until the last same-name wrapper has a matching end.
-            if self.ambiguous and stack and stack[-1].word is None:
+            # An end tag might belong to any same-name ancestor. Keep all
+            # possible words on the outermost opening until the group balances.
+            if self.ambiguous and stack:
                 if opening.word is not None:
-                    stack[-1].pending_children.append(opening.word)
+                    stack[0].pending_children.append(opening.word)
             else:
                 if opening.word is not None:
                     self.literal[opening.word] = ""
