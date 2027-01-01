@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: puf4-archive
+  path: curation/PUF4_ARCHIVE.md
+session:
+  id: 2027-01-01T042332Z-codex-fcf50d
+  timestamp: '2027-01-01T04:23:32Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/383
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/384
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Compare three 3BX2 coordinate files and review the six supplementary figures.
+  details: The January 2009 and January 2012 wwPDB snapshots agree with 3BX2 revision 1.2 on the checked
+    polymer fields. All mark B885 missing. The paper reports B885 modeled. The supplement leaves the full
+    molecules unresolved. Kept the original private observation unchanged.

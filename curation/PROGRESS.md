@@ -10,8 +10,9 @@ earlier results when a source changes.
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 [Seven primary studies](PARTNER_SERIES.md) support seven private observations
 across five human references and [yeast Puf4](PUF4_EXAMPLE.md).
-Check the [3BX2 chain B endpoint](https://github.com/CultureBotAI/RNATraitsMech/issues/383)
-and the [extent of the two assayed molecules](https://github.com/CultureBotAI/RNATraitsMech/issues/384).
+The [archive comparison](PUF4_ARCHIVE.md) confirms the chain B endpoint
+back to January 2009. Revisit the remaining differences when new primary
+evidence identifies the missing ends or explains the paper's endpoint.
 Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 
@@ -189,6 +190,17 @@ Only those four fields changed. The revised preview and save agreed at
 7,071 bytes. The repeat and seven-study replay preserved checksums and
 inodes. All 707 focused tests passed. The four local literature records
 await publication.
+
+### Puf4 archive and supplement · 2027-01-01 UTC
+
+The [January 2009 and January 2012 snapshots](PUF4_ARCHIVE.md)
+match 3BX2 revision 1.2 on the checked fields for all 5,553 polymer
+atom rows. B885 is missing in all three files. The paper reports
+B885 as modeled ([#383](https://github.com/CultureBotAI/RNATraitsMech/issues/383)).
+The six supplementary figures leave the extra segments unresolved
+([#384](https://github.com/CultureBotAI/RNATraitsMech/issues/384)). M5 verified
+the three additional private sources and preserved the original
+7,071-byte assessment. The series still counts seven studies.
 
 ## Before scaling
 
