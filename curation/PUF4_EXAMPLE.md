@@ -52,6 +52,10 @@ chain therefore has `null` for `with_unobserved_atoms`. A checked
 table with no such exceptions for a chain gives an empty list.
 Residue coverage alone cannot establish that every atom was present.
 
+The [historical comparison](PUF4_ARCHIVE.md) finds the same endpoints
+in January 2009 and January 2012. The six supplementary figures leave
+the complete assayed molecules unresolved.
+
 ## What evidence carries over?
 
 The UniProt Consortium annotates PUM-HD at 539–888 with PROSITE-ProRule

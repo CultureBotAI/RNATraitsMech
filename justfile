@@ -418,6 +418,10 @@ verify-pum1-erk2-example *args:
 verify-puf4-example *args:
     uv run python -m scripts.adhoc.verify_puf4_example "$@"
 
+# Compare the historical 3BX2 snapshots and verify the reviewed supplement digest.
+verify-puf4-archive:
+    uv run python -m scripts.adhoc.verify_puf4_archive
+
 # Replay seven studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
