@@ -421,6 +421,14 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field, snippet, reject", [
+    ('See <i>When 0<i op="&lt;=" a<=j>0</i> holds', 'See When 0<i op="<=" a<=j>0 holds', True),
+    ('See <i>When 0<i a<=j op="&lt;=">0</i> holds', 'See When 0<i a<=j op="<=">0 holds', True),
+    ("When 0<i title=\"x<='y'\" <= j>0 holds", "When 0<i title=\"x<='y'\" <= j>0 holds", True),
+    ('When 0<i data-a&lt;="1" <= j>0 holds', 'When 0<i data-a<="1" <= j>0 holds', True),
+    ('When 0<i a<="1" b<=j>0 holds', 'When 0<i a<="1" b<=j>0 holds', True),
+    ('When 0<i <= j<="k">0 holds', 'When 0<i <= j<="k">0 holds', True),
+    ("When 0<i data-1<j>0 holds", "When 0<i data-1<j>0 holds", True),
+    ("When 0<i data-1&lt;j>0 holds", "When 0<i data-1<j>0 holds", True),
     ("When 0<i <= j<k>0 holds", "When 0<i <= j<k>0 holds", True),
     ("When 0<i <= j&lt;k>0 holds", "When 0<i <= j<k>0 holds", True),
     ("When 0<i <= n&#32;+&#32;1>0 holds", "When 0<i <= n + 1>0 holds", True),
@@ -502,6 +510,20 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
         rejected(site, name, snippet)
     else:
         docs.check_public_files(site)
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operand", ["&quot;x&quot;", "&#39;x&#39;"])
+def test_encoded_quotes_do_not_delimit_an_attribute(site, name, operand):
+    set_evidence(site, {"snippet": 'When 0<i <= "x">0 holds'})
+    field = f"When 0<i <= {operand}>0 holds"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        # Preserve the entity spelling through the guide's outer HTML layer.
+        field = field.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    rejected(site, name, "holds")
 
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])

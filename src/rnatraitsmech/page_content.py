@@ -23,8 +23,12 @@ _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
-# HTMLParser strips assignment quotes. A quoted right side is markup.
-_QUOTED_LESS_EQUAL = re.compile(r"""<\s*=\s*["']""")
+# HTMLParser strips assignment quotes. Consume each complete value in the
+# original tag so a quote in one assignment cannot affect the next one.
+# Only an unquoted value fills the second group. Later quotes are data.
+_ASSIGNMENT = re.compile(
+    r"""(?<=\s)([^\s=>]+)\s*=+\s*(?:"[^"]*"|'[^']*'|([^\s"'>][^\s>]*))"""
+)
 # Keep paragraph boundaries when decoded text goes through the parser again.
 _PARAGRAPH = "\u2029"
 # Whitespace within a block followed by a word beginning with a letter.
@@ -60,18 +64,18 @@ _FLAGS = {
 }
 
 
-def _less_equal(raw: str, attrs) -> bool:
-    # HTMLParser reads "n<=j" as ("n<", "j"). Test the name, never the
-    # value, which can itself contain a comparison or an entire chain.
-    for name, value in attrs:
-        if value is None:
+def _less_equal(raw: str) -> bool:
+    # In "n<=j" the name is "n<". Decode names only after identifying
+    # delimiters. An entity such as &quot; cannot start a quoted value.
+    for match in _ASSIGNMENT.finditer(raw):
+        name, unquoted = match.groups()
+        if unquoted is None:
             continue
-        # A custom attribute can end in an encoded suffix (data-x&lt;=y).
-        # A separate operator after a flag (data-x &lt;= y) is still math.
+        # A custom attribute can have an encoded suffix (data-x&lt;=y).
         if name.endswith("<") or (
-            not name.startswith(("data-", "aria-")) and unescape(name).endswith("<")
+            not name.lower().startswith(("data-", "aria-")) and unescape(name).endswith("<")
         ):
-            return not _QUOTED_LESS_EQUAL.search(unescape(raw))
+            return True
     return False
 
 
@@ -230,9 +234,10 @@ class _Page(HTMLParser):
             self.extra.extend(value for _, value in attrs if value)
 
         comparison = (
-            equality or _less_equal(raw, attrs)
+            equality or _less_equal(raw)
             or any(
-                value is None and name not in _FLAGS and not name.startswith("data-")
+                value is None and name not in _FLAGS
+                and (not name.startswith("data-") or "<" in unescape(name))
                 for name, value in attrs
             )
         )
