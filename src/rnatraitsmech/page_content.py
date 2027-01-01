@@ -27,7 +27,7 @@ _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
 # a closing quote or a slash. Check one complete assignment at a time.
 # The last group is None for a quoted value and may be empty otherwise.
 _ASSIGNMENT = re.compile(
-    r"""(?<=['"/\t\n\r\f ])([^\t\n\r\f />=]+)[\t\n\r\f ]*=[\t\n\r\f ]*"""
+    r"""(?<=['"/\t\n\r\f ])([^\t\n\r\f />][^\t\n\r\f />=]*)[\t\n\r\f ]*=[\t\n\r\f ]*"""
     r"""(?:"[^"]*"|'[^']*'|((?!["'])[^>\t\n\r\f ]*))"""
 )
 # Keep paragraph boundaries when decoded text goes through the parser again.
@@ -73,9 +73,12 @@ def _comparison_assignment(raw: str, attrs) -> bool:
         name, unquoted = match.groups()
         if unquoted is None:
             continue
-        # In "data-1 != j" the left operand looks like an empty data
-        # attribute. Keep the expression without admitting a quoted RHS.
-        if name == "!" and data_operand:
+        # In "data-1 != j" or "a == data-2" an operand can look like
+        # an empty data attribute. The parser can split == across the
+        # assignment delimiter and either the name or the bare value.
+        if data_operand and (name in {"!", "="} or unquoted == "="):
+            return True
+        if name in {"!", "="} and unquoted.lower().startswith("data-"):
             return True
         # A custom attribute can have an encoded suffix (data-x&lt;=y).
         if name.endswith("<") or (
