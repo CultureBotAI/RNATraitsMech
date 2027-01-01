@@ -93,6 +93,35 @@ def check_puf4_study(example: dict, entry: dict) -> None:
         raise ValueError("Recheck the deposited Puf4 protein segment")
 
 
+def check_l7ae_study(example: dict, entry: dict) -> None:
+    """Recheck the deposited chain and the RNA evidence even when replay matches the saved bytes."""
+    verify_l7ae_example.check_chain(entry)
+    protein = example["assayed_protein"]
+    span = protein["reference_span"]
+    ref = example["protein_reference"]
+    if (entry["organism"]["taxonId"] != 224325 or ref.get("taxon") != "NCBITaxon:224325"
+            or protein.get("source_taxon") != "NCBITaxon:2234"
+            or protein.get("expression_host") != "NCBITaxon:511693"
+            or ref.get("chain_id") != "PRO_0000136789" or span != [1, 119]
+            or protein["label_span"] != span or protein["matched_residues"] != 119 or ref["length"] != 119
+            or protein["segment_sha256"] != ref["sequence_sha256"]):
+        raise ValueError("Recheck L7Ae chain, reference strain, source and host")
+
+    rna = example["rna"]
+    canonical = rna.get("canonical_sequence_sha256")
+    # The individual verifier checks the exact sequence digests against the pinned polymers.
+    # This comparison also distinguishes JSON booleans, integers and floats in the annotations.
+    expected = {
+        "synthetic": True, "label_span": [1, 25], "author_span": [1, 25],
+        "modified_residues": [{"label_position": i, "component": "5BU", "parent": "U"} for i in (3, 5, 21)],
+        "reported_fold": {"name": "classical kink-turn", "source": "PMID:15130473", "scope": "bound"},
+    }
+    if (not isinstance(canonical, str) or not re.fullmatch("[0-9a-f]{64}", canonical)
+            or canonical == rna["sequence_sha256"]
+            or encoded({key: rna.get(key) for key in expected}) != encoded(expected)):
+        raise ValueError("Recheck L7Ae RNA digests, modified residues and reported fold")
+
+
 def check_features(folder: Path, example: dict) -> None:
     """Recheck UniProtKB annotations for the aligned span against the pinned source."""
     accession = example["protein_reference"]["accession"]
@@ -123,16 +152,7 @@ def check_features(folder: Path, example: dict) -> None:
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
     if accession == "UniProtKB:O29494":
-        verify_l7ae_example.check_chain(entry)
-        protein = example["assayed_protein"]
-        ref = example["protein_reference"]
-        if (entry["organism"]["taxonId"] != 224325 or ref.get("taxon") != "NCBITaxon:224325"
-                or protein.get("source_taxon") != "NCBITaxon:2234"
-                or protein.get("expression_host") != "NCBITaxon:511693"
-                or ref.get("chain_id") != "PRO_0000136789" or span != [1, 119]
-                or protein["label_span"] != span or protein["matched_residues"] != 119 or ref["length"] != 119
-                or protein["segment_sha256"] != ref["sequence_sha256"]):
-            raise ValueError("Recheck L7Ae chain, reference strain, source and host")
+        check_l7ae_study(example, entry)
         return
     if accession == "UniProtKB:Q14671":
         name = "PUM1"

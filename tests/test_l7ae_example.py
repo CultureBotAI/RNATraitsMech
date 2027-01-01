@@ -233,6 +233,7 @@ def test_private_save_once(workspace, monkeypatch, capsys):
     ("atom_site.group_PDB", 2, "ATOM"), ("atom_site.group_PDB", 17, "HETATM"),
     ("atom_site.group_PDB", -1, "HETATM"), ("atom_site.label_comp_id", 27, "U"),
     ("atom_site.type_symbol", 2, "C"), ("atom_site.type_symbol", 17, "BR"),
+    ("atom_site.type_symbol", 17, "Br"), ("atom_site.type_symbol", 17, "br"),
     ("atom_site.occupancy", 27, "0"), ("atom_site.occupancy", 0, "nan"),
 ])
 def test_inconsistent_deposit(cif, field, index, bad):
@@ -332,3 +333,21 @@ def test_release_bound_to_body(workspace, monkeypatch):
     with pytest.raises(ValueError):
         checker.run(workspace, apply=True)
     assert not (workspace / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("position", [0, -1, 26, True, "3", 3.0])
+def test_invalid_modification_position(cif, position):
+    with pytest.raises(ValueError, match="Invalid modified RNA position"):
+        checker.coverage(cif, RNA, REFERENCE, checker.LAYOUT, rna_modifications={position: "5BU"})
+
+
+@pytest.mark.parametrize("monomer", [None, 5, "", " ", " 5BU", "A", "C", "G", "U", "u"])
+def test_invalid_modification_component(cif, monomer):
+    with pytest.raises(ValueError, match="Invalid modified RNA component"):
+        checker.coverage(cif, RNA, REFERENCE, checker.LAYOUT, rna_modifications={18: monomer})
+
+
+def test_mixed_case_bromine_atom_at_ordinary_site(cif):
+    cif["_atom_site.label_atom_id"][17] = cif["_atom_site.auth_atom_id"][17] = "Br"
+    with pytest.raises(ValueError, match="bromine"):
+        checker.crystal(cif, RNA, REFERENCE)

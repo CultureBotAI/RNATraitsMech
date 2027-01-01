@@ -132,6 +132,13 @@ def workspace(tmp_path, monkeypatch):
                 features=series.verify_puf4_example.check_repeats(entry, span),
             )
         elif name == "partner421":
+            example["rna"].update(
+                label_span=[1, 25], author_span=[1, 25], synthetic=True, canonical_sequence_sha256="8" * 64,
+                modified_residues=[
+                    {"label_position": i, "component": "5BU", "parent": "U"} for i in (3, 5, 21)
+                ],
+                reported_fold={"name": "classical kink-turn", "source": "PMID:15130473", "scope": "bound"},
+            )
             example["assayed_protein"].update(
                 label_span=[1, 119], reference_span=[1, 119], matched_residues=119,
                 source_taxon="NCBITaxon:2234", expression_host="NCBITaxon:511693",
@@ -590,4 +597,37 @@ def test_reassess_new_l7ae_domain(workspace):
     hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     stage()
     with pytest.raises(ValueError, match="Reassess domains overlapping"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("field", "wrong"), [
+    ("synthetic", 1), ("label_span", [1, 24]), ("author_span", [2, 26]),
+    ("canonical_sequence_sha256", "1" * 64), ("canonical_sequence_sha256", "invalid"),
+    ("modified_residues", []), ("reported_fold", {"name": "classical kink-turn", "source": "sequence"}),
+    ("synthetic", None), ("canonical_sequence_sha256", None), ("modified_residues", None),
+    ("reported_fold", None),
+])
+def test_l7ae_rna_even_when_fresh_and_saved_agree(workspace, field, wrong):
+    root, results, _, stage = workspace
+    rna = results["partner421"]["example"]["rna"]
+    if wrong is None:
+        del rna[field]
+    else:
+        rna[field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="L7Ae RNA"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("field", "wrong"), [
+    ("component", "U"), ("parent", "A"), ("label_position", 18), ("label_position", 3.0),
+    ("scope", "unbound"), ("source", "sequence"), ("name", "other"),
+])
+def test_l7ae_modified_sites_and_fold(workspace, field, wrong):
+    root, results, _, stage = workspace
+    rna = results["partner421"]["example"]["rna"]
+    target = rna["reported_fold"] if field in rna["reported_fold"] else rna["modified_residues"][0]
+    target[field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="L7Ae RNA"):
         series.run(root)

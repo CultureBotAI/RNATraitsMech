@@ -1,0 +1,30 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: l7ae-example
+  path: scripts/adhoc/verify_l7ae_example.py
+session:
+  id: 2027-01-01T221034Z-codex-bbd83a
+  timestamp: '2027-01-01T22:10:34Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/423
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/424
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/425
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/426
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/422
+events:
+- type: EDIT
+  outcome: changed
+  summary: Recheck modified RNA and its primary evidence during series replay
+  details: Addressed four follow-ups from the Neon xhigh review of cd32a83. The series now checks the
+    two RNA digests, three modified sites, synthetic origin and bound fold attribution. The shared code
+    rejects invalid modification labels. Mixed-case bromine symbols trigger the site check. Moved the
+    comparison link to the eighth source. Before the changes 31 new test cases failed. All 246 focused
+    tests now pass. M5 replay preserved eight private assessments.

@@ -57,6 +57,9 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
     modified = rna_modifications or {}
     if any(type(i) is not int or not 1 <= i <= len(rna) for i in modified):
         raise ValueError("Invalid modified RNA position")
+    if any(not isinstance(mon, str) or not mon.isascii() or not mon.isalnum()
+           or mon.upper() in {"A", "C", "G", "U"} for mon in modified.values()):
+        raise ValueError("Invalid modified RNA component")
     # Overrides apply only to the scheme's author monomer field. Check and
     # consume each exact (label chain, label position, deposited component).
     overrides = dict(scheme_names or {})

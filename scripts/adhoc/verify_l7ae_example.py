@@ -153,7 +153,7 @@ def crystal(cif: dict, rna: str, sequence: str) -> list[dict]:
            [(label, mon, str(i), author, mon, str(i), "?", "U")
             for label, author in (("A", "C"), ("B", "D")) for i, mon in MODIFIED.items()])
     sites = rows(cif, "atom_site", "label_asym_id label_seq_id label_comp_id label_atom_id type_symbol")
-    bromine = [site for site in sites if "BR" in site[-2:]]
+    bromine = [site for site in sites if any(v.upper() == "BR" for v in site[-2:])]
     if sorted(bromine) != sorted((label, str(i), mon, "BR", "BR")
                                  for label in "AB" for i, mon in MODIFIED.items()):
         raise ValueError("Recheck bromine atom identity at every modified position")
