@@ -23,11 +23,8 @@ _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
-# The first operand may be joined to the operator (n-1<=j) or spaced
-# (loop <= j). Keep chains together, but never consume a quoted value.
-_LESS_EQUAL = re.compile(
-    r"""<[^\s/>]+\s+(?:[^\s<>"']+\s*)?(?:<=\s*[^\s<>"'=]+\s*)+>"""
-)
+# HTMLParser strips assignment quotes. A quoted right side is markup.
+_QUOTED_LESS_EQUAL = re.compile(r"""<\s*=\s*["']""")
 # Keep paragraph boundaries when decoded text goes through the parser again.
 _PARAGRAPH = "\u2029"
 # Whitespace within a block followed by a word beginning with a letter.
@@ -64,14 +61,18 @@ _FLAGS = {
 
 
 def _less_equal(raw: str, attrs) -> bool:
-    if not _LESS_EQUAL.fullmatch(unescape(raw)):
-        return False
-    # An encoded suffix on a custom attribute (data-label&lt;=y) is markup.
-    # A separate operator after a flag (data-x &lt;= y) is still a comparison.
-    return not any(
-        name.startswith("data-") and not name.endswith("<") and unescape(name).endswith("<")
-        for name, _ in attrs
-    )
+    # HTMLParser reads "n<=j" as ("n<", "j"). Test the name, never the
+    # value, which can itself contain a comparison or an entire chain.
+    for name, value in attrs:
+        if value is None:
+            continue
+        # A custom attribute can end in an encoded suffix (data-x&lt;=y).
+        # A separate operator after a flag (data-x &lt;= y) is still math.
+        if name.endswith("<") or (
+            not name.startswith(("data-", "aria-")) and unescape(name).endswith("<")
+        ):
+            return not _QUOTED_LESS_EQUAL.search(unescape(raw))
+    return False
 
 
 def _has_left_operand(text: str) -> bool:

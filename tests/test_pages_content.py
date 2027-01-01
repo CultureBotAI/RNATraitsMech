@@ -223,6 +223,7 @@ def test_short_complete_quotation_still_blocks_upload(site):
     "<i &#60;='y'>archive</i>",
     '<i n<="y">archive</i>',
     '<i data-label&lt;=y>archive</i>',
+    '<i aria-label&lt;=y>archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
     "<data data-x>archive</data>",
@@ -420,6 +421,20 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field, snippet, reject", [
+    ("When 0<i <= j<k>0 holds", "When 0<i <= j<k>0 holds", True),
+    ("When 0<i <= j&lt;k>0 holds", "When 0<i <= j<k>0 holds", True),
+    ("When 0<i <= n&#32;+&#32;1>0 holds", "When 0<i <= n + 1>0 holds", True),
+    ("See <i>When 0<i a<b<=c>0</i> holds", "See When 0<i a<b<=c>0 holds", True),
+    ("See <i>When 0<i <= j==k>0</i> holds", "See When 0<i <= j==k>0 holds", True),
+    ("See <i>When 0<i a<=b, c<=d>0</i> holds", "See When 0<i a<=b, c<=d>0 holds", True),
+    ('See <i>When 0<i k="1" a<=j>0</i> holds', 'See When 0<i k="1" a<=j>0 holds', True),
+    ("See <i>When 0<i k=1 a<=j>0</i> holds", "See When 0<i k=1 a<=j>0 holds", True),
+    ("See <i>When 0<i <= j open>0</i> holds", "See When 0<i <= j open>0 holds", True),
+    ("<data>archive 0<data <= j<k>1</data>", "data archive", False),
+    ("<data value=x&lt;&#61;y>archive</data>", "data value x y archive", False),
+    ("<data data-x=a&lt;=b>archive</data>", "data data x a b archive", False),
+    ("<data value=x&lt;&#61;y>See <data> note</data>", "data note", True),
+    ("<data data-x=a&lt;=b>See <data> note</data>", "data note", True),
     ("When 0<i n-1<=j>0 holds", "When 0<i n-1<=j>0 holds", True),
     ("When 0<i -1<=j>0 holds", "When 0<i -1<=j>0 holds", True),
     ("When 0<i 0.5<=j>0 holds", "When 0<i 0.5<=j>0 holds", True),
