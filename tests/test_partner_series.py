@@ -1,4 +1,4 @@
-"""Check synthetic replay and read-only receipts for #359, #362, #368, #373 and #377, 2027-01-01 UTC."""
+"""Check synthetic replay and read-only receipts for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC."""
 
 import hashlib
 import json
@@ -61,6 +61,9 @@ def workspace(tmp_path, monkeypatch):
             features = puf_features(series.verify_pum1_example.FEATURES)
         elif name == "partner377":
             features = puf_features(series.verify_puf4_example.FEATURES)
+        elif name == "partner421":
+            features = [{"type": "Chain", "featureId": "PRO_0000136789",
+                         "location": domain("Chain", 1, 119)["location"]}]
         elif name == "partner362":
             features = [domain("KH 3", 406, 473)]
         else:
@@ -71,6 +74,8 @@ def workspace(tmp_path, monkeypatch):
         ]}
         if name == "partner377":
             entry["organism"] = {"taxonId": 559292}
+        elif name == "partner421":
+            entry.update(organism={"taxonId": 224325}, features=features)
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
         source.chmod(0o600)
@@ -126,6 +131,14 @@ def workspace(tmp_path, monkeypatch):
                 length=888, entry_version=207, sequence_version=2, taxon="NCBITaxon:559292",
                 features=series.verify_puf4_example.check_repeats(entry, span),
             )
+        elif name == "partner421":
+            example["assayed_protein"].update(
+                label_span=[1, 119], reference_span=[1, 119], matched_residues=119,
+                source_taxon="NCBITaxon:2234", expression_host="NCBITaxon:511693",
+            )
+            example["protein_reference"].update(
+                length=119, sequence_sha256="2" * 64, taxon="NCBITaxon:224325", chain_id="PRO_0000136789",
+            )
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
@@ -145,6 +158,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_pum1_example, "run", reader("partner368"))
     monkeypatch.setattr(series.verify_pum1_erk2_example, "run", reader("partner373"))
     monkeypatch.setattr(series.verify_puf4_example, "run", reader("partner377"))
+    monkeypatch.setattr(series.verify_l7ae_example, "run", reader("partner421"))
 
     def stage():
         for name, result in results.items():
@@ -164,15 +178,17 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 7 private RNA–protein studies.\n"
-    assert series.run(root) == 7
+    assert capsys.readouterr().out == "Verified 8 private RNA–protein studies.\n"
+    assert series.run(root) == 8
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
     assert snapshot() == before
 
 
-@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368", "partner373", "partner377"])
+@pytest.mark.parametrize("name", [
+    "partner359", "partner362", "partner368", "partner373", "partner377", "partner421",
+])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
 ])
@@ -547,4 +563,31 @@ def test_puf4_repeats_have_no_copied_evidence_even_when_reader_and_saved_agree(w
     repeat["evidences"] = features[0]["evidences"]
     stage()
     with pytest.raises(ValueError, match="Puf4 domain and repeat evidence"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("section", "field", "wrong"), [
+    ("protein_reference", "chain_id", "other"), ("protein_reference", "taxon", "NCBITaxon:2234"),
+    ("assayed_protein", "source_taxon", "NCBITaxon:224325"),
+    ("assayed_protein", "expression_host", "NCBITaxon:2234"),
+    ("assayed_protein", "segment_sha256", "a" * 64),
+])
+def test_l7ae_reference_must_describe_the_deposited_chain(workspace, section, field, wrong):
+    root, results, _, stage = workspace
+    results["partner421"]["example"][section][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="L7Ae"):
+        series.run(root)
+
+
+def test_reassess_new_l7ae_domain(workspace):
+    root, results, _, stage = workspace
+    path = root / "partner421" / "O29494.json"
+    entry = json.loads(path.read_bytes())
+    entry["features"].append(domain("Other", 1, 119))
+    path.write_bytes(json.dumps(entry).encode())
+    hashes = results["partner421"]["example"]["source_sha256"]
+    hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    stage()
+    with pytest.raises(ValueError, match="Reassess domains overlapping"):
         series.run(root)

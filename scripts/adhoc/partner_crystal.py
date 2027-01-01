@@ -1,4 +1,4 @@
-"""Reconcile six crystal deposits for #359, #362, #368, #373 and #377, 2027-01-01 UTC.
+"""Reconcile seven crystal deposits for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
 coverage in label coordinates. All have a single model. Only 3Q0N reverses
@@ -48,10 +48,15 @@ def ranges(positions: set[int]) -> list[list[int]]:
 
 
 def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
+             rna_modifications: dict[int, str] | None = None,
              scheme_names: dict[tuple[str, int, str], str] | None = None,
              alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None,
              atom_table_absent: bool = False) -> dict:
     """Join by chain and position, never by searching for a run of identical bases."""
+    # Only explicit RNA positions can require polymer HETATM records (1RLG).
+    modified = rna_modifications or {}
+    if any(type(i) is not int or not 1 <= i <= len(rna) for i in modified):
+        raise ValueError("Invalid modified RNA position")
     # Overrides apply only to the scheme's author monomer field. Check and
     # consume each exact (label chain, label position, deposited component).
     overrides = dict(scheme_names or {})
@@ -65,7 +70,10 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         (layout.rna_entity, layout.rna_labels, layout.rna_authors, rna),
         (layout.protein_entity, layout.protein_labels, layout.protein_authors, protein)
     ):
-        names = [aa if entity == layout.rna_entity else protein_letters_1to3[aa].upper() for aa in sequence]
+        if entity == layout.rna_entity:
+            names = [modified.get(i, base) for i, base in enumerate(sequence, 1)]
+        else:
+            names = [protein_letters_1to3[aa].upper() for aa in sequence]
         residues.extend((entity, str(i), name) for i, name in enumerate(names, 1))
         for label, author in zip(labels, authors, strict=True):
             offset = layout.protein_offset if entity == layout.protein_entity else layout.rna_offset
@@ -77,7 +85,10 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         components[entity] = component
         entity_ids.update(dict.fromkeys(labels, entity))
     expect(cif, "struct_asym", "id entity_id", entity_ids.items())
-    expect(cif, "pdbx_entity_nonpoly", "entity_id comp_id", components.items())
+    if components:
+        expect(cif, "pdbx_entity_nonpoly", "entity_id comp_id", components.items())
+    elif any(k.startswith("_pdbx_entity_nonpoly.") for k in cif):
+        raise ValueError("Unexpected nonpolymer annotation")
     sites = rows(cif, "atom_site", "pdbx_PDB_model_num label_entity_id label_asym_id auth_asym_id "
                  "label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id "
                  "label_atom_id auth_atom_id occupancy group_PDB label_alt_id Cartn_x Cartn_y Cartn_z")
@@ -102,7 +113,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             continue
         _, strand, names, offset = chains[label]
         index = int(pos)
-        if (group != "ATOM" or author != strand or str(index + offset) != number or ins != "?"
+        expected_group = "HETATM" if entity == layout.rna_entity and index in modified else "ATOM"
+        if (group != expected_group or author != strand or str(index + offset) != number or ins != "?"
                 or mon != comp or names.get(index) != mon or atom != name):
             raise ValueError("Recheck polymer atom type and residue identifiers")
         key = (label, index, atom)
@@ -124,7 +136,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         raise ValueError("Recheck nonpolymer labels")
 
     if atom_table_absent:
-        # 3BX2 lacks atom-level annotations. Keep that distinct from a checked empty list.
+        # 3BX2 and 1RLG lack atom-level annotations. Keep that distinct from a checked empty list.
         if zero_atoms or any(k.startswith("_pdbx_unobs_or_zero_occ_atoms.") for k in cif):
             raise ValueError("Recheck atom exceptions for this deposit")
         partial = None
@@ -204,7 +216,7 @@ def assemblies(cif: dict, chains: dict, layout: Layout) -> list[dict]:
     result = []
     paired = zip(pairs, sorted(groups), strict=True)
     for i, ((rna, protein, extras), (key, operation, members)) in enumerate(paired, 1):
-        labels = [rna, protein, *extras.split(",")]
+        labels = [rna, protein, *(extras.split(",") if extras else [])]
         if key != str(i) or operation != "1" or sorted(members.split(",")) != sorted(labels):
             raise ValueError("Recheck the partners in each assembly")
         result.append({"assembly": key, "rna": chains[rna], "protein": chains[protein]})

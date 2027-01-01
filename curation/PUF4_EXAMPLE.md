@@ -98,6 +98,7 @@ just test -q tests/test_puf4_example.py tests/test_puf4_manuscript.py tests/test
 just verify-puf4-example
 just verify-puf4-example --apply
 just verify-puf4-example --apply
+# With all current series directories staged
 just verify-partner-series
 ```
 
@@ -105,8 +106,9 @@ The M5 preview left the output path empty. The first write matched
 the revised preview at 7,071 bytes. A second write kept the checksum
 and inode. The earlier 7,063-byte assessment from commit `82ec574`
 remains archived separately. Only the four atom exception fields changed.
-A conflicting file stops the run. With all seven directories present,
-the replay reproduced every assessment without changing any of them.
+A conflicting file stops the run. At this checkpoint the replay
+reproduced all seven assessments unchanged. The [current replay](PARTNER_SERIES.md#replay-without-writing)
+lists every required directory.
 M5 holds verified copies of the four original inputs in the local
 literature catalog. All four publication receipts were pending at
 this checkpoint. Keep the files and assessment private under

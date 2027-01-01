@@ -1,4 +1,4 @@
-"""Replay seven pinned RNA–protein studies for #359, #362, #368, #373 and #377, 2027-01-01 UTC.
+"""Replay eight pinned RNA–protein studies for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
+    verify_l7ae_example,
     verify_nova2_example,
     verify_pabpc1_example,
     verify_partner_example,
@@ -57,6 +58,10 @@ STUDIES = {
         verify_puf4_example, 1, "1.2",
         ("18327269", "10.1038/nsmb.1390", "3BX2", "UniProtKB:P25339"),
     ),
+    "partner421": (
+        verify_l7ae_example, 1, "1.4",
+        ("15130473", "10.1016/j.str.2004.02.033", "1RLG", "UniProtKB:O29494"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -68,6 +73,7 @@ DOMAINS = {
     "UniProtKB:Q14671": [("PUM-HD", 828, 1168)],
     # The Puf4 domain starts before the deposited segment. Preserve the full domain interval.
     "UniProtKB:P25339": [("PUM-HD", 539, 888)],
+    "UniProtKB:O29494": [],  # The reference annotates a Chain, with no Domain feature.
 }
 
 
@@ -116,6 +122,18 @@ def check_features(folder: Path, example: dict) -> None:
             observed.append((feature["description"], left, right))
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
+    if accession == "UniProtKB:O29494":
+        verify_l7ae_example.check_chain(entry)
+        protein = example["assayed_protein"]
+        ref = example["protein_reference"]
+        if (entry["organism"]["taxonId"] != 224325 or ref.get("taxon") != "NCBITaxon:224325"
+                or protein.get("source_taxon") != "NCBITaxon:2234"
+                or protein.get("expression_host") != "NCBITaxon:511693"
+                or ref.get("chain_id") != "PRO_0000136789" or span != [1, 119]
+                or protein["label_span"] != span or protein["matched_residues"] != 119 or ref["length"] != 119
+                or protein["segment_sha256"] != ref["sequence_sha256"]):
+            raise ValueError("Recheck L7Ae chain, reference strain, source and host")
+        return
     if accession == "UniProtKB:Q14671":
         name = "PUM1"
         features = verify_pum1_example.check_repeats(entry, span)
