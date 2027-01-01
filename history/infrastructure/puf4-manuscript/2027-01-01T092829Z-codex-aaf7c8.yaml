@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: puf4-manuscript
+  path: scripts/adhoc/verify_puf4_example.py
+session:
+  id: 2027-01-01T092829Z-codex-aaf7c8
+  timestamp: '2027-01-01T09:28:29Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/399
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/398
+events:
+- type: EDIT
+  outcome: changed
+  summary: Reject duplicate name or content attributes before reading manuscript citation metadata.
+  details: Neon xhigh identified a second case of ambiguous attribution during review of PR 398. Of eight
+    malformed synthetic citation tags, six passed and two raised a generic identity error before the change.
+    All 257 focused tests passed after the change. The M5 archive check and seven-study replay preserved
+    the saved assessments and their checksums.

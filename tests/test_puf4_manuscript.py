@@ -51,6 +51,24 @@ def test_recheck_manuscript(manuscript, target, replacement):
 
 
 @pytest.mark.parametrize("attrs", [
+    'name="other" name="citation_pmid" content="18327269"',
+    'name="citation_pmid" name="other" content="18327269"',
+    'name="citation_pmid" name="citation_pmid" content="18327269"',
+    'NAME="other" name="citation_pmid" content="18327269"',
+    'name="citation_pmid" content="12202039" content="18327269"',
+    'name="citation_pmid" content="18327269" content="12202039"',
+    'name="citation_pmid" content="18327269" content="18327269"',
+    'name="citation_pmid" CONTENT="12202039" content="18327269"',
+])
+def test_duplicate_attributes_cannot_assign_citation(manuscript, attrs):
+    target = '<meta name="citation_pmid" content="18327269">'
+    assert manuscript.count(target) == 1
+    broken = manuscript.replace(target, f"<meta {attrs}>")
+    with pytest.raises(ValueError, match="Ambiguous manuscript metadata"):
+        checker.check_manuscript(broken.encode(), RNA)
+
+
+@pytest.mark.parametrize("attrs", [
     'id="other" id="P9"', 'id="P9" id="other"', 'id="P9" id="P9"', 'ID="other" id="P9"',
 ])
 def test_duplicate_id_attributes_cannot_assign_paragraph(manuscript, attrs):
