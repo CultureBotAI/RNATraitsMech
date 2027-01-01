@@ -45,9 +45,27 @@ FIELDS = {
 
 def projected(cif: dict, category: str, fields: str) -> Counter:
     records = rows(cif, category, fields)
-    if category == "atom_site":
-        return Counter(row for row in records if row[0] == "ATOM")
-    return Counter(records)
+    if category != "atom_site":
+        return Counter(records)
+
+    # Only the known nonpolymer rows can be left out. A record type alone
+    # cannot exclude a polymer atom at the disputed position.
+    allowed = {(entity, label, component)
+               for entity, (component, labels) in puf4.LAYOUT.nonpolymers.items()
+               for label in labels}
+    polymer = Counter()
+    names = fields.split()
+    group = names.index("group_PDB")
+    for row in records:
+        if row[group] == "ATOM":
+            polymer[row] += 1
+            continue
+        site = dict(zip(names, row, strict=True))
+        key = (site["label_entity_id"], site["label_asym_id"], site["label_comp_id"])
+        if (row[group] != "HETATM" or key not in allowed or site["label_seq_id"] != "."
+                or site["auth_comp_id"] != site["label_comp_id"]):
+            raise ValueError("Recheck excluded atom identity")
+    return polymer
 
 
 def compare(archive: dict, current: dict, date: str) -> None:

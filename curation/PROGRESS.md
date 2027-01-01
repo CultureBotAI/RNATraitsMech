@@ -10,9 +10,10 @@ earlier results when a source changes.
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 [Seven primary studies](PARTNER_SERIES.md) support seven private observations
 across five human references and [yeast Puf4](PUF4_EXAMPLE.md).
-The [archive comparison](PUF4_ARCHIVE.md) confirms the chain B endpoint
-back to January 2009. Revisit the remaining differences when new primary
-evidence identifies the missing ends or explains the paper's endpoint.
+In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
+last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
+The paper reports B885. Revisit the discrepancy and the complete
+molecules when new primary evidence becomes available.
 Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 

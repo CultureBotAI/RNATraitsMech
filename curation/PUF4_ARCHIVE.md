@@ -10,7 +10,7 @@ The snapshots describe the same experiment and add no observations.
 
 ## What the snapshots establish
 
-| File | Last date in the file's revision history | Chain A coordinates | Chain B coordinates | Status of B885 |
+| File | Last date in the file's revision history | Protein author A (label C) | Protein author B (label D) | Status of B885 |
 |---|---|---|---|---|
 | 2009-01-05 snapshot | 2008-07-22 | 560–887 | 562–884 | Missing |
 | 2012-01-02 snapshot | 2009-02-24 | 560–887 | 562–884 | Missing |
@@ -21,6 +21,7 @@ the numbering table maps label D331 to author B884. Label D332 has
 PDB number 885, lacks a modeled author position and corresponds to B885
 in the missing-residue table. The two older missing-residue tables
 use author identifiers. The current file also gives the label position.
+RNA label A maps to author C, and RNA label B maps to author D.
 Both RNA copies have coordinates for all nine deposited positions.
 
 The older files use `database_PDB_rev`. The 2009 snapshot lists
@@ -80,7 +81,6 @@ at this checkpoint. Keep the evidence private under [#4](SOURCE_RIGHTS.md).
 ```bash
 just test -q tests/test_puf4_archive.py
 just verify-puf4-archive
-just verify-partner-series
 ```
 
 The [checker](../scripts/adhoc/verify_puf4_archive.py) pins SHA-256
@@ -90,7 +90,14 @@ legacy revision list. It then compares the polymer sequence, numbering,
 missing residues and 5,553 polymer atom rows per file using the shared
 fields listed in `FIELDS`. These include the coordinates, occupancies
 and B factors. Row order can change. Duplicate rows still count.
-This comparison excludes nonpolymer atoms and fields specific to one
-archive format. The checker verifies the PDF digest only. Reading the
-figures and judging whether they address the missing ends are separate
-review steps.
+The checker excludes fields specific to one archive format. Before
+excluding nonpolymer atoms from the comparison, it checks the entity,
+label chain and component against the known water and ion assignments
+and requires an inapplicable polymer position. The checker verifies the
+PDF digest only. Reading the figures and judging whether they address
+the missing ends are separate review steps.
+
+For the optional [seven-study replay](PARTNER_SERIES.md#replay-without-writing),
+stage the six earlier private partner directories in addition to
+`partner377/` before running `just verify-partner-series`. The two
+directories above suffice for the archive check.

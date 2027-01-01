@@ -35,14 +35,38 @@ def models(date="20120102"):
     return archive, current
 
 
+def append_water(archive, **changes):
+    water = {
+        "group_PDB": "HETATM", "label_entity_id": "5", "label_asym_id": "O", "label_seq_id": ".",
+        "label_comp_id": "HOH", "auth_comp_id": "HOH", "auth_asym_id": "A", "auth_seq_id": "1001",
+    }
+    water.update(changes)
+    for field in checker.FIELDS["atom_site"].split():
+        archive["_atom_site." + field].append(water.get(field, "other"))
+
+
 @pytest.mark.parametrize("date", ["20090105", "20120102"])
 def test_historical_rows_ignore_order_and_nonpolymer_atoms(date):
     archive, current = models(date)
     for key, column in archive.items():
         if key.startswith("_atom_site."):
             column.reverse()
-            column.append("HETATM" if key == "_atom_site.group_PDB" else "other")
+    append_water(archive)
     checker.compare(archive, current, date)
+
+
+@pytest.mark.parametrize("changes", [
+    {"label_entity_id": "2", "label_asym_id": "D", "label_seq_id": "332", "auth_seq_id": "885",
+     "auth_asym_id": "B", "label_comp_id": "HIS", "auth_comp_id": "HIS"},
+    {"label_entity_id": "1"}, {"label_asym_id": "D"}, {"label_seq_id": "332"},
+    {"label_comp_id": "HIS"}, {"auth_comp_id": "HIS"}, {"group_PDB": "other"},
+    {"label_entity_id": "3", "label_comp_id": "SO4", "auth_comp_id": "SO4"},
+])
+def test_only_known_nonpolymer_rows_may_be_excluded(changes):
+    archive, current = models()
+    append_water(archive, **changes)
+    with pytest.raises(ValueError, match="excluded atom"):
+        checker.compare(archive, current, "20120102")
 
 
 @pytest.mark.parametrize(("actual", "claimed"), [
@@ -107,7 +131,10 @@ def test_missing_residue_record_cannot_disappear():
 def test_nonpolymer_atoms_alone_cannot_establish_agreement():
     archive, current = models()
     for model in (archive, current):
-        model["_atom_site.group_PDB"] = ["HETATM", "HETATM"]
+        for key in model:
+            if key.startswith("_atom_site."):
+                model[key] = []
+        append_water(model)
     with pytest.raises(ValueError):
         checker.compare(archive, current, "20120102")
 
