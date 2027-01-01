@@ -58,6 +58,22 @@ def test_nested_paragraph_cannot_supply_assignment(manuscript, tag):
         checker.check_manuscript(broken.encode(), RNA)
 
 
+@pytest.mark.parametrize(("opening", "closing"), [
+    ("<div>", "</div>"), ("<table>", "</table>"), ("</body>", ""),
+    ("<em>", ""), ("<em/>", ""), ("<sup>", "</em>"), ("<a>", "<a></a></a>"),
+])
+def test_text_outside_reviewed_inline_markup(manuscript, opening, closing):
+    # Each substitution keeps the normalized text unchanged in HTMLParser.
+    broken = manuscript.replace("mRNA,", opening + "mRNA,").replace("(test)", "(test)" + closing)
+    with pytest.raises(ValueError, match="Ambiguous manuscript paragraph"):
+        checker.check_manuscript(broken.encode(), RNA)
+
+
+def test_balanced_manuscript_markup(manuscript):
+    wrapped = manuscript.replace("(test)", "<a><sup>(test)</sup></a>")
+    checker.check_manuscript(wrapped.encode(), RNA)
+
+
 def test_deposited_rna_must_match_paper(manuscript):
     with pytest.raises(ValueError, match="recognition sequence"):
         checker.check_manuscript(manuscript.encode(), "G" * 9)

@@ -180,13 +180,14 @@ The protein endpoint in chain B differs by one residue from the paper
 also reports material beyond both deposited sequences
 ([#384](https://github.com/CultureBotAI/RNATraitsMech/issues/384)).
 [PR #385](https://github.com/CultureBotAI/RNATraitsMech/pull/385) review
-identified five issues (#386–#390). The checker now verifies the full
-recognition paragraph and rejects nested paragraphs. It flags incomplete
+identified six issues (#386–#391). The checker now verifies the full
+recognition paragraph, permits only balanced inline markup within the
+reviewed paragraphs and rejects implicit paragraph endings. It flags incomplete
 feature evidence for review. Unavailable atom annotations now have the
 value `null` for each chain. M5 retained the original 7,063-byte assessment.
 Only those four fields changed. The revised preview and save agreed at
 7,071 bytes. The repeat and seven-study replay preserved checksums and
-inodes. All 699 focused tests passed. The four local literature records
+inodes. All 707 focused tests passed. The four local literature records
 await publication.
 
 ## Before scaling

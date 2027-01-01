@@ -90,13 +90,19 @@ class Manuscript(HTMLParser):
         self.metadata = {}
         self.paragraphs = {}
         self.current = None
+        self.inline: list[str] = []
 
     def handle_starttag(self, tag, attrs):
+        if self.current:
+            # HTMLParser does not imply an end tag for a paragraph before a
+            # block element. Admit only the inline vocabulary in this snapshot.
+            if tag not in {"em", "a", "sup", "strong"} or (tag == "a" and tag in self.inline):
+                raise ValueError("Ambiguous manuscript paragraph")
+            self.inline.append(tag)
+            return
         fields = dict(attrs)
         if tag == "meta":
             self.metadata.setdefault(fields.get("name"), []).append(fields.get("content"))
-        if tag == "p" and self.current:
-            raise ValueError("Ambiguous manuscript paragraph")
         if tag == "p" and fields.get("id") in PARAGRAPHS:
             key = fields["id"]
             if key in self.paragraphs:
@@ -104,13 +110,23 @@ class Manuscript(HTMLParser):
             self.current = key
             self.paragraphs[key] = []
 
+    def handle_startendtag(self, tag, attrs):
+        # In HTML a slash does not close a non-void inline element.
+        if self.current:
+            raise ValueError("Ambiguous manuscript paragraph")
+        super().handle_startendtag(tag, attrs)
+
     def handle_data(self, data):
         if self.current:
             self.paragraphs[self.current].append(data)
 
     def handle_endtag(self, tag):
-        if tag == "p":
+        if not self.current:
+            return
+        if tag == "p" and not self.inline:
             self.current = None
+        elif not self.inline or self.inline.pop() != tag:
+            raise ValueError("Ambiguous manuscript paragraph")
 
 
 def check_manuscript(data: bytes, rna: str) -> None:
