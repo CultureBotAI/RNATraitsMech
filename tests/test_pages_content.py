@@ -225,6 +225,8 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i data-label&lt;=y>archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
+    "<data data-x>archive</data>",
+    '<data data-x="">archive</data>',
     "<rt hidden>archive</rt>",
     '<data value="x"><data>archive</data></data>',
     '<data value="x"><data>arch</data><data>ive</data></data>',
@@ -417,6 +419,10 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field, snippet, reject", [
     ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
+    ("<data data-x>See <data> note</data>", "data note", True),
+    ('<data data-x="">See <data> note</data>', "data note", True),
+    ('<data data-x="x">See <data> note</data>', "data note", True),
+    ("<data data-x>See <data> note</data></data>", "data note", False),
     ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
     ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
     ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),

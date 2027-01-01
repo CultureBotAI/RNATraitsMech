@@ -216,7 +216,10 @@ class _Page(HTMLParser):
 
         comparison = (
             equality or _LESS_EQUAL.fullmatch(unescape(raw)) is not None
-            or any(value is None and name not in _FLAGS for name, value in attrs)
+            or any(
+                value is None and name not in _FLAGS and not name.startswith("data-")
+                for name, value in attrs
+            )
         )
         if tag in _BLOCKS:
             self.text.append(_PARAGRAPH)
