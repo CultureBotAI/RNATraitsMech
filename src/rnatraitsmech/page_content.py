@@ -20,9 +20,19 @@ _WINDOW = 40
 _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
 _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
-# HTMLParser drops the quotes in attribute values. Match the original text
-# so only a standalone operator followed by one unquoted operand qualifies.
-_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+# A comparison can include a numeric assignment (a=1 == data-2). Only
+# admit a single-letter variable so ordinary HTML attributes stay markup.
+# Both forms need a left operand and can fall back to the wrapper reading.
+_EQUALITY = re.compile(
+    r"""<[^\s/>]+\s+(?:[A-Za-z]=[+-]?\d+(?:\.\d+)?\s+)?(?:==|!=)\s*[^\s<>"'=]+\s*>"""
+)
+# HTMLParser strips quote delimiters and accepts adjacent attributes after
+# a closing quote or a slash. Check one complete assignment at a time.
+# The last group is None for a quoted value and may be empty otherwise.
+_ASSIGNMENT = re.compile(
+    r"""(?<=['"/\t\n\r\f ])([^\t\n\r\f />][^\t\n\r\f />=]*)[\t\n\r\f ]*=[\t\n\r\f ]*"""
+    r"""(?:"[^"]*"|'[^']*'|((?!["'])[^>\t\n\r\f ]*))"""
+)
 # Keep paragraph boundaries when decoded text goes through the parser again.
 _PARAGRAPH = "\u2029"
 # Whitespace within a block followed by a word beginning with a letter.
@@ -56,6 +66,27 @@ _FLAGS = {
     "multiple", "muted", "nomodule", "novalidate", "open", "playsinline", "readonly", "required",
     "reversed", "selected",
 }
+
+
+def _comparison_assignment(raw: str, attrs) -> bool:
+    # In "n<=j" the name is "n<". Decode names only after identifying
+    # delimiters. An entity such as &quot; cannot start a quoted value.
+    data_operand = any(key.startswith("data-") and value is None for key, value in attrs)
+    for match in _ASSIGNMENT.finditer(raw):
+        name, unquoted = match.groups()
+        if unquoted is None:
+            continue
+        # In "data-1 != j" or "a == data-2" an operand can look like
+        # an empty data attribute. The parser can split == across the
+        # assignment delimiter and either the name or the bare value.
+        if data_operand and (name in {"!", "="} or unquoted == "="):
+            return True
+        # A custom attribute can have an encoded suffix (data-x&lt;=y).
+        if name.endswith("<") or (
+            not name.lower().startswith(("data-", "aria-")) and unescape(name).endswith("<")
+        ):
+            return True
+    return False
 
 
 def _has_left_operand(text: str) -> bool:
@@ -132,7 +163,8 @@ class _Opening:
     """Positions in the literal reading, retained until a matching close."""
 
     word: int | None = None
-    pending_children: list[int] = dataclasses.field(default_factory=list)
+    words: list[int] = dataclasses.field(default_factory=list)
+    paired: list[int] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass
@@ -211,14 +243,13 @@ class _Page(HTMLParser):
             # Inspect actual attribute values independently of surrounding credits.
             self.extra.extend(value for _, value in attrs if value)
 
-        # HTMLParser reads the operator in <i <= j> as an attribute named
-        # "<" with value "j". It can also read n<=j as ("n<", "j").
-        # An encoded operator must stand alone. A custom name can end in
-        # "&lt;" and a quoted value can contain "<=" without being math.
-        comparison = equality or any(
-            (value is None and name not in _FLAGS)
-            or (value is not None and (name.endswith("<") or unescape(name) == "<"))
-            for name, value in attrs
+        comparison = (
+            equality or _comparison_assignment(raw, attrs)
+            or any(
+                value is None and name not in _FLAGS
+                and (not name.startswith("data-") or "<" in unescape(name))
+                for name, value in attrs
+            )
         )
         if tag in _BLOCKS:
             self.text.append(_PARAGRAPH)
@@ -237,12 +268,12 @@ class _Page(HTMLParser):
         if self_closed or comparison:
             return
 
-        stack = self.openings.setdefault(tag, [])
         opening = _Opening()
+        stack = self.openings.setdefault(tag, [])
         if self.ambiguous and stack and stack[-1].word is None:
-            # Nested wrappers share one list, so each possible word is
-            # recorded and cleared once, regardless of the nesting depth.
-            opening.pending_children = stack[-1].pending_children
+            # Share pending words through attributed wrappers. A bare parent
+            # starts a new group because it may itself be a literal word.
+            opening.words = stack[-1].words
         stack.append(opening)
         if not attrs and tag not in _STANDALONE and (self.ambiguous or tag not in _MARKUP):
             opening.word = len(self.literal)
@@ -254,16 +285,15 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag):
         if stack := self.openings.get(tag):
             opening = stack.pop()
-            # In <data class="x">See <data> note</data>, the end tag
-            # might belong to the outer wrapper. Defer all sibling words
-            # until the last same-name wrapper has a matching end.
-            if self.ambiguous and stack and stack[-1].word is None:
-                if opening.word is not None:
-                    stack[-1].pending_children.append(opening.word)
+            if opening.word is not None:
+                opening.words.append(opening.word)
+            if self.ambiguous and stack:
+                if stack[-1].word is not None:
+                    # A pair within a bare word might just format text. Save
+                    # its slots once so we can also try that reading.
+                    stack[0].paired.extend(opening.words)
             else:
-                if opening.word is not None:
-                    self.literal[opening.word] = ""
-                for slot in opening.pending_children:
+                for slot in opening.words + opening.paired:
                     self.literal[slot] = ""
         if tag in _BLOCKS:
             self.handle_data(_PARAGRAPH)
@@ -277,14 +307,28 @@ class _Page(HTMLParser):
     def handle_comment(self, data):
         self.extra.append(data)
 
-    def reading(self, source: _Reading, *, literal: bool) -> _Reading:
+    def literal_readings(self, source: _Reading, seen: set[str]) -> Iterator[_Reading]:
+        """Try both readings of nested names without branching at each tag."""
+        if "".join(self.literal) not in seen:
+            yield self.reading(source, self.literal)
+        paired = [slot for stack in self.openings.values() if stack for slot in stack[0].paired]
+        if paired:
+            # In "<data> pri<data>vate</data>" the first data may be literal
+            # while the inner pair joins the two pieces of the word.
+            mixed = self.literal.copy()
+            for slot in paired:
+                mixed[slot] = ""
+            if "".join(mixed) not in seen:
+                yield self.reading(source, mixed)
+
+    def reading(self, source: _Reading, literal: list[str] | None = None) -> _Reading:
         """Map data callbacks to the same positions in each reading, excluding tag words."""
-        chunks = self.literal if literal else self.text
+        chunks = self.text if literal is None else literal
         offsets = list(accumulate(map(len, chunks), initial=0))
         positions = [-1] * offsets[-1]
         lines = [0, *(m.end() for m in re.finditer("\n", source.value))]
         for visible_slot, literal_slot, (line, column) in self.data_slots:
-            slot = literal_slot if literal else visible_slot
+            slot = visible_slot if literal is None else literal_slot
             data = chunks[slot]
             start = lines[line - 1] + column
             lo, hi = offsets[slot:slot + 2]
@@ -310,9 +354,8 @@ def _parts(source: _Reading, relative: str | None, extra: list[str]) -> Iterator
     if source.positions is None and literal == visible and not page.operators:
         yield _Reading(visible)
         return
-    yield page.reading(source, literal=False)
-    if literal != visible:
-        yield page.reading(source, literal=True)
+    yield page.reading(source)
+    yield from page.literal_readings(source, {visible})
 
     if not page.operators:
         return
@@ -330,9 +373,7 @@ def _parts(source: _Reading, relative: str | None, extra: list[str]) -> Iterator
         markup.close()
         # Only the literal reading can gain words. Keep the original
         # attributes so a comparison operand retains its credit.
-        alternate = "".join(markup.literal)
-        if alternate not in (visible, literal):
-            yield markup.reading(source, literal=True)
+        yield from markup.literal_readings(source, {visible, literal})
 
 
 def _decoded(readings: Iterable[_Reading], extra: list[str]) -> Iterator[_Reading]:

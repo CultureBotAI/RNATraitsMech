@@ -1,0 +1,26 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: page-content
+  path: src/rnatraitsmech/page_content.py
+session:
+  id: 2027-01-01T103251Z-codex-e12c67
+  timestamp: '2027-01-01T10:32:51Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/414
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/400
+events:
+- type: EDIT
+  outcome: changed
+  summary: Retain equality comparisons with data-prefixed right operands.
+  details: Neon xhigh identified a final operand case in PR 400. Four synthetic checks regressed on the
+    branch and two already failed on main. All six now pass alongside quoted equals-sign controls. M5
+    passed 466 focused tests with Homebrew Bash and skipped the four incompatible workflow tests under
+    system Bash.

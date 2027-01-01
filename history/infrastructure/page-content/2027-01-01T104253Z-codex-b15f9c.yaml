@@ -1,0 +1,27 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: page-content
+  path: src/rnatraitsmech/page_content.py
+session:
+  id: 2027-01-01T104253Z-codex-b15f9c
+  timestamp: '2027-01-01T10:42:53Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/415
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/416
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/400
+events:
+- type: EDIT
+  outcome: changed
+  summary: Leave standalone punctuation and title formatting to the existing wrapper checks.
+  details: Independent review and Neon xhigh identified a classification change for data-prefixed values
+    without a left operand. The expanded synthetic wrapper and credit cases reproduced 51 failures that
+    passed on main. The corrected branch passed all 519 focused tests with Homebrew Bash. The four incompatible
+    workflow tests skipped under system Bash.

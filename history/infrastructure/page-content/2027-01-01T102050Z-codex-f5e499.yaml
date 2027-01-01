@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: page-content
+  path: src/rnatraitsmech/page_content.py
+session:
+  id: 2027-01-01T102050Z-codex-f5e499
+  timestamp: '2027-01-01T10:20:50Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/411
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/412
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/413
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/400
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep comparison operands at HTML attribute boundaries and distinguish empty unquoted values.
+  details: Neon xhigh found cases involving adjacent attributes, slash separators, empty values and a
+    data-prefixed operand before an inequality. All 15 initial failures passed with the main checker.
+    The corrected branch passed 456 focused tests with Homebrew Bash. The four incompatible workflow tests
+    skipped as intended with system Bash.

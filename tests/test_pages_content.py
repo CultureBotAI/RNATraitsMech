@@ -212,6 +212,14 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i data-label!=y>archive</i>',
     '<i !="x">archive</i>',
     "<i !=x>archive</i>",
+    "<i !=data-x>archive</i>",
+    "<i class=title !=data-x>archive</i>",
+    "<i class=title ==data-x>archive</i>",
+    '<i class="title" ==data-x>archive</i>',
+    "<i>arch<i class=title ==data-x />ive</i>",
+    "<i>arch<i class=title !=data-x />ive</i>",
+    "<i>arch<i a=1 ==data-x />ive</i>",
+    "<i>arch<i !=data-x />ive</i>",
     "<i><i !=x>archive</i></i>",
     "<i>arch<i !=x />ive</i>",
     "<i != 'x'>archive</i>",
@@ -219,11 +227,20 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i title="x &lt;= y">archive</i>',
     '<i data-label&lt;="y">archive</i>',
     '<i data-label&#60;="y">archive</i>',
+    '<i &lt;="y">archive</i>',
+    "<i &#60;='y'>archive</i>",
+    '<i n<="y">archive</i>',
+    '<i data-label&lt;=y>archive</i>',
+    '<i aria-label&lt;=y>archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
+    "<data data-x>archive</data>",
+    '<data data-x="">archive</data>',
     "<rt hidden>archive</rt>",
     '<data value="x"><data>archive</data></data>',
+    '<data><data value="x"><data>archive</data></data></data>',
     '<data value="x"><data>arch</data><data>ive</data></data>',
+    '<data value="x"><data>arch<data>ive</data></data></data>',
     "<data hidden><data>archive</data></data>",
     "&lt;data&gt;archive&lt;/data&gt;",
     '<b class="title">archive</b>',
@@ -412,8 +429,80 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("field, snippet, reject", [
+    ('See <i>When 0<i op="&lt;=" a<=j>0</i> holds', 'See When 0<i op="<=" a<=j>0 holds', True),
+    ('See <i>When 0<i a<=j op="&lt;=">0</i> holds', 'See When 0<i a<=j op="<=">0 holds', True),
+    ("When 0<i title=\"x<='y'\" <= j>0 holds", "When 0<i title=\"x<='y'\" <= j>0 holds", True),
+    ('When 0<i data-a&lt;="1" <= j>0 holds', 'When 0<i data-a<="1" <= j>0 holds', True),
+    ('When 0<i a<="1" b<=j>0 holds', 'When 0<i a<="1" b<=j>0 holds', True),
+    ('When 0<i <= j<="k">0 holds', 'When 0<i <= j<="k">0 holds', True),
+    ("When 0<i data-1<j>0 holds", "When 0<i data-1<j>0 holds", True),
+    ("When 0<i data-1&lt;j>0 holds", "When 0<i data-1<j>0 holds", True),
+    ('See <i>When 0<i k="1"<=j>0</i> holds', 'See When 0<i k="1"<=j>0 holds', True),
+    ("When 0<i/<=j>0 holds", "When 0<i/<=j>0 holds", True),
+    ("When 0<i data-x/&lt;=j>0 holds", "When 0<i data-x/<=j>0 holds", True),
+    ('<data a="1"b="x <= y">See <data> note</data>', "data note", True),
+    ('<data>archive 0<data k="1"<=j>1</data>', "data archive", False),
+    ("When 0<i <= >0 holds", "When 0<i <= >0 holds", True),
+    ("When 0<i n<=>0 holds", "When 0<i n<=>0 holds", True),
+    ('<data n<="">archive</data>', "data n archive", False),
+    ("See <i>When 0<i data-1 != j>0</i> holds", "See When 0<i data-1 != j>0 holds", True),
+    ("See <i>When 0<i data-1 == j>0</i> holds", "See When 0<i data-1 == j>0 holds", True),
+    ("See <i>When 0<i data-1 == data-2>0</i> holds", "See When 0<i data-1 == data-2>0 holds", True),
+    ("See <i>When 0<i a == data-2>0</i> holds", "See When 0<i a == data-2>0 holds", True),
+    ("See <i>When 0<i a=1 == data-2>0</i> holds", "See When 0<i a=1 == data-2>0 holds", True),
+    ('<data a="=" data-x>archive</data>', "data a data x archive", False),
+    ('<data a="=" data-x>See <data> note</data>', "data note", True),
+    ("<data !=data-x>See <data> note</data>", "data note", True),
+    ("<i class=title ==data-x>See <i> note</i>", "i note", True),
+    ('<i class="title" ==data-x>See <i> note</i>', "i note", True),
+    ("<i class=title !=data-x>See <i> note</i>", "i note", True),
+    ("<i a=1 ==data-x>See <i> note</i>", "i note", True),
+    ("0<i a=1 ==data-x>See <i> note</i>", "i note", True),
+    ("0<i a=1 !=data-x>See <i> note</i>", "i note", True),
+    ("See <i>When 0<i a=1 != data-2>0</i> holds", "See When 0<i a=1 != data-2>0 holds", True),
+    ("When 0<i <= j<k>0 holds", "When 0<i <= j<k>0 holds", True),
+    ("When 0<i <= j&lt;k>0 holds", "When 0<i <= j<k>0 holds", True),
+    ("When 0<i <= n&#32;+&#32;1>0 holds", "When 0<i <= n + 1>0 holds", True),
+    ("See <i>When 0<i a<b<=c>0</i> holds", "See When 0<i a<b<=c>0 holds", True),
+    ("See <i>When 0<i <= j==k>0</i> holds", "See When 0<i <= j==k>0 holds", True),
+    ("See <i>When 0<i a<=b, c<=d>0</i> holds", "See When 0<i a<=b, c<=d>0 holds", True),
+    ('See <i>When 0<i k="1" a<=j>0</i> holds', 'See When 0<i k="1" a<=j>0 holds', True),
+    ("See <i>When 0<i k=1 a<=j>0</i> holds", "See When 0<i k=1 a<=j>0 holds", True),
+    ("See <i>When 0<i <= j open>0</i> holds", "See When 0<i <= j open>0 holds", True),
+    ("<data>archive 0<data <= j<k>1</data>", "data archive", False),
+    ("<data value=x&lt;&#61;y>archive</data>", "data value x y archive", False),
+    ("<data data-x=a&lt;=b>archive</data>", "data data x a b archive", False),
+    ("<data value=x&lt;&#61;y>See <data> note</data>", "data note", True),
+    ("<data data-x=a&lt;=b>See <data> note</data>", "data note", True),
+    ("When 0<i n-1<=j>0 holds", "When 0<i n-1<=j>0 holds", True),
+    ("When 0<i -1<=j>0 holds", "When 0<i -1<=j>0 holds", True),
+    ("When 0<i 0.5<=j>0 holds", "When 0<i 0.5<=j>0 holds", True),
+    ("<data> pri<data>vate</data> note", "data private note", True),
+    ("<data> pri<data>vate</data> note</data>", "data private note", False),
+    ("See <i>When 0<i n+1<=j>0</i> holds", "See When 0<i n+1<=j>0 holds", True),
+    ("See <i>When 0<i a[0]<=j>0</i> holds", "See When 0<i a[0]<=j>0 holds", True),
+    ("See <i>When 0<i <= j <= k>0</i> holds", "See When 0<i <= j <= k>0 holds", True),
+    ("See <i>When 0<i <=j<=k>0</i> holds", "See When 0<i <=j<=k>0 holds", True),
+    ("See <i>When 0<i &lt;= j &lt;= k>0</i> holds", "See When 0<i <= j <= k>0 holds", True),
+    ("<data>archive 0<data <= j <= k>1</data>", "data archive", False),
+    ("See <i>When 0<i loop <= j>0</i> holds", "See When 0<i loop <= j>0 holds", True),
+    ("See <i>When 0<i data-1 <= j>0</i> holds", "See When 0<i data-1 <= j>0 holds", True),
+    ("See <i>When 0<i k=1 <= j>0</i> holds", "See When 0<i k=1 <= j>0 holds", True),
+    ("See <i>When 0<i data-1 &lt;= j>0</i> holds", "See When 0<i data-1 <= j>0 holds", True),
+    ("See <i>When 0<i k=1 &#60;= j>0</i> holds", "See When 0<i k=1 <= j>0 holds", True),
+    ("See <i>When 0<i loop &lt;= j>0</i> holds", "See When 0<i loop <= j>0 holds", True),
     ('<data value="x">See <data> note</data> <data>after</data>', "data note", True),
+    ("<data data-x>See <data> note</data>", "data note", True),
+    ('<data data-x="">See <data> note</data>', "data note", True),
+    ('<data data-x="x">See <data> note</data>', "data note", True),
+    ("<data data-x>See <data> note</data></data>", "data note", False),
     ('<data value="a"><data value="b">See <data> note</data></data>', "data note", True),
+    ('<data>outer <data value="x">See <data> note</data></data>', "data note", True),
+    ('<data>outer <data value="x">See <data> note</data></data></data>', "data note", False),
+    ('<data value="x">See <data> one <data> two</data></data>', "data one", True),
+    ('<data value="x">See <data> one <data> two</data></data>', "data two", True),
+    ('<data value="x">See <data> one <data> two</data></data></data>', "data one", False),
+    ('<data value="x">See <data> one <data> two</data></data></data>', "data two", False),
     ("See <i>When 0<i and q>1</i> holds", "See When 0<i and q>1 holds", True),
     ("See <i>When 0<i <= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("When 0<i == j>0 holds", "When 0<i == j>0 holds", True),
@@ -433,6 +522,8 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ("<data>archive 0<data != j>1</data>", "data archive", False),
     ("See <i>When 0<i &lt;= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("See <i>When 0<i n<=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
+    ("See <i>When 0<i n&lt;=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
+    ("See <i>When 0<i n&#60;=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
     ("<data>archive 0<data <= j>1</data>", "data archive", False),
     ("<data value=x>archive</data>", "data value x archive", False),
     ("<data>archive 0<data and q>1</data>", "data archive", False),
@@ -453,9 +544,32 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
 
 
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+@pytest.mark.parametrize("operand", ["&quot;x&quot;", "&#39;x&#39;"])
+def test_encoded_quotes_do_not_delimit_an_attribute(site, name, operand):
+    set_evidence(site, {"snippet": 'When 0<i <= "x">0 holds'})
+    field = f"When 0<i <= {operand}>0 holds"
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    else:
+        # Preserve the entity spelling through the guide's outer HTML layer.
+        field = field.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    write_page(site, name, field)
+    rejected(site, name, "holds")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("operator", ["<=", "==", "!="])
 def test_quoted_comparison_attribute_still_checked_for_source_text(site, name, operator):
     field = f'<i title="x {operator} y another independently quoted passage">credit</i>'
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "independently")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_operator_like_attribute_value_is_checked_separately(site, name):
+    field = '<i &lt;="another independently quoted passage">archive</i>'
     if name == SEARCH:
         field = json.dumps({"docs": [{"text": field}]})
     write_page(site, name, field)
@@ -476,9 +590,10 @@ def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("prefix", ["", "U2 ", "U<b>2</b> ", "Cas9 ", "RN<b>A</b>", "<p>0</p>", "_"])
 @pytest.mark.parametrize("operator", ["==", "!="])
-def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator):
+@pytest.mark.parametrize("operand", ["x", "data-x"])
+def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator, operand):
     set_evidence(site, {"snippet": "i note"})
-    field = f"{prefix}<i {operator}x>See <i> note</i>"
+    field = f"{prefix}<i {operator}{operand}>See <i> note</i>"
     if name == SEARCH:
         field = json.dumps({"docs": [{"text": field}]})
     else:
@@ -551,10 +666,11 @@ def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operat
     ("<p>0 ", " <b>S</b>ee <i> note</i>"),
     ("<p>0 ", "<i {}y>See <i> note</i></i>"),
 ])
-def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content):
+@pytest.mark.parametrize("operand", ["x", "data-x"])
+def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content, operand):
     set_evidence(site, {"snippet": "i note"})
     for paired in (False, True):
-        wrapper = f"<i {operator}x>{content.format(operator)}"
+        wrapper = f"<i {operator}{operand}>{content.format(operator)}"
         if paired:
             wrapper += "</i>"
         if name == SEARCH:
