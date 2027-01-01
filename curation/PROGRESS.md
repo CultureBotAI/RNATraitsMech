@@ -8,10 +8,10 @@ earlier results when a source changes.
 
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
-[Six primary studies](PARTNER_SERIES.md) support six private observations
-across five human protein references. The authors of 3Q0N collected
-new diffraction data and used 1M8Y as their search model. [Screen yeast Puf4](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
-to check a protein from another species.
+[Seven primary studies](PARTNER_SERIES.md) support seven private observations
+across five human references and [yeast Puf4](PUF4_EXAMPLE.md).
+Check the [3BX2 chain B endpoint](https://github.com/CultureBotAI/RNATraitsMech/issues/383)
+and the [extent of the two assayed molecules](https://github.com/CultureBotAI/RNATraitsMech/issues/384).
 Revisit the [RNAcentral type
 decision](https://github.com/CultureBotAI/RNATraitsMech/issues/252) when the release inputs or a decision trace are available.
 
@@ -64,7 +64,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Six private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. Assayed isoforms and natural transcripts remain unresolved. |
+| 20 | UniProtKB | [Seven private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. Assayed isoforms and natural transcripts remain unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -165,7 +165,23 @@ A preview and first write matched at 10,057 bytes. A repeat and the
 six-study replay preserved the file checksums and inodes. After [PR #378](https://github.com/CultureBotAI/RNATraitsMech/pull/378)
 review, all 611 focused tests passed, including checks for shifted
 table columns and a model attribution limited to the wrong protein. [Issue #377](https://github.com/CultureBotAI/RNATraitsMech/issues/377)
-will screen a yeast protein.
+extended the comparison to yeast.
+
+### Seventh private RNA–protein example · 2027-01-01 UTC
+
+[3BX2 revision 1.2](PUF4_EXAMPLE.md) links a synthetic nine-base
+recognition segment to yeast Puf4. The protein source species, S288c
+reference and expression host have distinct identifiers. UniProtKB
+links the structure and provides domain evidence. The eight repeats
+have no individual citations in this release. The authors used 3BWT
+for molecular replacement. All three related deposits count once.
+The protein endpoint in chain B differs by one residue from the paper
+([#383](https://github.com/CultureBotAI/RNATraitsMech/issues/383)). The paper
+also reports material beyond both deposited sequences
+([#384](https://github.com/CultureBotAI/RNATraitsMech/issues/384)).
+The M5 preview and write agreed at 7,063 bytes. The repeat and
+seven-study replay preserved checksums and inodes. All 692 focused
+tests passed. The four local literature records await publication.
 
 ## Before scaling
 

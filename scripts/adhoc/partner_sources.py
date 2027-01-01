@@ -1,4 +1,4 @@
-"""Verify private source files for RNA–protein studies, #359, #362 and #368, 2026-12-31 UTC.
+"""Verify private source files for RNA–protein studies, #359, #362, #368, #373 and #377, 2027-01-01 UTC.
 
 Read the pinned bytes from one owner-controlled directory. Return the verified
 inputs and, where recorded, the release from the matching UniProt response.
@@ -49,6 +49,30 @@ def primary_abstract(data: bytes, pmid: str, doi: str, title: str) -> str:
         raise ValueError("Recheck the article title")
     abstract = " ".join("".join(node.itertext()) for node in article.findall("Abstract/AbstractText"))
     return abstract
+
+
+def pumilio_features(entry: dict, span: list[int], length: int, expected: tuple) -> list[dict]:
+    """Keep entire reference features overlapping a deposit and their own evidence."""
+    observed = []
+    for feature in entry["features"]:
+        if feature["type"] not in ("Domain", "Repeat"):
+            continue
+        start, end = (feature["location"][key] for key in ("start", "end"))
+        left, right = start["value"], end["value"]
+        if (start["modifier"] != "EXACT" or end["modifier"] != "EXACT"
+                or type(left) is not int or type(right) is not int or not 1 <= left <= right <= length):
+            raise ValueError("Recheck the domain or repeat interval")
+        if left <= span[1] and right >= span[0]:
+            evidence = tuple(sorted((e["evidenceCode"], e["source"], e["id"])
+                                    for e in feature.get("evidences", [])))
+            observed.append((feature["type"], feature["description"], left, right, evidence))
+    observed.sort(key=lambda row: row[2])
+    if tuple(observed) != expected:
+        raise ValueError("Reassess Pumilio domain, repeats or evidence sources")
+    return [{"type": kind, "description": name, "reference_span": [left, right],
+             "evidences": [{"evidenceCode": code, "source": source, "id": identifier}
+                           for code, source, identifier in evidence]}
+            for kind, name, left, right, evidence in observed]
 
 
 def check_study(entry: dict, pmid: str, doi: str, title: str, position: str, *others: str) -> None:
