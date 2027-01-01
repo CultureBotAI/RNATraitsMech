@@ -414,7 +414,11 @@ verify-pum1-example *args:
 verify-pum1-erk2-example *args:
     uv run python -m scripts.adhoc.verify_pum1_erk2_example "$@"
 
-# Replay six studies and compare their saved observations without writing.
+# Compare the yeast Puf4 deposit with the primary report and its reference protein.
+verify-puf4-example *args:
+    uv run python -m scripts.adhoc.verify_puf4_example "$@"
+
+# Replay seven studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 

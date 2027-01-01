@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: report
+  slug: puf4-example
+  path: curation/PUF4_EXAMPLE.md
+session:
+  id: 2027-01-01T034917Z-codex-ae3a4f
+  timestamp: '2027-01-01T03:49:17Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/377
+events:
+- type: AUDIT
+  outcome: changed
+  summary: Verify the deposited yeast Puf4 pair as a seventh private RNA–protein observation.
+  details: Compared 3BX2 revision 1.2 with Miller and colleagues and UniProtKB P25339 release 2026_04.
+    All 335 deposited protein residues match. Kept the yeast strain, protein source and expression host
+    separate. Preserved the different model endpoints under issue 383 and the extra segments under issue
+    384. Replayed all seven M5 assessments without changing checksums or inodes.

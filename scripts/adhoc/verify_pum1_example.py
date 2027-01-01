@@ -11,7 +11,7 @@ from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc.partner_crystal import Layout, assemblies, coverage, expect
-from scripts.adhoc.partner_sources import check_study, primary_abstract, release, snapshots
+from scripts.adhoc.partner_sources import check_study, primary_abstract, pumilio_features, release, snapshots
 from scripts.adhoc.pilot_io import save_once
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
@@ -63,26 +63,7 @@ def check_repeats(entry: dict, span: list[int]) -> list[dict]:
     """Match all overlapping domains and repeats, retaining each evidence attribution."""
     if span != [828, 1176] or any(type(x) is not int for x in span):
         raise ValueError("Reassess PUM1 reference span")
-    observed = []
-    for feature in entry["features"]:
-        if feature["type"] not in ("Domain", "Repeat"):
-            continue
-        start, end = (feature["location"][key] for key in ("start", "end"))
-        left, right = start["value"], end["value"]
-        if (start["modifier"] != "EXACT" or end["modifier"] != "EXACT"
-                or type(left) is not int or type(right) is not int or not 1 <= left <= right <= 1186):
-            raise ValueError("Recheck the domain or repeat interval")
-        if left <= span[1] and right >= span[0]:
-            evidence = tuple(sorted((e["evidenceCode"], e["source"], e["id"])
-                                    for e in feature.get("evidences", [])))
-            observed.append((feature["type"], feature["description"], left, right, evidence))
-    observed.sort(key=lambda row: row[2])
-    if tuple(observed) != FEATURES:
-        raise ValueError("Reassess PUM1 domain, repeats or evidence sources")
-    return [{"type": kind, "description": name, "reference_span": [left, right],
-             "evidences": [{"evidenceCode": code, "source": source, "id": identifier}
-                           for code, source, identifier in evidence]}
-            for kind, name, left, right, evidence in observed]
+    return pumilio_features(entry, span, 1186, FEATURES)
 
 
 def check_article(data: bytes) -> None:

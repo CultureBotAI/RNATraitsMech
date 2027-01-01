@@ -1,4 +1,4 @@
-"""Replay six pinned RNA–protein studies for #359, #362, #368 and #373, 2026-12-31 UTC.
+"""Replay seven pinned RNA–protein studies for #359, #362, #368, #373 and #377, 2027-01-01 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -15,6 +15,7 @@ from scripts.adhoc import (
     verify_nova2_example,
     verify_pabpc1_example,
     verify_partner_example,
+    verify_puf4_example,
     verify_pum1_erk2_example,
     verify_pum1_example,
     verify_u1a_example,
@@ -52,6 +53,10 @@ STUDIES = {
         verify_pum1_erk2_example, 1, "1.3",
         ("21397187", "10.1016/j.str.2010.12.019", "3Q0N", "UniProtKB:Q14671"),
     ),
+    "partner377": (
+        verify_puf4_example, 1, "1.2",
+        ("18327269", "10.1038/nsmb.1390", "3BX2", "UniProtKB:P25339"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -61,7 +66,25 @@ DOMAINS = {
     "UniProtKB:P09012": [("RRM 1", 10, 89)],
     "UniProtKB:Q9UNW9": [("KH 3", 406, 473)],
     "UniProtKB:Q14671": [("PUM-HD", 828, 1168)],
+    # The Puf4 domain starts before the deposited segment. Preserve the full domain interval.
+    "UniProtKB:P25339": [("PUM-HD", 539, 888)],
 }
+
+
+def check_puf4_study(example: dict, entry: dict) -> None:
+    """Distinguish the reference strain, assayed source and expression host."""
+    taxon = entry.get("organism", {}).get("taxonId")
+    protein = example["assayed_protein"]
+    if (not positive(taxon) or taxon != 559292
+            or example["protein_reference"].get("taxon") != f"NCBITaxon:{taxon}"
+            or protein.get("source_taxon") != "NCBITaxon:4932"
+            or protein.get("expression_host") != "NCBITaxon:562"):
+        raise ValueError("Recheck Puf4 reference strain, protein source and expression host")
+    if example["study"].get("search_model_pdb") != "3BWT":
+        raise ValueError("Recheck the Puf4 molecular replacement search model")
+    if (protein["label_span"] != [1, 335] or protein["reference_span"] != [554, 888]
+            or protein["matched_residues"] != 335):
+        raise ValueError("Recheck the deposited Puf4 protein segment")
 
 
 def check_features(folder: Path, example: dict) -> None:
@@ -94,10 +117,17 @@ def check_features(folder: Path, example: dict) -> None:
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
     if accession == "UniProtKB:Q14671":
+        name = "PUM1"
         features = verify_pum1_example.check_repeats(entry, span)
-        saved = example["protein_reference"].get("features")
-        if encoded({"features": saved}) != encoded({"features": features}):
-            raise ValueError("PUM1 domain and repeat evidence differs from the pinned reference")
+    elif accession == "UniProtKB:P25339":
+        name = "Puf4"
+        check_puf4_study(example, entry)
+        features = verify_puf4_example.check_repeats(entry, span)
+    else:
+        return
+    saved = example["protein_reference"].get("features")
+    if encoded({"features": saved}) != encoded({"features": features}):
+        raise ValueError(f"{name} domain and repeat evidence differs from the pinned reference")
 
 
 def positive(value) -> bool:

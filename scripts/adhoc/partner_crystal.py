@@ -1,4 +1,4 @@
-"""Reconcile five crystal deposits for #359, #362, #368 and #373, 2026-12-31 UTC.
+"""Reconcile six crystal deposits for #359, #362, #368, #373 and #377, 2027-01-01 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
 coverage in label coordinates. All have a single model. Only 3Q0N reverses
@@ -49,7 +49,8 @@ def ranges(positions: set[int]) -> list[list[int]]:
 
 def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
              scheme_names: dict[tuple[str, int, str], str] | None = None,
-             alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None) -> dict:
+             alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None,
+             atom_table_absent: bool = False) -> dict:
     """Join by chain and position, never by searching for a run of identical bases."""
     # Overrides apply only to the scheme's author monomer field. Check and
     # consume each exact (label chain, label position, deposited component).
@@ -122,7 +123,13 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
     if nonpoly != entity_ids.keys() - chains.keys():
         raise ValueError("Recheck nonpolymer labels")
 
-    partial = atom_exceptions(cif, chains, positive, modeled, zero_atoms)
+    if atom_table_absent:
+        # 3BX2 lacks atom-level annotations. Keep that distinct from a checked empty list.
+        if zero_atoms or any(k.startswith("_pdbx_unobs_or_zero_occ_atoms.") for k in cif):
+            raise ValueError("Recheck atom exceptions for this deposit")
+        partial = None
+    else:
+        partial = atom_exceptions(cif, chains, positive, modeled, zero_atoms)
     scheme, missing, result = [], [], {}
     for label, (entity, author, names, offset) in chains.items():
         if not positive[label]:
@@ -144,7 +151,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             "mixed_occupancy": ranges(zero[label] & positive[label]),
             "zero_only": ranges(present[label] - positive[label]),
             "missing": ranges(names.keys() - present[label]),
-            "with_unobserved_atoms": ranges(partial[label]),
+            "with_unobserved_atoms": None if partial is None else ranges(partial[label]),
         }
     if overrides:
         raise ValueError("Unmatched author component in the polymer scheme")

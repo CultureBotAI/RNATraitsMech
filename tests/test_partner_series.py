@@ -1,4 +1,4 @@
-"""Check synthetic replay data and read-only receipts for #359, #362, #368 and #373, 2026-12-31 UTC."""
+"""Check synthetic replay and read-only receipts for #359, #362, #368, #373 and #377, 2027-01-01 UTC."""
 
 import hashlib
 import json
@@ -15,18 +15,29 @@ def domain(description, first, last):
     }}
 
 
-def pum1_features():
+def puf_features(annotations):
     """Use the pinned annotation metadata with synthetic study and assessment files."""
     features = []
-    for kind, name, start, end, evidence in series.verify_pum1_example.FEATURES:
+    for kind, name, start, end, evidence in annotations:
         feature = domain(name, start, end)
         feature["type"] = kind
-        feature["evidences"] = [
-            {"evidenceCode": code, "source": source, "id": identifier}
-            for code, source, identifier in evidence
-        ]
+        if evidence:
+            feature["evidences"] = [
+                {"evidenceCode": code, "source": source, "id": identifier}
+                for code, source, identifier in evidence
+            ]
         features.append(feature)
     return features
+
+
+@pytest.mark.parametrize(("checker", "span"), [
+    (series.verify_puf4_example, [554, 888]), (series.verify_pum1_example, [828, 1176]),
+])
+def test_reassess_unsourced_repeat_evidence(checker, span):
+    features = puf_features(checker.FEATURES)
+    features[1]["evidences"] = [{"evidenceCode": "ECO:0000305"}]
+    with pytest.raises(ValueError, match="Reassess Pumilio"):
+        checker.check_repeats({"features": features}, span)
 
 
 @pytest.fixture
@@ -47,7 +58,9 @@ def workspace(tmp_path, monkeypatch):
         identifier = accession.removeprefix("UniProtKB:")
         filename = identifier + ".json"
         if name in ("partner368", "partner373"):
-            features = pum1_features()
+            features = puf_features(series.verify_pum1_example.FEATURES)
+        elif name == "partner377":
+            features = puf_features(series.verify_puf4_example.FEATURES)
         elif name == "partner362":
             features = [domain("KH 3", 406, 473)]
         else:
@@ -56,6 +69,8 @@ def workspace(tmp_path, monkeypatch):
         entry = {"primaryAccession": identifier, "features": [
             *features, domain("Other", 15, 19), {"type": "Region"},
         ]}
+        if name == "partner377":
+            entry["organism"] = {"taxonId": 559292}
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
         source.chmod(0o600)
@@ -99,6 +114,18 @@ def workspace(tmp_path, monkeypatch):
                 length=1186, entry_version=213, sequence_version=3, release="2026_04", displayed="Q14671-1",
                 features=series.verify_pum1_example.check_repeats(entry, span),
             )
+        elif name == "partner377":
+            span = [554, 888]
+            example["study"].update(method="X-RAY DIFFRACTION", search_model_pdb="3BWT")
+            example["rna"].update(label_span=[1, 9])
+            example["assayed_protein"].update(
+                label_span=[1, 335], reference_span=span, matched_residues=335,
+                source_taxon="NCBITaxon:4932", expression_host="NCBITaxon:562",
+            )
+            example["protein_reference"].update(
+                length=888, entry_version=207, sequence_version=2, taxon="NCBITaxon:559292",
+                features=series.verify_puf4_example.check_repeats(entry, span),
+            )
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
@@ -117,6 +144,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_nova2_example, "run", reader("partner362"))
     monkeypatch.setattr(series.verify_pum1_example, "run", reader("partner368"))
     monkeypatch.setattr(series.verify_pum1_erk2_example, "run", reader("partner373"))
+    monkeypatch.setattr(series.verify_puf4_example, "run", reader("partner377"))
 
     def stage():
         for name, result in results.items():
@@ -136,15 +164,15 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 6 private RNA–protein studies.\n"
-    assert series.run(root) == 6
+    assert capsys.readouterr().out == "Verified 7 private RNA–protein studies.\n"
+    assert series.run(root) == 7
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
     assert snapshot() == before
 
 
-@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368", "partner373"])
+@pytest.mark.parametrize("name", ["partner359", "partner362", "partner368", "partner373", "partner377"])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
 ])
@@ -291,7 +319,7 @@ def test_recheck_pum1_repeat_evidence_against_source(workspace, change, name):
     hashes = results[name]["example"]["source_sha256"]
     hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     stage()
-    with pytest.raises(ValueError, match="Reassess PUM1 domain, repeats or evidence sources"):
+    with pytest.raises(ValueError, match="Reassess Pumilio domain, repeats or evidence sources"):
         series.run(root)
 
 
@@ -343,9 +371,13 @@ def test_missing_pum1_pair_has_its_own_diagnostic(workspace, name):
         series.run(root)
 
 
-def test_third_use_of_pum1_accession_is_rejected(workspace):
+@pytest.mark.parametrize(("name", "accession"), [
+    ("partner362", "UniProtKB:Q14671"), ("partner377", "UniProtKB:Q14671"),
+    ("partner362", "UniProtKB:P25339"),
+])
+def test_only_the_pum1_pair_can_reuse_an_accession(workspace, name, accession):
     root, results, _, stage = workspace
-    results["partner362"]["example"]["protein_reference"]["accession"] = "UniProtKB:Q14671"
+    results[name]["example"]["protein_reference"]["accession"] = accession
     stage()
     with pytest.raises(ValueError, match="Repeated protein accession"):
         series.run(root)
@@ -458,4 +490,61 @@ def test_same_pum1_segment_and_distinct_rna(workspace, change):
         example["rna"] = deepcopy(results["partner368"]["example"]["rna"])
     stage()
     with pytest.raises(ValueError, match="protein segment|different deposited RNAs"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("section", "field", "wrong", "reason"), [
+    ("protein_reference", "taxon", "NCBITaxon:4932", "reference strain"),
+    ("assayed_protein", "source_taxon", "NCBITaxon:559292", "protein source"),
+    ("assayed_protein", "source_taxon", "NCBITaxon:562", "protein source"),
+    ("assayed_protein", "expression_host", "NCBITaxon:4932", "expression host"),
+    ("rna", "taxon", "NCBITaxon:4932", "unresolved"),
+    ("rna", "transcript", "assumed", "unresolved"),
+    ("study", "search_model_pdb", "1M8Y", "search model"),
+    ("assayed_protein", "label_span", [2, 336], "protein segment"),
+    ("assayed_protein", "reference_span", [553, 887], "protein segment"),
+    ("study", "pdb", "3BX3", "pinned identity"),
+])
+def test_puf4_qualifiers_require_their_own_sources(workspace, section, field, wrong, reason):
+    root, results, _, stage = workspace
+    results["partner377"]["example"][section][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match=reason):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    ("strain", "reference strain"), ("domain", "Reassess domains overlapping"),
+    ("repeat", "Pumilio domain, repeats"), ("evidence", "Pumilio domain, repeats"),
+])
+def test_recheck_puf4_source_even_with_updated_digest(workspace, change, reason):
+    root, results, _, stage = workspace
+    path = root / "partner377" / "P25339.json"
+    entry = json.loads(path.read_bytes())
+    repeat = next(f for f in entry["features"] if f["type"] == "Repeat")
+    if change == "strain":
+        entry["organism"]["taxonId"] = 4932
+    elif change == "domain":
+        # The original domain extends beyond the deposited segment at its N terminus.
+        entry["features"][0]["location"]["start"]["value"] = 554
+    elif change == "repeat":
+        repeat["location"]["end"]["value"] += 1
+    else:
+        # The attribution on human PUM1 repeats does not belong to yeast Puf4.
+        repeat["evidences"] = [{"evidenceCode": "ECO:0000269", "source": "PubMed", "id": "21397187"}]
+    path.write_bytes(json.dumps(entry).encode())
+    hashes = results["partner377"]["example"]["source_sha256"]
+    hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    stage()
+    with pytest.raises(ValueError, match=reason):
+        series.run(root)
+
+
+def test_puf4_repeats_have_no_copied_evidence_even_when_reader_and_saved_agree(workspace):
+    root, results, _, stage = workspace
+    features = results["partner377"]["example"]["protein_reference"]["features"]
+    repeat = next(f for f in features if f["type"] == "Repeat")
+    repeat["evidences"] = features[0]["evidences"]
+    stage()
+    with pytest.raises(ValueError, match="Puf4 domain and repeat evidence"):
         series.run(root)

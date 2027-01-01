@@ -98,7 +98,7 @@ just verify-partner-series
 
 The preview printed a receipt without saving an assessment. The first
 M5 write matched it at 10,057 bytes. A repeat preserved the checksum
-and inode. A conflicting saved file stops the run. With all six
-directories present, the series reproduced every assessment without
-changing its bytes or inode. Keep inputs and assessments private
+and inode. A conflicting saved file stops the run. The six-study replay at this checkpoint preserved all checksums and
+inodes. See the [current series](PARTNER_SERIES.md) for all required
+directories. Keep inputs and assessments private
 under [the release review](SOURCE_RIGHTS.md).
