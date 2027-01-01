@@ -20,9 +20,12 @@ _WINDOW = 40
 _MIN_FRAGMENT = 16
 _SEARCH = "search/search_index.json"
 _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
-# HTMLParser drops the quotes in attribute values. Match the original text
-# so only a standalone operator followed by one unquoted operand qualifies.
-_EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+# A comparison can include a numeric assignment (a=1 == data-2). Only
+# admit a single-letter variable so ordinary HTML attributes stay markup.
+# Both forms need a left operand and can fall back to the wrapper reading.
+_EQUALITY = re.compile(
+    r"""<[^\s/>]+\s+(?:[A-Za-z]=[+-]?\d+(?:\.\d+)?\s+)?(?:==|!=)\s*[^\s<>"'=]+\s*>"""
+)
 # HTMLParser strips quote delimiters and accepts adjacent attributes after
 # a closing quote or a slash. Check one complete assignment at a time.
 # The last group is None for a quoted value and may be empty otherwise.
@@ -69,7 +72,7 @@ def _comparison_assignment(raw: str, attrs) -> bool:
     # In "n<=j" the name is "n<". Decode names only after identifying
     # delimiters. An entity such as &quot; cannot start a quoted value.
     data_operand = any(key.startswith("data-") and value is None for key, value in attrs)
-    for index, match in enumerate(_ASSIGNMENT.finditer(raw)):
+    for match in _ASSIGNMENT.finditer(raw):
         name, unquoted = match.groups()
         if unquoted is None:
             continue
@@ -77,11 +80,6 @@ def _comparison_assignment(raw: str, attrs) -> bool:
         # an empty data attribute. The parser can split == across the
         # assignment delimiter and either the name or the bare value.
         if data_operand and (name in {"!", "="} or unquoted == "="):
-            return True
-        # Only an earlier assignment can supply the left side here
-        # (a=1 == data-2). Standalone operators use the contextual
-        # equality check, which can also read them as wrappers.
-        if index > 0 and name == "=" and unquoted.lower().startswith("data-"):
             return True
         # A custom attribute can have an encoded suffix (data-x&lt;=y).
         if name.endswith("<") or (
