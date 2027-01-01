@@ -69,7 +69,7 @@ def _comparison_assignment(raw: str, attrs) -> bool:
     # In "n<=j" the name is "n<". Decode names only after identifying
     # delimiters. An entity such as &quot; cannot start a quoted value.
     data_operand = any(key.startswith("data-") and value is None for key, value in attrs)
-    for match in _ASSIGNMENT.finditer(raw):
+    for index, match in enumerate(_ASSIGNMENT.finditer(raw)):
         name, unquoted = match.groups()
         if unquoted is None:
             continue
@@ -78,7 +78,10 @@ def _comparison_assignment(raw: str, attrs) -> bool:
         # assignment delimiter and either the name or the bare value.
         if data_operand and (name in {"!", "="} or unquoted == "="):
             return True
-        if name in {"!", "="} and unquoted.lower().startswith("data-"):
+        # Only an earlier assignment can supply the left side here
+        # (a=1 == data-2). Standalone operators use the contextual
+        # equality check, which can also read them as wrappers.
+        if index > 0 and name == "=" and unquoted.lower().startswith("data-"):
             return True
         # A custom attribute can have an encoded suffix (data-x&lt;=y).
         if name.endswith("<") or (

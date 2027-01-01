@@ -212,6 +212,9 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i data-label!=y>archive</i>',
     '<i !="x">archive</i>',
     "<i !=x>archive</i>",
+    "<i !=data-x>archive</i>",
+    "<i class=title !=data-x>archive</i>",
+    "<i>arch<i !=data-x />ive</i>",
     "<i><i !=x>archive</i></i>",
     "<i>arch<i !=x />ive</i>",
     "<i != 'x'>archive</i>",
@@ -444,6 +447,7 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ("See <i>When 0<i a=1 == data-2>0</i> holds", "See When 0<i a=1 == data-2>0 holds", True),
     ('<data a="=" data-x>archive</data>', "data a data x archive", False),
     ('<data a="=" data-x>See <data> note</data>', "data note", True),
+    ("<data !=data-x>See <data> note</data>", "data note", True),
     ("When 0<i <= j<k>0 holds", "When 0<i <= j<k>0 holds", True),
     ("When 0<i <= j&lt;k>0 holds", "When 0<i <= j<k>0 holds", True),
     ("When 0<i <= n&#32;+&#32;1>0 holds", "When 0<i <= n + 1>0 holds", True),
@@ -574,9 +578,10 @@ def test_comparison_in_credit_does_not_exempt_a_second_occurrence(site, operator
 @pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
 @pytest.mark.parametrize("prefix", ["", "U2 ", "U<b>2</b> ", "Cas9 ", "RN<b>A</b>", "<p>0</p>", "_"])
 @pytest.mark.parametrize("operator", ["==", "!="])
-def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator):
+@pytest.mark.parametrize("operand", ["x", "data-x"])
+def test_punctuation_attribute_keeps_a_possible_inner_word(site, name, prefix, operator, operand):
     set_evidence(site, {"snippet": "i note"})
-    field = f"{prefix}<i {operator}x>See <i> note</i>"
+    field = f"{prefix}<i {operator}{operand}>See <i> note</i>"
     if name == SEARCH:
         field = json.dumps({"docs": [{"text": field}]})
     else:
@@ -649,10 +654,11 @@ def test_comparison_operand_keeps_its_credit_but_not_a_repeat(site, name, operat
     ("<p>0 ", " <b>S</b>ee <i> note</i>"),
     ("<p>0 ", "<i {}y>See <i> note</i></i>"),
 ])
-def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content):
+@pytest.mark.parametrize("operand", ["x", "data-x"])
+def test_number_before_possible_wrapper_keeps_its_inner_word(site, name, operator, prefix, content, operand):
     set_evidence(site, {"snippet": "i note"})
     for paired in (False, True):
-        wrapper = f"<i {operator}x>{content.format(operator)}"
+        wrapper = f"<i {operator}{operand}>{content.format(operator)}"
         if paired:
             wrapper += "</i>"
         if name == SEARCH:
