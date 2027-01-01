@@ -23,6 +23,9 @@ _CACHE_PATH = re.compile(r"references_cache/[\w./-]+\.(?:md|pdf|xml)\b", re.I)
 # HTMLParser drops the quotes in attribute values. Match the original text
 # so only a standalone operator followed by one unquoted operand qualifies.
 _EQUALITY = re.compile(r"""<[^\s/>]+\s+(?:==|!=)\s*[^\s<>"'=]+\s*>""")
+# A less-than sign can be joined to an operand (n<=j), including after
+# entity decoding. Match the whole expression, never a quoted value.
+_LESS_EQUAL = re.compile(r"""<[^\s/>]+\s+\w*<=\s*[^\s<>"'=]+\s*>""")
 # Keep paragraph boundaries when decoded text goes through the parser again.
 _PARAGRAPH = "\u2029"
 # Whitespace within a block followed by a word beginning with a letter.
@@ -211,14 +214,9 @@ class _Page(HTMLParser):
             # Inspect actual attribute values independently of surrounding credits.
             self.extra.extend(value for _, value in attrs if value)
 
-        # HTMLParser reads the operator in <i <= j> as an attribute named
-        # "<" with value "j". It can also read n<=j as ("n<", "j").
-        # An encoded operator must stand alone. A custom name can end in
-        # "&lt;" and a quoted value can contain "<=" without being math.
-        comparison = equality or any(
-            (value is None and name not in _FLAGS)
-            or (value is not None and (name.endswith("<") or unescape(name) == "<"))
-            for name, value in attrs
+        comparison = (
+            equality or _LESS_EQUAL.fullmatch(unescape(raw)) is not None
+            or any(value is None and name not in _FLAGS for name, value in attrs)
         )
         if tag in _BLOCKS:
             self.text.append(_PARAGRAPH)

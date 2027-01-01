@@ -219,6 +219,10 @@ def test_short_complete_quotation_still_blocks_upload(site):
     '<i title="x &lt;= y">archive</i>',
     '<i data-label&lt;="y">archive</i>',
     '<i data-label&#60;="y">archive</i>',
+    '<i &lt;="y">archive</i>',
+    "<i &#60;='y'>archive</i>",
+    '<i n<="y">archive</i>',
+    '<i data-label&lt;=y>archive</i>',
     "<output>archive</output>",
     "<data hidden>archive</data>",
     "<rt hidden>archive</rt>",
@@ -433,6 +437,8 @@ def test_literal_inside_attributed_same_name_element(site, name, tag):
     ("<data>archive 0<data != j>1</data>", "data archive", False),
     ("See <i>When 0<i &lt;= j>0</i> holds", "See When 0<i <= j>0 holds", True),
     ("See <i>When 0<i n<=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
+    ("See <i>When 0<i n&lt;=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
+    ("See <i>When 0<i n&#60;=j>0</i> holds", "See When 0<i n<=j>0 holds", True),
     ("<data>archive 0<data <= j>1</data>", "data archive", False),
     ("<data value=x>archive</data>", "data value x archive", False),
     ("<data>archive 0<data and q>1</data>", "data archive", False),
@@ -456,6 +462,15 @@ def test_comparisons_and_ambiguous_siblings_preserve_surrounding_text(site, name
 @pytest.mark.parametrize("operator", ["<=", "==", "!="])
 def test_quoted_comparison_attribute_still_checked_for_source_text(site, name, operator):
     field = f'<i title="x {operator} y another independently quoted passage">credit</i>'
+    if name == SEARCH:
+        field = json.dumps({"docs": [{"text": field}]})
+    write_page(site, name, field)
+    rejected(site, name, "independently")
+
+
+@pytest.mark.parametrize("name", ["guide/index.html", SEARCH])
+def test_operator_like_attribute_value_is_checked_separately(site, name):
+    field = '<i &lt;="another independently quoted passage">archive</i>'
     if name == SEARCH:
         field = json.dumps({"docs": [{"text": field}]})
     write_page(site, name, field)
