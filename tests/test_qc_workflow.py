@@ -25,6 +25,10 @@ import yaml
      ["validate-changed", "data/traits/a.yaml", "data/traits/group b/b.yaml"]),
 ])
 def test_changed_record_step(tmp_path, response, exit_code, selected):
+    # Probe the NUL delimiter too. Early Bash versions with mapfile lack -d.
+    probe = subprocess.run(["bash", "-c", "mapfile -d '' -t files"], input=b"", capture_output=True)
+    if probe.returncode:
+        pytest.skip("Record selection requires Bash with mapfile -d (Bash 4.4 or newer)")
     workflow = Path(__file__).resolve().parents[1] / ".github/workflows/qc.yaml"
     job = yaml.safe_load(workflow.read_text())["jobs"]["qc"]
     command = next(s["run"] for s in job["steps"] if s.get("name") == "Terms and quotes in changed records")
