@@ -1,4 +1,4 @@
-"""Reconcile seven crystal deposits for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC.
+"""Reconcile eight crystal deposits for #359, #362, #368, #373, #377, #421 and #427, 2027-01-01 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
 coverage in label coordinates. All have a single model. Only 3Q0N reverses
@@ -49,6 +49,7 @@ def ranges(positions: set[int]) -> list[list[int]]:
 
 def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
              rna_modifications: dict[int, str] | None = None,
+             selenomethionines: tuple[int, ...] = (),
              scheme_names: dict[tuple[str, int, str], str] | None = None,
              alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None,
              atom_table_absent: bool = False) -> dict:
@@ -60,6 +61,10 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
     if any(not isinstance(mon, str) or not mon.isascii() or not mon.isalnum()
            or mon.upper() in {"A", "C", "G", "U"} for mon in modified.values()):
         raise ValueError("Invalid modified RNA component")
+    # 1I6U deposits MSE in place of canonical protein methionine.
+    if (any(type(i) is not int or not 1 <= i <= len(protein) or protein[i - 1] != "M"
+            for i in selenomethionines) or len(set(selenomethionines)) != len(selenomethionines)):
+        raise ValueError("Invalid selenomethionine position")
     # Overrides apply only to the scheme's author monomer field. Check and
     # consume each exact (label chain, label position, deposited component).
     overrides = dict(scheme_names or {})
@@ -77,6 +82,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             names = [modified.get(i, base) for i, base in enumerate(sequence, 1)]
         else:
             names = [protein_letters_1to3[aa].upper() for aa in sequence]
+            for i in selenomethionines:
+                names[i - 1] = "MSE"
         residues.extend((entity, str(i), name) for i, name in enumerate(names, 1))
         for label, author in zip(labels, authors, strict=True):
             offset = layout.protein_offset if entity == layout.protein_entity else layout.rna_offset
@@ -116,7 +123,8 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             continue
         _, strand, names, offset = chains[label]
         index = int(pos)
-        expected_group = "HETATM" if entity == layout.rna_entity and index in modified else "ATOM"
+        modified_site = index in (modified if entity == layout.rna_entity else selenomethionines)
+        expected_group = "HETATM" if modified_site else "ATOM"
         if (group != expected_group or author != strand or str(index + offset) != number or ins != "?"
                 or mon != comp or names.get(index) != mon or atom != name):
             raise ValueError("Recheck polymer atom type and residue identifiers")
@@ -139,7 +147,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         raise ValueError("Recheck nonpolymer labels")
 
     if atom_table_absent:
-        # 3BX2 and 1RLG lack atom-level annotations. Keep that distinct from a checked empty list.
+        # 3BX2, 1RLG and 1I6U lack atom-level annotations. Keep that distinct from a checked empty list.
         if zero_atoms or any(k.startswith("_pdbx_unobs_or_zero_occ_atoms.") for k in cif):
             raise ValueError("Recheck atom exceptions for this deposit")
         partial = None

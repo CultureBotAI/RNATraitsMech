@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: s8-example
+  path: scripts/adhoc/verify_s8_example.py
+session:
+  id: 2027-01-01T223224Z-codex-8ee1d5
+  timestamp: '2027-01-01T22:32:24Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/427
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify S8 binding to an RNA fragment with two modified protein positions
+  details: Compared the primary report PMID 11478863, 1I6U revision 1.3 and UniProtKB P54041 on M5. Both
+    chains contain selenomethionine at 41 and 111. Distinguished 128 direct matches from 130 canonical
+    matches. Verified private save and repeat, unchanged nine-study replay and 262 focused tests. Kept
+    L25 next in the source queue. All source files, sequences and assessments remain private.

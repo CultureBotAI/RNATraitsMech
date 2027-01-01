@@ -1,4 +1,4 @@
-"""Replay eight pinned RNA–protein studies for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC.
+"""Replay nine pinned RNA–protein studies for #36 and #427, 2027-01-01 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -19,6 +19,7 @@ from scripts.adhoc import (
     verify_puf4_example,
     verify_pum1_erk2_example,
     verify_pum1_example,
+    verify_s8_example,
     verify_u1a_example,
 )
 from scripts.adhoc.partner_sources import snapshots
@@ -62,6 +63,10 @@ STUDIES = {
         verify_l7ae_example, 1, "1.4",
         ("15130473", "10.1016/j.str.2004.02.033", "1RLG", "UniProtKB:O29494"),
     ),
+    "partner427": (
+        verify_s8_example, 1, "1.3",
+        ("11478863", "10.1006/jmbi.2001.4877", "1I6U", "UniProtKB:P54041"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -73,7 +78,9 @@ DOMAINS = {
     "UniProtKB:Q14671": [("PUM-HD", 828, 1168)],
     # The Puf4 domain starts before the deposited segment. Preserve the full domain interval.
     "UniProtKB:P25339": [("PUM-HD", 539, 888)],
-    "UniProtKB:O29494": [],  # The reference annotates a Chain, with no Domain feature.
+    # Both archaeal entries annotate a Chain, with no Domain feature.
+    "UniProtKB:O29494": [],
+    "UniProtKB:P54041": [],
 }
 
 
@@ -122,6 +129,34 @@ def check_l7ae_study(example: dict, entry: dict) -> None:
         raise ValueError("Recheck L7Ae RNA digests, modified residues and reported fold")
 
 
+def check_s8_study(example: dict, entry: dict) -> None:
+    """Keep S8 chemical differences separate from the canonical reference match."""
+    verify_s8_example.check_chain(entry)
+    protein, ref = example["assayed_protein"], example["protein_reference"]
+    if (entry["organism"]["taxonId"] != 243232 or ref.get("taxon") != "NCBITaxon:243232"
+            or ref.get("chain_id") != "PRO_0000126540" or ref["length"] != 130
+            or protein.get("source_taxon") != "NCBITaxon:2190"
+            or protein.get("expression_host") != "NCBITaxon:562"
+            or protein.get("canonical_segment_sha256") != ref["sequence_sha256"]
+            or protein["segment_sha256"] == ref["sequence_sha256"]):
+        raise ValueError("Recheck S8 reference, deposit and source taxa")
+    expected = {
+        "label_span": [1, 130], "author_span": [1, 130], "reference_span": [1, 130],
+        "matched_residues": 128, "canonical_matched_residues": 130,
+        "differences": [{"label_position": i, "author_position": i, "reference_position": i,
+                         "deposited_monomer": "MSE", "reference_monomer": "MET", "reason": "modified residue"}
+                        for i in (41, 111)],
+    }
+    if encoded({k: protein.get(k) for k in expected}) != encoded(expected):
+        raise ValueError("Recheck S8 modified positions and matched counts")
+    rna = example["rna"]
+    interaction = {"site": "H21 minor groove", "source": "PMID:11478863"}
+    if (rna.get("synthetic") is not True or rna["label_span"] != [1, 37]
+            or encoded({"author_span": rna.get("author_span")}) != encoded({"author_span": [1, 37]})
+            or rna.get("reported_interaction") != interaction):
+        raise ValueError("Recheck the S8 partner and reported H21 interaction")
+
+
 def check_features(folder: Path, example: dict) -> None:
     """Recheck UniProtKB annotations for the aligned span against the pinned source."""
     accession = example["protein_reference"]["accession"]
@@ -151,6 +186,9 @@ def check_features(folder: Path, example: dict) -> None:
             observed.append((feature["description"], left, right))
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
+    if accession == "UniProtKB:P54041":
+        check_s8_study(example, entry)
+        return
     if accession == "UniProtKB:O29494":
         check_l7ae_study(example, entry)
         return

@@ -426,7 +426,11 @@ verify-puf4-archive:
 verify-l7ae-example *args:
     uv run python -m scripts.adhoc.verify_l7ae_example "$@"
 
-# Replay eight studies and compare their saved observations without writing.
+# Reconcile two selenomethionines in the S8 complex with the 16S RNA fragment.
+verify-s8-example *args:
+    uv run python -m scripts.adhoc.verify_s8_example "$@"
+
+# Replay nine studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 
