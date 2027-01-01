@@ -97,7 +97,7 @@ and requires an inapplicable polymer position. The checker verifies the
 PDF digest only. Reading the figures and judging whether they address
 the missing ends are separate review steps.
 
-For the optional [seven-study replay](PARTNER_SERIES.md#replay-without-writing),
-stage the six earlier private partner directories in addition to
-`partner377/` before running `just verify-partner-series`. The two
+For the optional [series replay](PARTNER_SERIES.md#replay-without-writing),
+stage every listed private partner directory, including `partner377/`,
+before running `just verify-partner-series`. The two
 directories above suffice for the archive check.

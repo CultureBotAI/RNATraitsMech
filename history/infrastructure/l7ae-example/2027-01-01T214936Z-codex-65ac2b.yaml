@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: l7ae-example
+  path: scripts/adhoc/verify_l7ae_example.py
+session:
+  id: 2027-01-01T214936Z-codex-65ac2b
+  timestamp: '2027-01-01T21:49:36Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/421
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify the L7Ae complex and rank the next two partner studies
+  details: Compared 1RLG revision 1.4 against PMID 15130473 and UniProtKB O29494 on M5. Verified three
+    modified residues per RNA copy and separate coverage for each protein. Replayed eight private assessments
+    without changing them. Recorded S8 and L25 as candidates. Kept all source files, sequences and assessments
+    private.

@@ -422,7 +422,11 @@ verify-puf4-example *args:
 verify-puf4-archive:
     uv run python -m scripts.adhoc.verify_puf4_archive
 
-# Replay seven studies and compare their saved observations without writing.
+# Verify both copies of the modified box C/D RNA and its archaeal protein partner.
+verify-l7ae-example *args:
+    uv run python -m scripts.adhoc.verify_l7ae_example "$@"
+
+# Replay eight studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 
