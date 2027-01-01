@@ -100,6 +100,14 @@ class Manuscript(HTMLParser):
                 raise ValueError("Ambiguous manuscript paragraph")
             self.inline.append(tag)
             return
+        if tag not in {"p", "meta"}:
+            return
+        # HTML keeps the first duplicate attribute, while dict would keep the last.
+        names = [name for name, _ in attrs]
+        if tag == "p" and names.count("id") > 1:
+            raise ValueError("Ambiguous manuscript paragraph")
+        if tag == "meta" and (names.count("name") > 1 or names.count("content") > 1):
+            raise ValueError("Ambiguous manuscript metadata")
         fields = dict(attrs)
         if tag == "meta":
             self.metadata.setdefault(fields.get("name"), []).append(fields.get("content"))
