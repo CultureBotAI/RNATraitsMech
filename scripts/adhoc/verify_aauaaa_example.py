@@ -1,4 +1,4 @@
-"""Verify a private AAUAAA observation and its bound motif control, #434, 2027-01-02 UTC.
+"""Verify a private AAUAAA observation and its bound motif control, #434 and #452, 2027-01-02 UTC.
 
 Read pinned 6DNH and 8E3I models, UniProtKB records and primary evidence.
 Report a receipt only. Save one assessment without sequences on explicit request.
@@ -55,12 +55,12 @@ EXCERPT = "8baf947f68cc6c72eb8c647d0109d26a9e55ed8ee29bb63eb5031e7ff03baa24"
 PARTNERS = {
     "Q10570": ("CPSF1", "Cleavage and polyadenylation specificity factor subunit 1",
                "Cleavage and polyadenylation specificity factor 160 kDa subunit",
-               "scaffold", 209, 2, 1443, None, "A=1-1443"),
+               209, 2, 1443, None, "A=1-1443"),
     "Q9C0J8": ("WDR33", "pre-mRNA 3' end processing protein WDR33", "WD repeat-containing protein 33",
-               "direct recognition", 198, 2, 1336, "Q9C0J8-1", "B=1-572"),
+               198, 2, 1336, "Q9C0J8-1", "B=1-572"),
     "O95639": ("CPSF4", "Cleavage and polyadenylation specificity factor subunit 4",
                "Cleavage and polyadenylation specificity factor 30 kDa subunit",
-               "direct recognition", 204, 1, 269, "O95639-1", "C=1-269"),
+               204, 1, 269, "O95639-1", "C=1-269"),
 }
 
 
@@ -111,15 +111,17 @@ def isoform_sequence(entry: dict, fasta: bytes) -> str:
     return sequence
 
 
-def partner(entry: dict, fasta: bytes, accession: str, segments: dict) -> dict:
-    gene, name, alias, role, version, sv, length, displayed, xref = PARTNERS[accession]
+def aligned_partner(entry: dict, fasta: bytes, accession: str, segments: dict, *, pdb: str) -> dict:
+    """Share only the reference comparison. Each reader supplies its own experimental claims."""
+    resolution = {"6DNH": "3.40 A", "8E3I": "2.53 A"}[pdb]
+    gene, name, alias, version, sv, length, displayed, xref = PARTNERS[accession]
     # screen() checks these same polymer, chain and interval rows in the archive.
-    polymer, = [p for p in CANDIDATES["6DNH"][1] if p.accession == accession]
+    polymer, = [p for p in CANDIDATES[pdb][1] if p.accession == accession]
     chain, first, width = polymer.labels, polymer.first, polymer.last - polymer.first + 1
     iso = "O95639-2" if accession == "O95639" else None
-    if (polymer.db_first != 1 or polymer.isoform != (iso or "?") or polymer.authors != chain
-            or not xref.startswith(chain + "=")):
-        raise ValueError("Recheck 6DNH reference alignment")
+    if (polymer.db_first != 1 or polymer.isoform != (iso or "?")
+            or not xref.startswith(polymer.authors + "=")):
+        raise ValueError(f"Recheck {pdb} reference alignment")
     description = entry["proteinDescription"]
     if (entry["uniProtkbId"] != gene + "_HUMAN"
             or [g["geneName"]["value"] for g in entry["genes"]] != [gene]
@@ -135,18 +137,17 @@ def partner(entry: dict, fasta: bytes, accession: str, segments: dict) -> dict:
             or encoded([audit["entryVersion"], audit["sequenceVersion"], seq["length"], len(parent)])
             != encoded([version, sv, length, length])):
         raise ValueError("Recheck reviewed UniProtKB parent, versions and length")
-    links = [x for x in entry["uniProtKBCrossReferences"] if (x["database"], x["id"]) == ("PDB", "6DNH")]
+    links = [x for x in entry["uniProtKBCrossReferences"] if (x["database"], x["id"]) == ("PDB", pdb)]
     if len(links) != 1 or sorted((p["key"], p["value"]) for p in links[0]["properties"]) != [
-        ("Chains", xref), ("Method", "EM"), ("Resolution", "3.40 A")
+        ("Chains", xref), ("Method", "EM"), ("Resolution", resolution)
     ]:
-        raise ValueError("Recheck the parent entry's 6DNH cross-reference")
+        raise ValueError(f"Recheck the parent entry's {pdb} cross-reference")
     reference = isoform_sequence(entry, fasta) if iso else parent
     segment = segments[(accession, iso or "?", 1, width)]
     if segment != reference[:width] or len(segment) != width:
-        raise ValueError(f"Recheck 6DNH chain {chain} against its selected reference")
+        raise ValueError(f"Recheck {pdb} chain {chain} against its selected reference")
     return {
-        "chain": chain, "gene": gene, "role": role,
-        "role_source": "PMID:29208711", "assayed_isoform": None,
+        "chain": chain, "gene": gene,
         "protein_reference": {
             "accession": "UniProtKB:" + accession, "taxon": "NCBITaxon:9606", "release": VERSION,
             "entry_version": version, "sequence_version": sv, "displayed": displayed,
@@ -204,7 +205,10 @@ def run(directory: Path, *, apply: bool = False) -> dict:
     partners = []
     for accession in PARTNERS:
         entry = json.loads(inputs[accession + ".json"], object_pairs_hook=unique_keys)
-        partners.append(partner(entry, inputs[ISOFORM], accession, segments))
+        partner = aligned_partner(entry, inputs[ISOFORM], accession, segments, pdb="6DNH")
+        partner.update(role="scaffold" if accession == "Q10570" else "direct recognition",
+                       role_source="PMID:29208711", assayed_isoform=None)
+        partners.append(partner)
     chains = coverage(cif)
     result = {
         "format_version": 2,

@@ -1,4 +1,4 @@
-"""Test #434 using artificial polymers, citations and UniProt records, 2027-01-02 UTC."""
+"""Test #434 and #452 using artificial polymers, citations and UniProt records, 2027-01-02 UTC."""
 
 import hashlib
 import json
@@ -21,18 +21,34 @@ def deposit(pdb):
     revision = (2, "2024-03-13") if pdb == "6DNH" else (1, "2024-06-12")
     add("pdbx_audit_revision_history", "data_content_type major_revision minor_revision revision_date",
         "Structure model", 1, *revision)
-    if pdb == "8E3I":
-        return cif
-    for number, method in enumerate(("man", "man", "man", "syn", "syn"), 1):
+    variant = pdb == "8E3I"
+    rna = 3 if variant else 4
+    if variant:
+        for column in ("pdbx_seq_one_letter_code", "pdbx_seq_one_letter_code_can"):
+            cif["_entity_poly." + column][2] = "G" + "AUUAAA" + "C" + "G" * 3
+        add("pdbx_database_related", "db_name db_id content_type",
+            "EMDB", "EMD-27866", "associated EM volume")
+        add("em_3d_fitting", "entry_id id", pdb, 1)
+        add("em_3d_fitting_list", "3d_fitting_id source_name pdb_entry_id type", 1, "PDB", "6DNH",
+            "experimental model")
+    for number in range(1, 6):
+        method = "syn" if number in (rna, 5) else "man"
         add("entity", "id type src_method", number, "non-polymer" if number == 5 else "polymer", method)
     add("pdbx_entity_src_syn", "entity_id pdbx_beg_seq_num pdbx_end_seq_num ncbi_taxonomy_id",
-        4, 1, 17, 10633)
+        rna, 1, 11 if variant else 17, 9606 if variant else 10633)
     cif["_struct_ref_seq.align_id"] = list("1234")
     cif["_struct_ref_seq.pdbx_auth_seq_align_beg"] = ["1", "1", "1", "-6"]
     cif["_struct_ref_seq.pdbx_auth_seq_align_end"] = ["1443", "572", "244", "10"]
     add("exptl", "method", "ELECTRON MICROSCOPY")
-    add("em_3d_reconstruction", "resolution", "3.4")
-    add("citation", "pdbx_database_id_DOI title", example.DOI, example.TITLE)
+    if variant:
+        cif["_struct_ref_seq.pdbx_auth_seq_align_beg"] = ["1", "1", "0", "1"]
+        cif["_struct_ref_seq.pdbx_auth_seq_align_end"] = ["1443", "244", "10", "572"]
+        add("em_3d_reconstruction", "resolution", "2.53")
+        add("citation", "pdbx_database_id_DOI title", "10.1261/rna.079322.122",
+            "Molecular basis for the recognition of the AUUAAA polyadenylation signal by mPSF.")
+    else:
+        add("em_3d_reconstruction", "resolution", "3.4")
+        add("citation", "pdbx_database_id_DOI title", example.DOI, example.TITLE)
     add("pdbx_struct_oper_list", "id type", 1, "identity operation")
     add("pdbx_struct_assembly", "id details oligomeric_details oligomeric_count",
         1, "author_defined_assembly", "tetrameric", 4)
@@ -44,26 +60,40 @@ def deposit(pdb):
         if key.startswith("_atom_site."):
             del cif[key]
 
-    def site(entity, label, author, pos, number, mon):
+    def site(entity, label, author, pos, number, mon, atom="X"):
+        add("atom_site", "label_atom_id auth_atom_id", atom, atom)
         add("atom_site", "pdbx_PDB_model_num group_PDB label_entity_id label_asym_id auth_asym_id "
             "label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id label_alt_id "
             "occupancy Cartn_x Cartn_y Cartn_z", 1, "HETATM" if entity == 5 else "ATOM", entity, label,
             author, pos, number, "?", mon, mon, ".", 1, 0, 1, 2)
 
     amino = {"R": "ARG", "K": "LYS", "L": "LEU", "V": "VAL"}
-    for entity, (label, strand, offset, observed) in enumerate([
+    layout = [
         ("A", "A", 0, range(2, 1444)), ("B", "B", -15, range(57, 433)),
         ("C", "C", -1, range(1, 118)), ("D", "E", -7, range(8, 15)),
-    ], 1):
+    ]
+    if variant:
+        layout = [
+            ("A", "A", 0, range(2, 1444)), ("B", "C", -1, range(1, 118)),
+            ("C", "E", -1, range(2, 9)), ("D", "B", 0, range(42, 418)),
+        ]
+    for entity, (label, strand, offset, observed) in enumerate(layout, 1):
         for i, letter in enumerate(cif["_entity_poly.pdbx_seq_one_letter_code"][entity - 1], 1):
-            mon = letter if entity == 4 else amino[letter]
+            mon = letter if entity == rna else amino[letter]
             add("entity_poly_seq", "entity_id num mon_id", entity, i, mon)
-            if label in "BC" and i + offset <= 0:
+            if strand in "BC" and i + offset <= 0:
                 add("struct_ref_seq_dif", "align_id pdbx_pdb_id_code mon_id pdbx_pdb_strand_id seq_num "
                     "pdbx_seq_db_name pdbx_seq_db_accession_code db_mon_id pdbx_seq_db_seq_num details "
                     "pdbx_auth_seq_num", entity, pdb, mon, strand, i, "UNP",
-                    "O95639" if label == "C" else "Q9C0J8", "?", "?", "expression tag", i + offset)
-            if i in observed:
+                    "O95639" if strand == "C" else "Q9C0J8", "?", "?", "expression tag", i + offset)
+            if variant and label == "C" and i == 8:
+                for atom in ("P", "OP1", "OP2", "O5'"):
+                    site(entity, label, strand, i, i + offset, mon, atom)
+                for atom in ("C5'", "C4'", "O4'", "C3'", "O3'", "C2'", "O2'", "C1'",
+                             "N1", "C2", "O2", "N3", "C4", "N4", "C5", "C6"):
+                    add("pdbx_unobs_or_zero_occ_atoms", EXCEPTION_FIELDS + " label_atom_id auth_atom_id "
+                        "label_alt_id", 1, "Y", 1, "E", "C", 7, "?", "C", "C", 8, atom, atom, "?")
+            elif i in observed:
                 site(entity, label, strand, i, i + offset, mon)
             else:
                 add("pdbx_unobs_or_zero_occ_residues", EXCEPTION_FIELDS, 1, "Y", 1, strand, mon,
@@ -104,15 +134,19 @@ def entry(identifier):
             "comments": [{"commentType": "ALTERNATIVE PRODUCTS", "isoforms": products}] if products else [],
             "uniProtKBCrossReferences": [{"database": "PDB", "id": "6DNH", "properties": [
                 {"key": "Method", "value": "EM"}, {"key": "Chains", "value": chains},
-                {"key": "Resolution", "value": "3.40 A"}]}]}
+                {"key": "Resolution", "value": "3.40 A"}]},
+                {"database": "PDB", "id": "8E3I", "properties": [
+                    {"key": "Method", "value": "EM"}, {"key": "Chains", "value": chains},
+                    {"key": "Resolution", "value": "2.53 A"}]}]}
 
 
 def article(pmid, doi, title, abstract):
+    pmc = "PMC9745836" if pmid == "36130077" else "PMC5816196"
     return (f"<Set><PubmedArticle><MedlineCitation><PMID>{pmid}</PMID><Article>"
             f"<ArticleTitle>{title}</ArticleTitle><Abstract><AbstractText>{abstract}</AbstractText>"
             "</Abstract></Article></MedlineCitation><PubmedData><ArticleIdList>"
             f'<ArticleId IdType="pubmed">{pmid}</ArticleId><ArticleId IdType="doi">{doi}</ArticleId>'
-            '<ArticleId IdType="pmc">PMC5816196</ArticleId></ArticleIdList></PubmedData>'
+            f'<ArticleId IdType="pmc">{pmc}</ArticleId></ArticleIdList></PubmedData>'
             "</PubmedArticle></Set>")
 
 
