@@ -81,7 +81,7 @@
 </div>
 <form id="filters" hidden role="search" aria-label="Search RNA traits">
   <div class="tools">
-    <label class="search">Find a trait<input type="search" id="filter" placeholder="Name, description, ID or PMID" autocomplete="off"></label>
+    <label class="search">Find a trait<input type="search" id="filter" placeholder="Name, description, ID or PMID"></label>
     <label>Trait axis<select id="axis"><option value="">All axes</option>
     {% for axis in axes %}<option value="{{ axis }}">{{ axis|cell|capitalize }}</option>{% endfor %}</select></label>
     <label>Sort by<select id="order"><option value="name">Name (A–Z)</option><option value="axis">Trait axis</option><option value="category">Category</option><option value="status">Status</option></select></label>

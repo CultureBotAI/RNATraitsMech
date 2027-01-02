@@ -92,6 +92,15 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     assert.equal(await visible.count(), 0);
     await page.locator("#axis").selectOption("SEQUENCE_STRUCTURE");
     assert(await visible.locator('a[href$="/uncg_tetraloop.html"]').isVisible());
+    await filter.fill("uncg");
+    await visible.locator("h2 a").press("Enter");
+    await page.locator("header .id").waitFor();
+    await page.goBack();
+    assert.equal(await filter.inputValue(), "uncg");
+    assert.equal(await page.locator("#axis").inputValue(), "SEQUENCE_STRUCTURE");
+    assert.equal(await page.locator('[data-content-filter="datasets"]').inputValue(), "present");
+    assert.equal(await visible.count(), 1);
+    assert.match(await visible.locator("h2").innerText(), /UNCG tetraloop/);
     await fits();
     await page.locator('button[type="reset"]').click();
     await page.waitForFunction(n => document.querySelectorAll("article:not([hidden])").length === n,
