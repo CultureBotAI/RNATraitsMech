@@ -202,8 +202,13 @@ def check_l25_study(example: dict, entry: dict) -> None:
         raise ValueError("Expected two L25 RNA strands")
     chains = [*strands, copies[0]["protein"]]
     for chain, label, author, end in zip(chains, "ABC", "MNP", [19, 19, 94], strict=True):
-        if (chain.get("label_chain") != label or chain.get("author_chain") != author
-                or encoded(chain.get("any_positive_occupancy")) != encoded([[1, end]])):
+        # The absent atom exception table must remain explicitly unknown (#431).
+        expected_chain = {
+            "label_chain": label, "author_chain": author,
+            "with_coordinates": [[1, end]], "any_positive_occupancy": [[1, end]],
+            "missing": [], "mixed_occupancy": [], "zero_only": [], "with_unobserved_atoms": None,
+        }
+        if encoded(chain) != encoded(expected_chain):
             raise ValueError("Recheck L25 assembly identity and coverage")
 
 

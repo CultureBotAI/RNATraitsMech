@@ -40,6 +40,14 @@ def test_reassess_unsourced_repeat_evidence(checker, span):
         checker.check_repeats({"features": features}, span)
 
 
+def complete_chain(label, author, end):
+    return {
+        "label_chain": label, "author_chain": author,
+        "with_coordinates": [[1, end]], "any_positive_occupancy": [[1, end]],
+        "missing": [], "mixed_occupancy": [], "zero_only": [], "with_unobserved_atoms": None,
+    }
+
+
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
     root = tmp_path.resolve()
@@ -193,11 +201,8 @@ def workspace(tmp_path, monkeypatch):
             }
             example["assemblies"] = [{
                 "assembly": "1",
-                "rna_strands": [
-                    {"label_chain": "A", "author_chain": "M", "any_positive_occupancy": [[1, 19]]},
-                    {"label_chain": "B", "author_chain": "N", "any_positive_occupancy": [[1, 19]]},
-                ],
-                "protein": {"label_chain": "C", "author_chain": "P", "any_positive_occupancy": [[1, 94]]},
+                "rna_strands": [complete_chain("A", "M", 19), complete_chain("B", "N", 19)],
+                "protein": complete_chain("C", "P", 94),
             }]
             example["assayed_protein"].update(
                 entity="3", label_span=[1, 94], reference_span=[1, 94], author_span=[1, 94],
@@ -772,4 +777,27 @@ def test_l25_duplex_even_when_saved_and_fresh_agree(workspace, change):
         example["rna"].update(sequence_sha256="b" * 64, label_span=[1, 38])
     stage()
     with pytest.raises(ValueError, match="L25|number of RNA strands"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("index", [0, 1, 2], ids=["A", "B", "C"])
+@pytest.mark.parametrize("field", [
+    "with_coordinates", "missing", "mixed_occupancy", "zero_only", "with_unobserved_atoms", "absent",
+])
+def test_l25_contradictory_coverage(workspace, index, field):
+    """A shared reporting error must fail even when both copies agree (#431)."""
+    root, results, _, stage = workspace
+    assembly = results["partner429"]["example"]["assemblies"][0]
+    chain = [*assembly["rna_strands"], assembly["protein"]][index]
+    end = 94 if index == 2 else 19
+    if field == "with_coordinates":
+        chain[field] = [[1, end - 1]]
+    elif field == "with_unobserved_atoms":
+        chain[field] = []
+    elif field == "absent":
+        del chain["with_unobserved_atoms"]
+    else:
+        chain[field] = [[end, end]]
+    stage()
+    with pytest.raises(ValueError, match="L25 assembly"):
         series.run(root)
