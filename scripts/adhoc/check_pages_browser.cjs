@@ -141,6 +141,7 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
       ["404.html", "Home", ""], ["elements/", "Guide", "guide/"], ["structure/", "Guide", "guide/"],
     ]) {
       await page.goto(base + route);
+      assert(!await page.locator(".md-top[hidden]").isVisible(), "Hidden Back to top can take focus");
       const link = page.locator(".md-nav--primary").getByRole("link", { name, exact: true });
       for (let i = 0; i < 20 && !await link.evaluate(a => a === document.activeElement); i++) {
         await page.keyboard.press("Tab");

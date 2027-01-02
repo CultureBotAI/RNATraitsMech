@@ -16,3 +16,5 @@
     transform: none;
   }
 }
+
+.md-top[hidden] { display: none; }
