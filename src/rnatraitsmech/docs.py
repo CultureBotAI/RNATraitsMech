@@ -25,6 +25,7 @@ record browser is relative, so the site works wherever it is hosted.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -101,6 +102,19 @@ def generate() -> None:
     DocGenerator(
         str(SCHEMA_PATH), example_directory=str(examples), subfolder_type_separation=True
     ).serialize(directory=str(elements))
+
+    # These schema IDs have no web target. Keep both forms copyable without
+    # sending readers to a 404 via gen-doc links or MkDocs auto-linking.
+    schema_id = yaml.safe_load(SCHEMA_PATH.read_text(encoding="utf-8"))["id"]
+    term = re.compile(
+        rf"\[([^]]+)\]\(({re.escape(schema_id)}/[^)]+|https://w3id\.org/linkml/DateOrDatetime)\)"
+    )
+    origin = re.compile(rf"^(URI|[*] from schema): {re.escape(schema_id)}$", re.MULTILINE)
+    for page in elements.rglob("*.md"):
+        text = term.sub(r"`\1` (`\2`)", page.read_text(encoding="utf-8"))
+        text = origin.sub(rf"\1: `{schema_id}`", text)
+        page.write_text(text, encoding="utf-8")
+
 
     diagram = ERDiagramGenerator(str(SCHEMA_PATH), structural=True).serialize()
     (DOCS / "structure.md").write_text(

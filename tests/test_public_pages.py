@@ -129,3 +129,20 @@ def test_unexpected_public_files_or_excerpts_block_upload(tmp_path, file):
     dest.write_text("<blockquote>PRIVATE QUOTATION</blockquote>", encoding="utf-8")
     with pytest.raises(ValueError, match="Pages"):
         docs.check_public_files(tmp_path)
+
+
+def test_schema_identifiers_are_readable_without_dead_links(tmp_path, monkeypatch):
+    monkeypatch.setattr(docs, "DOCS", tmp_path)
+    monkeypatch.setattr(docs, "BUILD_DIR", tmp_path / "build")
+    docs.generate()
+    elements = tmp_path / "elements"
+    uri = "https://w3id.org/CultureBotAI/rnatraitsmech"
+    assert f"URI: `{uri}`" in (elements / "index.md").read_text()
+    date = (elements / "types/DateOrDatetime.md").read_text()
+    assert date.count("`https://w3id.org/linkml/DateOrDatetime`") == 2
+    assert f"URI: `{uri}`" in (elements / "schemas/rnatraitsmech.md").read_text()
+    page = (elements / "classes/RNATraitRecord.md").read_text()
+    assert f"`{uri}/class/RNATraitRecord`" in page
+    assert f"from schema: `{uri}`" in page
+    assert f"from_schema: {uri}" in page  # The YAML example stays verbatim.
+    assert "](http://schema.org/name)" in (elements / "slots/name.md").read_text()
