@@ -61,8 +61,8 @@ C 1–269. Keep this cross-reference separate from the aligned span.
 The deposit marks label B1 as an expression tag. The reported
 C-terminal His tag is separate and has no aligned span here. The
 assayed isoforms of CPSF160 and WDR33 remain unresolved.
-[Issue #453](https://github.com/CultureBotAI/RNATraitsMech/issues/453)
-tracks independent evidence for the earlier CPSF30 assay.
+The [6DNH assay](AAUAAA_EXAMPLE.md#which-cpsf30-isoform-did-the-authors-use)
+has its own evidence for the same isoform in the earlier paper.
 
 ## Repeat privately
 

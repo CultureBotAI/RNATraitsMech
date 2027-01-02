@@ -1,4 +1,4 @@
-"""Test #434 and #452 using artificial polymers, citations and UniProt records, 2027-01-02 UTC."""
+"""Test #434, #452 and #453 using artificial polymers, citations and UniProt records, 2027-01-02 UTC."""
 
 import hashlib
 import json
@@ -183,6 +183,16 @@ def prepare(root, monkeypatch):
                                "Molecular basis for the recognition of the AUUAAA "
                                "polyadenylation signal by mPSF.",
                                "in complex with the AUUAAA PAS"))
+    result_text = "synthetic full-length CPSF30"
+    method_text = "synthetic isoform 2 missing 191–215"
+    monkeypatch.setattr(example, "CONSTRUCT_EXCERPT", example.digest(result_text))
+    monkeypatch.setattr(example, "ISOFORM_EXCERPT", example.digest(method_text))
+    put(example.ASSAY, json.dumps({
+        "pmcid": "PMC5816196", "pmid": example.PMID, "doi": example.DOI,
+        "representation": "Selected text from the indexed PMC article",
+        "results_location": "Results, Structure Determination", "results_excerpt": result_text,
+        "methods_location": "Methods, Protein Expression and Purification", "methods_excerpt": method_text,
+    }))
     put(example.RESULTS, json.dumps({
         "pmcid": "PMC5816196", "pmid": example.PMID, "doi": example.DOI,
         "location": "Results, paragraph citing Fig. 4A",
@@ -212,7 +222,7 @@ def test_coverage_roles_and_private_replay(study):
     result = example.run(folder)
     saved = folder / "assessment.json"
     assert not saved.exists()
-    assert result["format_version"] == 2
+    assert result["format_version"] == 3
     data = result["example"]
     assert data["rna"]["synthetic"] is True and data["rna"]["taxon"] is None
     assert data["rna"]["deposited_source"] == {"entity": "4", "label_span": [1, 17],
@@ -228,7 +238,16 @@ def test_coverage_roles_and_private_replay(study):
     assert [p["gene"] for p in (a, b, c)] == ["CPSF1", "WDR33", "CPSF4"]
     assert a["role"] == "scaffold" and b["role"] == c["role"] == "direct recognition"
     assert b["alignment"]["label_span"] == [16, 587] and b["alignment"]["reference_span"] == [1, 572]
-    assert c["alignment"]["reference_isoform"] == "O95639-2" and c["assayed_isoform"] is None
+    assert c["alignment"]["reference_isoform"] == c["assayed_isoform"] == "O95639-2"
+    assert c["chain"] == "C" and c["isoform_evidence"] == {
+        "source": "PMC5816196", "file": "PMC5816196.isoform.json",
+        "results": "Results, Structure Determination",
+        "methods": "Methods, Protein Expression and Purification",
+        "absent_parent_span": [191, 215],
+    }
+    evidence = (folder / example.ASSAY).read_bytes()
+    assert data["source_sha256"][example.ASSAY] == hashlib.sha256(evidence).hexdigest()
+    assert all(p["assayed_isoform"] is None and "isoform_evidence" not in p for p in (a, b))
     assert c["alignment"]["reference_length"] == 244 and c["protein_reference"]["length"] == 269
     assert c["alignment"]["reference_sha256"] == example.digest("V" * 244)
     assert c["protein_reference"]["sequence_sha256"] != c["alignment"]["reference_sha256"]
@@ -347,6 +366,71 @@ def test_repinning_invalid_evidence_does_not_validate_it(study, name, before, af
         example.run(folder)
 
 
+@pytest.mark.parametrize(("field", "changed", "reason"), [
+    ("pmcid", "PMC9745836", "source and locations"),
+    ("pmid", "36130077", "source and locations"),
+    ("doi", "10.1261/rna.079322.122", "source and locations"),
+    ("results_location", "Results, Figure 4A", "source and locations"),
+    ("methods_location", "Methods, another experiment", "source and locations"),
+    ("results_excerpt", "synthetic CPSF30 fragment", "full-length CPSF30"),
+    ("methods_excerpt", "synthetic isoform 1 missing 191–215", "isoform in 6DNH Methods"),
+    ("methods_excerpt", "synthetic isoform 2 missing 191–216", "isoform in 6DNH Methods"),
+    ("methods_excerpt", None, "isoform in 6DNH Methods"),
+])
+def test_assay_requires_both_6dnh_passages_after_refresh(study, field, changed, reason):
+    folder, _, put = study
+    record = json.loads((folder / example.ASSAY).read_bytes())
+    if changed is None:
+        del record[field]
+    else:
+        assert record[field] != changed
+        record[field] = changed
+    put(example.ASSAY, json.dumps(record))
+    with pytest.raises(ValueError, match=reason):
+        example.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("document", ["[]", "null", "1", '"text"'])
+def test_assay_requires_a_json_object(study, document):
+    folder, _, put = study
+    put(example.ASSAY, document)
+    with pytest.raises(ValueError, match="assay source and locations"):
+        example.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("fault", ["missing", "duplicate", "substitution"])
+def test_assay_requires_the_reviewed_partners(study, fault):
+    folder, _, _ = study
+    result = example.run(folder)
+    partners = result["example"]["partners"]
+    if fault == "missing":
+        partners.pop()
+    elif fault == "duplicate":
+        partners.append(partners[2])
+    else:
+        partners[2]["protein_reference"]["accession"] = "UniProtKB:Q14671"
+        partners[2]["assayed_isoform"] = None
+        del partners[2]["isoform_evidence"]
+    with pytest.raises(ValueError, match="partner identities"):
+        series.check_6dnh_assay(result)
+
+
+def test_old_receipt_is_never_overwritten(study):
+    folder, _, _ = study
+    path = folder / "assessment.json"
+    previous = series.encoded({"format_version": 2})
+    path.write_bytes(previous)
+    path.chmod(0o600)
+    before = path.stat()
+    assert example.run(folder)["format_version"] == 3
+    with pytest.raises(ValueError, match="conflicting observation"):
+        example.run(folder, apply=True)
+    assert path.read_bytes() == previous
+    assert (path.stat().st_ino, path.stat().st_mtime_ns) == (before.st_ino, before.st_mtime_ns)
+
+
 def test_alternative_release(study):
     folder, _, put = study
     name = example.ISOFORM
@@ -417,7 +501,16 @@ def test_series_rejects_drift_even_if_both_reports_agree(tmp_path, monkeypatch, 
     (0, "full reference metadata"), (1, "full reference metadata"), (2, "full reference metadata"),
     ("doi", "Repeated study"), ("prior_doi", "Repeated study"), ("both_dois", "Repeated study"),
     ("pmid", "Repeated study"),
-    ("duplicate", "partner identities"), ("native", "unresolved RNA"), ("assayed", "unresolved RNA"),
+    ("duplicate", "partner identities"), ("native", "unresolved RNA"), ("assayed", "earlier assayed isoform"),
+    ("other_assay", "unresolved 6DNH partner"), ("wrong_source", "earlier assayed isoform"),
+    ("missing_evidence", "earlier assayed isoform"), ("interval", "earlier assayed isoform"),
+    ("reference", "earlier assayed isoform"), ("version", "assay version"), ("digest", "assay version"),
+    ("fasta_manifest", "FASTA pin"), ("missing_fasta_pin", "FASTA pin"),
+    ("fasta_bytes", "SHA-256 of O95639-2"), ("parent_hash", "isoform sequence digest"),
+    ("null_hash", "isoform sequence digest"), ("missing_hash", "isoform sequence digest"),
+    ("segment_only", "isoform sequence digest"), ("reference_only", "isoform sequence digest"),
+    ("matched_residues", "earlier assayed isoform"), ("reference_length", "earlier assayed isoform"),
+    ("unresolved_evidence", "unresolved 6DNH partner"),
 ])
 def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, diagnostic):
     folder, result = prepare_complex(tmp_path.resolve(), monkeypatch)
@@ -436,7 +529,41 @@ def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, 
     elif fault == "native":
         data["rna"]["taxon"] = "NCBITaxon:10633"
     elif fault == "assayed":
-        partners[2]["assayed_isoform"] = "O95639-2"
+        partners[2]["assayed_isoform"] = None
+    elif fault == "other_assay":
+        partners[1]["assayed_isoform"] = "Q9C0J8-1"
+    elif fault == "wrong_source":
+        partners[2]["isoform_evidence"]["source"] = "PMC9745836"
+    elif fault == "missing_evidence":
+        del partners[2]["isoform_evidence"]
+    elif fault == "interval":
+        partners[2]["isoform_evidence"]["absent_parent_span"] = [190, 214]
+    elif fault == "reference":
+        partners[2]["alignment"]["reference_isoform"] = "O95639-1"
+    elif fault == "version":
+        result["format_version"] = 2
+    elif fault == "digest":
+        data["source_sha256"][example.ASSAY] = "4" * 64
+    elif fault == "unresolved_evidence":
+        partners[0]["isoform_evidence"] = partners[2]["isoform_evidence"]
+    elif fault == "fasta_manifest":
+        data["source_sha256"][example.ISOFORM] = "4" * 64
+    elif fault == "missing_fasta_pin":
+        del data["source_sha256"][example.ISOFORM]
+    elif fault == "fasta_bytes":
+        path = folder / example.ISOFORM
+        path.write_bytes(path.read_bytes() + b"\n")
+    elif fault in ("matched_residues", "reference_length"):
+        partners[2]["alignment"][fault] = 244.0
+    elif fault in ("parent_hash", "null_hash", "missing_hash", "segment_only", "reference_only"):
+        alignment = partners[2]["alignment"]
+        replacement = partners[2]["protein_reference"]["sequence_sha256"] if fault != "null_hash" else None
+        if fault != "reference_only":
+            alignment["segment_sha256"] = replacement
+        if fault != "segment_only":
+            alignment["reference_sha256"] = replacement
+        if fault == "missing_hash":
+            del alignment["reference_sha256"]
     else:
         partners[fault]["protein_reference"]["length"] = 244
     # Even an updated digest and agreement of both reports cannot excuse a bad reference.

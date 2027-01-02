@@ -13,9 +13,9 @@ across twelve protein references. The panel includes eight human proteins,
 [yeast Puf4](PUF4_EXAMPLE.md), the archaeal proteins [L7Ae](L7AE_EXAMPLE.md)
 and [S8](S8_EXAMPLE.md), and [bacterial L25](L25_EXAMPLE.md).
 [6DNH](AAUAAA_EXAMPLE.md) links AAUAAA to two recognizers and one scaffold.
-[8E3I](AUUAAA_EXAMPLE.md) binds a variant and identifies the assayed
-CPSF30 isoform. Next, check [3MDI](PARTNER_PRIORITIES.md) and follow
-[the 6DNH evidence lead](https://github.com/CultureBotAI/RNATraitsMech/issues/453).
+[8E3I](AUUAAA_EXAMPLE.md) binds a variant. Each paper independently
+identifies CPSF30 isoform 2. Next, evaluate [3MDI and 3MDG](PARTNER_PRIORITIES.md)
+as one study.
 In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
 last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
 The paper reports B885. Revisit the discrepancy and the complete
@@ -72,7 +72,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Twelve private examples](PARTNER_SERIES.md). [Partner priorities](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. [6DNH](AAUAAA_EXAMPLE.md) matches Q10570, Q9C0J8 and O95639-2 and separates binding from exact motif membership. [8E3I](AUUAAA_EXAMPLE.md) matches the same references and supplies primary evidence for CPSF30 isoform 2. Other assay isoforms and native transcripts remain unresolved in the pilot. |
+| 20 | UniProtKB | [Twelve private examples](PARTNER_SERIES.md). [Partner priorities](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. [6DNH](AAUAAA_EXAMPLE.md) matches Q10570, Q9C0J8 and O95639-2 and separates binding from exact motif membership. [8E3I](AUUAAA_EXAMPLE.md) matches the same references. Both papers independently identify CPSF30 isoform 2. Other assay isoforms and native transcripts remain unresolved in the pilot. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -284,6 +284,21 @@ M5 saved one 9,228-byte assessment and replayed all twelve studies
 without changing their checksums or inodes. The full text is registered
 locally with publication pending. Next, assess 3MDI and the related
 deposit from the same paper together.
+
+### CPSF30 in the earlier study · 2027-01-02 UTC
+
+[Sun et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) identify
+full-length CPSF30 in Results and isoform 2 in Methods. The reported
+missing interval matches the O95639 annotation. This resolves the
+[earlier assay question](https://github.com/CultureBotAI/RNATraitsMech/issues/453).
+The [6DNH reader](AAUAAA_EXAMPLE.md) now checks the two passages
+separately from the reference alignment. The catalog holds the selected
+text locally with publication pending.
+
+M5 preserved both earlier assessments and saved the 9,493-byte format 3
+result in an isolated checkout. The replay still counts twelve studies.
+The other eleven assessments, including 8E3I, retained their checksums
+and file identities. The CPSF160 and WDR33 assay isoforms remain open.
 
 ## Before scaling
 
