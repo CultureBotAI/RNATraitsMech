@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: aauaaa-example
+  path: scripts/adhoc/verify_aauaaa_example.py
+session:
+  id: 2027-01-02T081459Z-codex-55c9ce
+  timestamp: '2027-01-02T08:14:59Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/462
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/463
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/464
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/465
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/461
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify the isoform against the FASTA during replay and reject misplaced assay evidence
+  details: Neon xhigh identified four gaps. Confirmed nineteen failures on the earlier commit. Require
+    the complete partner set, integer counts and object-shaped assay input. Reject evidence on unresolved
+    partners. All 422 focused tests passed. The twelve private assessments replayed without changes.

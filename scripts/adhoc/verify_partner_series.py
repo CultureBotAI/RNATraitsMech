@@ -388,6 +388,12 @@ def check_6dnh_assay(result: dict) -> None:
             or example["study"]["doi"] != "10.1073/pnas.1718723115"
             or example["source_sha256"].get(name) != verify_aauaaa_example.DIGESTS[name]):
         raise ValueError("Recheck 6DNH assay version and source")
+    iso = verify_aauaaa_example.ISOFORM
+    if example["source_sha256"].get(iso) != verify_aauaaa_example.DIGESTS[iso]:
+        raise ValueError("Recheck 6DNH isoform FASTA pin")
+    accessions = [p["protein_reference"]["accession"] for p in example["partners"]]
+    if accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]:
+        raise ValueError("Recheck 6DNH partner identities")
     for protein in example["partners"]:
         if protein["protein_reference"]["accession"] != "UniProtKB:O95639":
             if protein["assayed_isoform"] is not None or "isoform_evidence" in protein:
@@ -406,9 +412,13 @@ def check_6dnh_assay(result: dict) -> None:
                 or alignment["isoform_source"] != "O95639-2.fasta"
                 or encoded(alignment["reference_span"]) != encoded([1, 244])
                 or encoded(alignment["label_span"]) != encoded([2, 245])
-                or alignment["matched_residues"] != 244 or alignment["reference_length"] != 244
-                or alignment["segment_sha256"] != alignment["reference_sha256"]):
+                or encoded(alignment["matched_residues"]) != encoded(244)
+                or encoded(alignment["reference_length"]) != encoded(244)):
             raise ValueError("Recheck earlier assayed isoform against 6DNH evidence and alignment")
+        digest = alignment.get("reference_sha256")
+        if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or alignment.get("segment_sha256") != digest):
+            raise ValueError("Recheck 6DNH isoform sequence digests")
 
 
 def check_complex(folder: Path, observed: dict) -> dict:
@@ -424,16 +434,15 @@ def check_complex(folder: Path, observed: dict) -> dict:
     study = example["study"]
     distinct_study(study, observed)
     partners = example["partners"]
-    accessions = [p["protein_reference"]["accession"] for p in partners]
-    if (accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]
-            or set(accessions).intersection(key[3] for key in observed.values())):
+    check_6dnh_assay(result)
+    accessions = {p["protein_reference"]["accession"] for p in partners}
+    if accessions.intersection(key[3] for key in observed.values()):
         raise ValueError("Recheck 6DNH partner identities")
     rna = example["rna"]
     if rna["synthetic"] is not True or rna["taxon"] is not None or rna["transcript"] is not None:
         raise ValueError("Reassess previously unresolved RNA qualifiers")
-    check_6dnh_assay(result)
-    assay = verify_aauaaa_example.ASSAY
-    source = snapshots(folder, {assay: example["source_sha256"][assay]})
+    assay, iso = verify_aauaaa_example.ASSAY, verify_aauaaa_example.ISOFORM
+    source = snapshots(folder, {name: example["source_sha256"][name] for name in (assay, iso)})
     verify_aauaaa_example.assay_evidence(source[assay])
     for partner in partners:
         ref = partner["protein_reference"]
@@ -443,6 +452,12 @@ def check_complex(folder: Path, observed: dict) -> dict:
         data = snapshots(folder, {name: example["source_sha256"][name]})
         entry = json.loads(data[name], object_pairs_hook=unique_keys)
         check_reference(entry, ref)
+        if ref["accession"] == "UniProtKB:O95639":
+            sequence = verify_aauaaa_example.isoform_sequence(entry, source[iso])
+            expected = verify_aauaaa_example.digest(sequence)
+            alignment = partner["alignment"]
+            if alignment.get("reference_sha256") != expected or alignment.get("segment_sha256") != expected:
+                raise ValueError("Recheck 6DNH isoform sequence digest against the FASTA")
     if hashlib.sha256(payload).hexdigest() != AAUAAA_SHA256:
         raise ValueError("Recheck the reviewed 6DNH assessment and control")
     return result
@@ -496,10 +511,12 @@ def check_variant(folder: Path, observed: dict, earlier: dict) -> None:
         if ((protein["chain"], protein["author_chain"], protein["role"], protein["assayed_isoform"])
                 != expected[key] or protein["role_source"] != "PMID:" + study["pmid"]):
             raise ValueError("Recheck variant chains, roles and assayed isoform")
-        if key == "UniProtKB:O95639" and encoded(protein.get("isoform_evidence")) != encoded({
-            "source": "PMC9745836", "figure": "1A", "absent_parent_span": [191, 215],
-        }):
-            raise ValueError("Recheck independent 8E3I isoform evidence")
+        if key == "UniProtKB:O95639":
+            evidence = {"source": "PMC9745836", "figure": "1A", "absent_parent_span": [191, 215]}
+            if encoded(protein.get("isoform_evidence")) != encoded(evidence):
+                raise ValueError("Recheck independent 8E3I isoform evidence")
+        elif "isoform_evidence" in protein:
+            raise ValueError("Recheck unresolved 8E3I partner isoforms")
         ref = protein["protein_reference"]
         name = key.removeprefix("UniProtKB:") + ".json"
         entry = snapshots(folder, {name: sources[name]})

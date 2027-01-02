@@ -391,6 +391,32 @@ def test_assay_requires_both_6dnh_passages_after_refresh(study, field, changed, 
     assert not (folder / "assessment.json").exists()
 
 
+@pytest.mark.parametrize("document", ["[]", "null", "1", '"text"'])
+def test_assay_requires_a_json_object(study, document):
+    folder, _, put = study
+    put(example.ASSAY, document)
+    with pytest.raises(ValueError, match="assay source and locations"):
+        example.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
+@pytest.mark.parametrize("fault", ["missing", "duplicate", "substitution"])
+def test_assay_requires_the_reviewed_partners(study, fault):
+    folder, _, _ = study
+    result = example.run(folder)
+    partners = result["example"]["partners"]
+    if fault == "missing":
+        partners.pop()
+    elif fault == "duplicate":
+        partners.append(partners[2])
+    else:
+        partners[2]["protein_reference"]["accession"] = "UniProtKB:Q14671"
+        partners[2]["assayed_isoform"] = None
+        del partners[2]["isoform_evidence"]
+    with pytest.raises(ValueError, match="partner identities"):
+        series.check_6dnh_assay(result)
+
+
 def test_old_receipt_is_never_overwritten(study):
     folder, _, _ = study
     path = folder / "assessment.json"
@@ -479,6 +505,12 @@ def test_series_rejects_drift_even_if_both_reports_agree(tmp_path, monkeypatch, 
     ("other_assay", "unresolved 6DNH partner"), ("wrong_source", "earlier assayed isoform"),
     ("missing_evidence", "earlier assayed isoform"), ("interval", "earlier assayed isoform"),
     ("reference", "earlier assayed isoform"), ("version", "assay version"), ("digest", "assay version"),
+    ("fasta_manifest", "FASTA pin"), ("missing_fasta_pin", "FASTA pin"),
+    ("fasta_bytes", "SHA-256 of O95639-2"), ("parent_hash", "isoform sequence digest"),
+    ("null_hash", "isoform sequence digest"), ("missing_hash", "isoform sequence digest"),
+    ("segment_only", "isoform sequence digest"), ("reference_only", "isoform sequence digest"),
+    ("matched_residues", "earlier assayed isoform"), ("reference_length", "earlier assayed isoform"),
+    ("unresolved_evidence", "unresolved 6DNH partner"),
 ])
 def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, diagnostic):
     folder, result = prepare_complex(tmp_path.resolve(), monkeypatch)
@@ -512,6 +544,26 @@ def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, 
         result["format_version"] = 2
     elif fault == "digest":
         data["source_sha256"][example.ASSAY] = "4" * 64
+    elif fault == "unresolved_evidence":
+        partners[0]["isoform_evidence"] = partners[2]["isoform_evidence"]
+    elif fault == "fasta_manifest":
+        data["source_sha256"][example.ISOFORM] = "4" * 64
+    elif fault == "missing_fasta_pin":
+        del data["source_sha256"][example.ISOFORM]
+    elif fault == "fasta_bytes":
+        path = folder / example.ISOFORM
+        path.write_bytes(path.read_bytes() + b"\n")
+    elif fault in ("matched_residues", "reference_length"):
+        partners[2]["alignment"][fault] = 244.0
+    elif fault in ("parent_hash", "null_hash", "missing_hash", "segment_only", "reference_only"):
+        alignment = partners[2]["alignment"]
+        replacement = partners[2]["protein_reference"]["sequence_sha256"] if fault != "null_hash" else None
+        if fault != "reference_only":
+            alignment["segment_sha256"] = replacement
+        if fault != "segment_only":
+            alignment["reference_sha256"] = replacement
+        if fault == "missing_hash":
+            del alignment["reference_sha256"]
     else:
         partners[fault]["protein_reference"]["length"] = 244
     # Even an updated digest and agreement of both reports cannot excuse a bad reference.

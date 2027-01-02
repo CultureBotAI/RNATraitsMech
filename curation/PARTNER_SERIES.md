@@ -61,6 +61,9 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   assembly and cryo-EM coverage checks. The series repeats the parent reference checks for all three
   proteins and compares the complete assessment with its reviewed SHA-256.
   This includes the separate isoform alignment, roles and bound control.
+  For 6DNH the replay also reads the pinned O95639-2 FASTA again and
+  checks it against the parent annotation. It verifies both reported
+  sequence hashes against the resulting 244-residue sequence.
 - The twelve PMIDs, DOIs and PDB IDs must each be distinct. The two
   PUM1 studies, 1M8Y and 3Q0N, must use the same Q14671
   response, header, protein annotation and matched segment. The replay

@@ -76,6 +76,8 @@ def digest(text: str) -> str:
 def assay_evidence(data: bytes) -> dict:
     """Verify both 6DNH passages before associating the paper's isoform with a reference."""
     record = json.loads(data, object_pairs_hook=unique_keys)
+    if not isinstance(record, dict):
+        raise ValueError("Recheck 6DNH assay source and locations")
     construct = record.pop("results_excerpt", None)
     isoform = record.pop("methods_excerpt", None)
     if record != {

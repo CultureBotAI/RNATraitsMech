@@ -224,6 +224,7 @@ def test_author_chain_in_uniprot_cannot_be_the_label(study):
     ("control", "bound variant"), ("bound", "bound variant"), ("exact", "bound variant"),
     ("template", "provenance"), ("native", "provenance"), ("source", "source versions"),
     ("missing", "identities"), ("role", "variant chains"), ("chain", "variant chains"),
+    ("extra_a", "unresolved 8E3I partner"), ("extra_d", "unresolved 8E3I partner"),
     ("old_source", "earlier assayed isoform"), ("new_source", "independent 8E3I"),
     ("old_isoform", "earlier assayed isoform"), ("isoform", "variant chains"),
     ("segment", "repeated reference"), ("release", "repeated reference"),
@@ -262,6 +263,9 @@ def test_identical_bad_reports(study, monkeypatch, fault, diagnostic):
         d["chain"] = "B"
     elif fault == "old_isoform":
         earlier["example"]["partners"][2]["assayed_isoform"] = None
+    elif fault in ("extra_a", "extra_d"):
+        unresolved = a if fault == "extra_a" else d
+        unresolved["isoform_evidence"] = earlier["example"]["partners"][2]["isoform_evidence"]
     elif fault == "old_source":
         earlier["example"]["partners"][2]["isoform_evidence"] = b["isoform_evidence"]
     elif fault == "new_source":
