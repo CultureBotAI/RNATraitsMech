@@ -154,22 +154,33 @@ def test_partial_position_cannot_include_a_base(study):
         variant.run(folder)
 
 
-@pytest.mark.parametrize(("before", "after"), [
-    ("PMC9745836", "PMC5816196"), ("36130077", "29208711"), ("079322", "079323"),
-    ("GAUUAAACGGG", "CAUUAAACGGG"), ("191–215", "191–216"), ("isoform 2", "isoform 1"),
-    ("ZF2 of CPSF30", "ZF2 of CPSF160"), ("PDB 6DNH", "PDB 8E3I"), ("C7", "C6"),
-    ("Fig. 2A", "Fig. 2B"), ("well-defined EM density", "unclear EM density"),
-    ("has well-defined", "lacks well-defined"), ("contacts", "does not contact"),
-    ("Fip1 in the sample was", "Fip1 was visible but CPSF30 was"),
-    ("not present", "visible"), ("5′ phosphate", "base"), ("RNA079322GUTF1", "other"),
+@pytest.mark.parametrize(("before", "after", "diagnostic"), [
+    ("PMC9745836", "PMC5816196", "full text identifiers"),
+    ("36130077", "29208711", "full text identifiers"),
+    ("079322", "079323", "full text identifiers"),
+    ("RNA079322GUTF1", "other", "unique evidence location"),
+    ("191–215", "191–216", "Recheck evidence in"),
+    ("isoform 2", "isoform 1", "Recheck evidence in"),
+    ("ZF2 of CPSF30", "ZF2 of CPSF160", "Recheck evidence in"),
+    ("PDB 6DNH", "PDB 8E3I", "Recheck evidence in"),
+    ("C7", "C6", "Recheck evidence in"),
+    ("Fig. 2A", "Fig. 2B", "Recheck evidence in"),
+    ("well-defined EM density", "unclear EM density", "Recheck evidence in"),
+    ("not present", "visible", "Recheck evidence in"),
+    ("5′ phosphate", "base", "Recheck evidence in"),
+    # These changes leave every anchor intact. Only the passage fingerprint should catch them here.
+    ("GAUUAAACGGG", "CAUUAAACGGG", "six primary evidence passages"),
+    ("has well-defined", "lacks well-defined", "six primary evidence passages"),
+    ("contacts", "does not contact", "six primary evidence passages"),
+    ("Fip1 in the sample was", "Fip1 was visible but CPSF30 was", "six primary evidence passages"),
 ])
-def test_repinned_paper_disagrees(study, before, after):
+def test_repinned_paper_disagrees(study, before, after, diagnostic):
     folder, _, _ = study
     assert before in PAPER
     data = PAPER.replace(before, after, 1).encode()
     (folder / variant.PAPER).write_bytes(data)
     variant.DIGESTS[variant.PAPER] = sha(data)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=diagnostic):
         variant.run(folder)
 
 
