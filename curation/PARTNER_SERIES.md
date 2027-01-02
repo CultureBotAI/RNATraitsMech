@@ -1,11 +1,11 @@
-# Which evidence can we reuse across ten RNA–protein studies?
+# Which evidence can we reuse across eleven RNA–protein studies?
 
-[The next three candidates](PARTNER_PRIORITIES.md) remain outside this
-count. Start with the AAUAAA sequence in 6DNH.
+[6DNH](AAUAAA_EXAMPLE.md) is the first study with three proteins.
+[8E3I and 3MDI](PARTNER_PRIORITIES.md) remain outside the count.
 
 Count one observation per selected primary study in this pilot. Each paper
-identifies both partners. The deposit supplies sequences and UniProtKB
-identifies the reference protein. A deposited sequence can be shorter
+identifies the RNA and its protein partners. The deposit supplies sequences and UniProtKB
+identifies the reference proteins. A deposited sequence can be shorter
 than the construct in the paper. UniProtKB can link the structure
 without citing the study. Extra database records, crystal copies and NMR
 conformers do not add observations. The two PUM1 studies
@@ -24,12 +24,13 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 | [1RLG](L7AE_EXAMPLE.md) · [PMID 15130473](https://pubmed.ncbi.nlm.nih.gov/15130473/) | [O29494](https://www.uniprot.org/uniprotkb/O29494/entry), sequence version 1 | 1–119, 119 of 119 identical | Keep three 5BU sites distinct from canonical U. Attribute the bound kink-turn to the primary study. |
 | [1I6U](S8_EXAMPLE.md) · [PMID 11478863](https://pubmed.ncbi.nlm.nih.gov/11478863/) | [P54041](https://www.uniprot.org/uniprotkb/P54041/entry), sequence version 1 | 1–130, 128 direct matches and two MSE sites | Check both modified sites against parent MET. Preserve the 130 canonical matches and the primary report of H21 binding. |
 | [1DFU](L25_EXAMPLE.md) · [PMID 10696113](https://pubmed.ncbi.nlm.nih.gov/10696113/) | [P68919](https://www.uniprot.org/uniprotkb/P68919/entry), sequence version 1 | 1–94, 94 of 94 identical | Verify two distinct 19-residue RNA strands in one assembly. Attribute the 18-base-pair region and unpaired 3′ ends to the paper. Keep the conflict in another protein reference separate. |
+| [6DNH](AAUAAA_EXAMPLE.md) · [PMID 29208711](https://pubmed.ncbi.nlm.nih.gov/29208711/) | Q10570 and Q9C0J8 sequence version 2, O95639 sequence version 1 with separate O95639-2 FASTA | 1–1443, 1–572 and 1–244 respectively, all identical | Preserve two direct recognizers, a scaffold, seven modeled RNA positions and the bound variant control. |
 
 ## Shared checks
 
 - [Source verification](../scripts/adhoc/partner_sources.py) checks private
   staging paths and pinned file digests before parsing. The nine X-ray
-  cases also verify the saved UniProtKB header block against the exact
+  cases and 6DNH also verify the saved UniProtKB header block against the exact
   JSON response. The earlier 2ERR procedure retains its original release pin.
 - [Crystal coverage](../scripts/adhoc/partner_crystal.py) reconciles label
   and author chains, residue numbering, component names, atom coordinates,
@@ -54,7 +55,11 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   spans, residue counts, digests and explicit unknowns. Each aligned
   residue must either match the reference or have a documented difference.
   The individual checker validates the actual difference.
-- The ten PMIDs, DOIs and PDB IDs must each be distinct. Only 1M8Y
+- [6DNH](AAUAAA_EXAMPLE.md) has its own assembly and cryo-EM coverage
+  checks. The series repeats the parent reference checks for all three
+  proteins and compares the complete assessment with its reviewed SHA-256.
+  This includes the separate isoform alignment, roles and bound control.
+- The eleven PMIDs, DOIs and PDB IDs must each be distinct. Only 1M8Y
   and 3Q0N may share an accession. Both must use the same Q14671
   response, header, protein annotation and matched segment. The replay
   checks the different RNAs, different study and deposit sources and
@@ -68,8 +73,9 @@ confirm a second time.
 
 | Scope | Reuse | Boundary |
 |---|---|---|
-| All ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The series rechecks the full reference sequence and versions. Individual readers still own aligned segments, experimental evidence and release pins. |
+| First ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The series rechecks the full reference sequence and versions. Individual readers still own aligned segments, experimental evidence and release pins. |
 | Nine X-ray studies | Reuse the header and body check and the crystal coverage code for supported layouts. | Eight use the shared assembly helper, which expects one protein chain and one RNA chain per assembly. [1DFU](L25_EXAMPLE.md) verifies both RNA strands separately. For [2ERR](PARTNER_EXAMPLE.md) keep the NMR ensemble and preference control together. |
+| One cryo-EM study | Check one identity assembly and reconcile modeled residues and gaps. Check the complete saved result against a separate digest. | The role assignments and density interpretation depend on the paper. Check the isoform FASTA independently of the parent entry. |
 | Repeated references | Check both PUM1 studies against their common reference and keep the later study's dependence on the earlier model. | The current series permits just this one shared accession. A new pair of studies sharing several proteins needs an explicit comparison of each accession, isoform and interval. |
 | Individual claims | Preserve the evidence for tags, modifications, discrepancies, unpaired ends and reported contacts in each reader. | A valid alignment alone cannot establish the role of a protein or whether a specific nucleotide was modeled. |
 
@@ -94,7 +100,7 @@ Keep the specific 1EC6 and 1M8Y discrepancies open under
 
 ## Replay without writing
 
-Use the private input and assessment directories from the ten
+Use the private input and assessment directories from the eleven
 procedures in the same checkout. Keep the original files and use
 `umask 077`. Each directory contains its own `assessment.json`.
 
@@ -110,19 +116,20 @@ procedures in the same checkout. Keep the original files and use
 | `partner421/` | 1 with deposited and canonical RNA digests and modified positions | [1RLG](L7AE_EXAMPLE.md#repeat-privately) |
 | `partner427/` | 1 with modified S8 sites and canonical matches | [1I6U](S8_EXAMPLE.md#repeat-privately) |
 | `partner429/` | 1 with two RNA strands and the reported duplex | [1DFU](L25_EXAMPLE.md#repeat-privately) |
+| `partner434/` | 1 with three proteins and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
 
 ```bash
 just verify-partner-series
 ```
 
-The command has no write mode. It reports the count only after all ten
-checks pass. M5 verified ten studies across nine protein references.
+The command has no write mode. It reports the count only after all eleven
+checks pass. M5 verified eleven studies across twelve protein references.
 The original files retained their checksums and inodes. The 2ERR control still rejected RNAcompete
 RNCMPT00168 as evidence for the identity of an individual RNA.
 
 ## Which annotations overlap the deposits?
 
-The replay reads the `Domain` annotations from each pinned UniProtKB
+For the first ten studies, the replay reads the `Domain` annotations from each pinned UniProtKB
 2026_04 entry and checks which intervals overlap the aligned fragment.
 It requires exact endpoints and checks the domain names. The overlapping
 RNA recognition motifs (RRMs) span Q9NWB1 positions 117–193,
@@ -137,6 +144,8 @@ deposited fragment. Its repeats lack individual evidence citations.
 The [L7Ae](L7AE_EXAMPLE.md), [S8](S8_EXAMPLE.md) and [L25](L25_EXAMPLE.md)
 references list chains spanning 1–119, 1–130 and 1–94 respectively.
 None of these three entries has a `Domain` feature in this release.
+The 6DNH comparison checks sequence identity and does not transfer
+parent domain annotations to the alternate CPSF30 sequence.
 The primary studies supply the experimental binding evidence.
 
 [Issue #383](https://github.com/CultureBotAI/RNATraitsMech/issues/383)

@@ -1,4 +1,4 @@
-"""Replay ten pinned RNA–protein studies for #36 and #433, 2027-01-02 UTC.
+"""Replay eleven pinned RNA–protein studies for #36, #433 and #434, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -13,6 +13,7 @@ from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
+    verify_aauaaa_example,
     verify_l7ae_example,
     verify_l25_example,
     verify_nova2_example,
@@ -367,6 +368,39 @@ def check_pum1_studies(first: dict, second: dict) -> None:
         raise ValueError("These PUM1 studies require different deposited RNAs")
 
 
+# Freeze the reviewed multi-protein result independently of its source pins.
+AAUAAA_SHA256 = "2948b83cfba5e2a81c11a9d0c1c48178401344999bd3e36dd107757a0742807d"
+
+
+def check_complex(folder: Path, observed: dict) -> None:
+    """Count 6DNH once. Its three references and the bound control are not studies."""
+    check_workspace(folder)
+    saved = folder / "assessment.json"
+    check_file(saved)
+    result = verify_aauaaa_example.run(folder, apply=False)
+    payload = encoded(result)
+    if saved.read_bytes() != payload:
+        raise ValueError("Saved assessment differs from fresh replay for partner434")
+    example = result["example"]
+    study = example["study"]
+    identity = study["pmid"], study["doi"], study["pdb"]
+    if any(identity[i] == key[i] for key in observed.values() for i in range(3)):
+        raise ValueError("Repeated study or structure")
+    partners = example["partners"]
+    accessions = [p["protein_reference"]["accession"] for p in partners]
+    if (accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]
+            or set(accessions).intersection(key[3] for key in observed.values())):
+        raise ValueError("Recheck 6DNH partner identities")
+    for partner in partners:
+        ref = partner["protein_reference"]
+        name = ref["accession"].removeprefix("UniProtKB:") + ".json"
+        data = snapshots(folder, {name: verify_aauaaa_example.DIGESTS[name]})
+        entry = json.loads(data[name], object_pairs_hook=unique_keys)
+        check_reference(entry, ref)
+    if hashlib.sha256(payload).hexdigest() != AAUAAA_SHA256:
+        raise ValueError("Recheck the reviewed 6DNH assessment and control")
+
+
 def run(directory: Path) -> int:
     observed, examples, accessions = {}, {}, {}
     for name, (checker, version, revision, _) in STUDIES.items():
@@ -398,7 +432,8 @@ def run(directory: Path) -> int:
     for name, example in examples.items():
         check_features(directory / name, example)
     check_pum1_studies(examples["partner368"], examples["partner373"])
-    return len(observed)
+    check_complex(directory / "partner434", observed)
+    return len(observed) + 1
 
 
 def main(argv: list[str] | None = None) -> None:
