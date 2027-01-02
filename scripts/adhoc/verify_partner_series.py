@@ -1,4 +1,4 @@
-"""Replay twelve pinned RNA–protein studies for #36, #433, #434, #452 and #453, 2027-01-02 UTC.
+"""Replay thirteen pinned RNA–protein studies for #36 and #469, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -15,6 +15,7 @@ from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
     verify_aauaaa_example,
     verify_auuaaa_example,
+    verify_cfim25_example,
     verify_l7ae_example,
     verify_l25_example,
     verify_nova2_example,
@@ -466,7 +467,7 @@ def check_complex(folder: Path, observed: dict) -> dict:
 AUUAAA_SHA256 = "bfe10cdcc067f796457f73fe28a2f5ec4750f02c640efabd904e17e4fb5e23d4"
 
 
-def check_variant(folder: Path, observed: dict, earlier: dict) -> None:
+def check_variant(folder: Path, observed: dict, earlier: dict) -> dict:
     """Require a distinct experiment, even though the earlier control used the same deposit."""
     check_workspace(folder)
     path = folder / "assessment.json"
@@ -528,6 +529,38 @@ def check_variant(folder: Path, observed: dict, earlier: dict) -> None:
             raise ValueError("Recheck repeated reference and aligned segment")
     if hashlib.sha256(payload).hexdigest() != AUUAAA_SHA256:
         raise ValueError("Recheck the reviewed 8E3I assessment")
+    return result
+
+
+CFIM25_SHA256 = "967d516d52095378acbb66ee01b890348b535a1e0b4a5de124fd9f9d6f156c82"
+
+
+def check_cfim25(folder: Path, observed: dict, earlier: dict, variant: dict) -> None:
+    """Two distinct deposit IDs share one citation and one protein reference."""
+    check_workspace(folder)
+    path = folder / "assessment.json"
+    check_file(path)
+    result = verify_cfim25_example.run(folder, apply=False)
+    payload = encoded(result)
+    if path.read_bytes() != payload:
+        raise ValueError("Saved assessment differs from fresh replay for partner469")
+    example = result["example"]
+    study, deposits = example["study"], example["deposits"]
+    previous = dict(observed)
+    for complex_result in (earlier, variant):
+        old = complex_result["example"]["study"]
+        previous[old["pdb"]] = (old["pmid"], old["doi"], old["pdb"], None)
+    for pdb in deposits:
+        distinct_study({**study, "pdb": pdb}, previous)
+    if ((study["pmid"], study["doi"]) != ("20479262", "10.1073/pnas.1000848107")
+            or set(deposits) != {"3MDI", "3MDG"}):
+        raise ValueError("Expected both CFIm25 deposits under one primary study")
+    ref = example["protein_reference"]
+    name = verify_cfim25_example.UNIPROT
+    data = snapshots(folder, {name: example["source_sha256"][name]})
+    check_reference(json.loads(data[name], object_pairs_hook=unique_keys), ref)
+    if hashlib.sha256(payload).hexdigest() != CFIM25_SHA256:
+        raise ValueError("Recheck the reviewed CFIm25 assessment")
 
 
 def run(directory: Path) -> int:
@@ -562,8 +595,9 @@ def run(directory: Path) -> int:
         check_features(directory / name, example)
     check_pum1_studies(examples["partner368"], examples["partner373"])
     earlier = check_complex(directory / "partner434", observed)
-    check_variant(directory / "partner452", observed, earlier)
-    return len(observed) + 2
+    variant = check_variant(directory / "partner452", observed, earlier)
+    check_cfim25(directory / "partner469", observed, earlier, variant)
+    return len(observed) + 3
 
 
 def main(argv: list[str] | None = None) -> None:

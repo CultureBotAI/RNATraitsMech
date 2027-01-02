@@ -34,6 +34,14 @@ class Polymer(NamedTuple):
     db_first: int
 
 
+def cfim_polymers(pdb: str) -> list[Polymer]:
+    """Both CFIm25 deposits use a self-reference for RNA and two O43809 chains."""
+    return [
+        Polymer("1", "AB", "AB", "O43809", "?", 1, 227, 1),
+        Polymer("2", "C", "C", pdb, "?", 1, 6, 1),
+    ]
+
+
 # For the RNA, the reference is local to the deposit. A negative start is valid.
 CANDIDATES = {
     "6DNH": ("29208711", [
@@ -48,16 +56,17 @@ CANDIDATES = {
         Polymer("2", "B", "C", "O95639", "O95639-2", 2, 245, 1),
         Polymer("3", "C", "E", "8E3I", "?", 1, 11, 0),
     ]),
-    "3MDI": ("20479262", [
-        Polymer("1", "AB", "AB", "O43809", "?", 1, 227, 1),
-        Polymer("2", "C", "C", "3MDI", "?", 1, 6, 1),
-    ]),
+    "3MDI": ("20479262", cfim_polymers("3MDI")),
 }
 
 
 def screen(cif: dict, pdb: str) -> tuple[dict, dict]:
     """Extract one-based motif starts and compare proteins only over aligned spans."""
-    pmid, polymers = CANDIDATES[pdb]
+    return screen_polymers(cif, pdb, *CANDIDATES[pdb])
+
+
+def screen_polymers(cif: dict, pdb: str, pmid: str, polymers: list[Polymer]) -> tuple[dict, dict]:
+    """Also used by the paired CFIm25 verification, outside the three-candidate screen."""
     expect(cif, "entry", "id", [(pdb,)])
     expect(cif, "citation", "id pdbx_database_id_PubMed", [("primary", pmid)])
     refs, spans, types, labels = [], [], [], set()

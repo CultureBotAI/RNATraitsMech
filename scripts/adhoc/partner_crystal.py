@@ -1,8 +1,8 @@
-"""Reconcile nine crystal deposits for #36 and #429, 2027-01-02 UTC.
+"""Reconcile crystal deposits for #36, #429 and #469, 2027-01-02 UTC.
 
 Given a pinned X-ray deposit and its reviewed chain layout, return per-copy
 coverage in label coordinates. All have a single model. 1DFU has two RNA entities.
-Only 3Q0N permits a specified set of alternate sites.
+Alternate sites require an explicit atom and occupancy list.
 """
 
 import math
@@ -64,6 +64,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
              selenomethionines: tuple[int, ...] = (),
              scheme_names: dict[tuple[str, int, str], str] | None = None,
              alternate_sites: dict[tuple[str, int, str], dict[str, str]] | None = None,
+             zero_alternate: tuple[str, int, str, str] | None = None,
              residue_table_absent: bool = False,
              atom_table_absent: bool = False) -> dict:
     """Join by chain and position, never by searching for a run of identical bases."""
@@ -154,8 +155,13 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
             raise ValueError("Recheck polymer atom type and residue identifiers")
         key = (label, index, atom)
         if key in required:
-            if (alt == "." or value <= 0 or remaining[key].pop(alt, None) != occupancy):
+            # 3MDI models one zero-occupancy alternate alongside a positive one.
+            # Require both an explicit exception and the exact occupancy string.
+            if (alt == "." or (value == 0) != ((*key, alt) == zero_alternate)
+                    or remaining[key].pop(alt, None) != occupancy):
                 raise ValueError("Recheck alternate atom positions and occupancies")
+            if value == 0:
+                zero_alternate = None
         elif key in modeled or alt != ".":
             raise ValueError("Duplicate or unexpected alternate polymer atom")
         modeled.add(key)
@@ -165,7 +171,7 @@ def coverage(cif: dict, rna: str, protein: str, layout: Layout, *,
         else:
             zero[label].add(index)
             zero_atoms.add(key)
-    if any(remaining.values()):
+    if any(remaining.values()) or zero_alternate is not None:
         raise ValueError("Missing alternate atom position")
     if nonpoly != entity_ids.keys() - chains.keys():
         raise ValueError("Recheck nonpolymer labels")

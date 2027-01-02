@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: cfim25-example
+  path: scripts/adhoc/verify_cfim25_example.py
+session:
+  id: 2027-01-02T201432Z-codex-9ee2a1
+  timestamp: '2027-01-02T20:14:32Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/469
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: CREATE
+  outcome: changed
+  summary: Check two CFIm25 deposits as one UGUA recognition study
+  details: Compared both copies in 3MDI and 3MDG with O43809. Distinguished the neighboring dimer from
+    the local assembly using independently reviewed primary evidence. Replayed thirteen studies without
+    changing the prior twelve assessments. All 589 focused tests passed on M5. Publication remains deferred.

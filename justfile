@@ -442,11 +442,15 @@ verify-aauaaa-example *args:
 verify-auuaaa-example *args:
     uv run python -m scripts.adhoc.verify_auuaaa_example "$@"
 
+# Verify two CFIm25 crystals as one study with a shared reference.
+verify-cfim25-example *args:
+    uv run python -m scripts.adhoc.verify_cfim25_example "$@"
+
 # Screen three candidate deposits without writing or counting a new example.
 screen-partner-candidates:
     uv run python -m scripts.adhoc.screen_partner_candidates
 
-# Replay twelve studies and compare their saved observations without writing.
+# Replay thirteen studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 

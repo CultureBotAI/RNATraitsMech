@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 from test_aauaaa_example import prepare_complex
 from test_auuaaa_example import prepare_variant
+from test_cfim25_example import prepare_cfim25
 
 from scripts.adhoc import verify_partner_series as series
 
@@ -268,6 +269,7 @@ def workspace(tmp_path, monkeypatch):
     stage()
     prepare_complex(root, monkeypatch)
     prepare_variant(root, monkeypatch)
+    prepare_cfim25(root, monkeypatch)
     return root, results, calls, stage
 
 
@@ -280,8 +282,8 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 12 private RNA–protein studies.\n"
-    assert series.run(root) == 12
+    assert capsys.readouterr().out == "Verified 13 private RNA–protein studies.\n"
+    assert series.run(root) == 13
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
@@ -896,4 +898,36 @@ def test_displayed_null_is_required_and_does_not_resolve_an_isoform(workspace, c
         ref["reference_isoform"] = "P09012-2"
     stage()
     with pytest.raises(ValueError, match="reference metadata"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["pmid", "doi", "pdb", "missing", "extra", "contacts", "duplicate"])
+def test_bad_cfim25_even_when_saved_and_fresh_agree(workspace, monkeypatch, change):
+    root, _, _, _ = workspace
+    path = root / "partner469/assessment.json"
+    result = json.loads(path.read_bytes())
+    example = result["example"]
+    deposits = example["deposits"]
+    reason = "Repeated study or structure"
+    if change == "pmid":
+        example["study"]["pmid"] = "29208711"
+    elif change == "doi":
+        example["study"]["doi"] = "10.1261/RNA.079322.122"
+    elif change == "pdb":
+        deposits["1DFU"] = deposits.pop("3MDG")
+    elif change in {"missing", "extra"}:
+        reason = "both CFIm25"
+        if change == "extra":
+            deposits["TEST"] = deposits["3MDI"]
+        else:
+            deposits.pop("3MDI")
+    else:
+        reason = "reviewed CFIm25"
+        if change == "duplicate":
+            deposits["3MDG"] = deposits["3MDI"]
+        else:
+            deposits["3MDG"]["reported_crystal_contacts"]["adjacent_dimer_B_s_pocket"] = []
+    path.write_bytes(series.encoded(result))
+    monkeypatch.setattr(series.verify_cfim25_example, "run", lambda directory, apply: result)
+    with pytest.raises(ValueError, match=reason):
         series.run(root)
