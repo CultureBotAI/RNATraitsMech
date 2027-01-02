@@ -129,6 +129,8 @@ def generate() -> None:
     for page in elements.rglob("*.md"):
         text = term.sub(r"`\1` (`\2`)", page.read_text(encoding="utf-8"))
         text = origin.sub(rf"\1: `{schema_id}`", text)
+        # gen-doc joins the closing YAML delimiter to the type heading.
+        text = text.replace("\n---# Type: ", "\n---\n\n# Type: ", 1)
         page.write_text(readable_diagrams(text), encoding="utf-8")
 
     diagram = ERDiagramGenerator(str(SCHEMA_PATH), structural=True).serialize()

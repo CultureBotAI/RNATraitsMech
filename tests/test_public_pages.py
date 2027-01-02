@@ -172,3 +172,10 @@ def test_large_diagrams_scroll_at_readable_scale(generated_docs):
         assert "useMaxWidth: false" in page
     assert "[class list](elements/index.md#classes)" in structure
     assert 'click CurationEvent href "../../classes/CurationEvent/"' in record
+
+
+def test_schema_type_headings_do_not_print_search_settings(generated_docs):
+    types = generated_docs / "elements/types"
+    assert (types / "DateOrDatetime.md").is_file()
+    for page in types.glob("*.md"):
+        assert "\n---\n\n# Type: " in page.read_text(), page.name
