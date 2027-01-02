@@ -68,7 +68,7 @@ confirm a second time.
 
 | Scope | Reuse | Boundary |
 |---|---|---|
-| All ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The common checks require positive version numbers and well-formed digests. Individual readers check exact versions and sequences. A repeat can reproduce the same error. |
+| All ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The series rechecks the full reference sequence and versions. Individual readers still own aligned segments, experimental evidence and release pins. |
 | Nine X-ray studies | Reuse the header and body check and the crystal coverage code for supported layouts. | Eight use the shared assembly helper, which expects one protein chain and one RNA chain per assembly. [1DFU](L25_EXAMPLE.md) verifies both RNA strands separately. For [2ERR](PARTNER_EXAMPLE.md) keep the NMR ensemble and preference control together. |
 | Repeated references | Check both PUM1 studies against their common reference and keep the later study's dependence on the earlier model. | The current series permits just this one shared accession. A new pair of studies sharing several proteins needs an explicit comparison of each accession, isoform and interval. |
 | Individual claims | Preserve the evidence for tags, modifications, discrepancies, unpaired ends and reported contacts in each reader. | A valid alignment alone cannot establish the role of a protein or whether a specific nucleotide was modeled. |
@@ -77,8 +77,16 @@ The [series tests](../tests/test_partner_series.py) substitute synthetic
 results for the study readers. They can put an identical error in both
 copies, as in [the L25 coverage regression](https://github.com/CultureBotAI/RNATraitsMech/issues/431).
 [Issue #433](https://github.com/CultureBotAI/RNATraitsMech/issues/433)
-tracks independent verification of version and digest fields against
-the reference file. Further tests could remove one 1CVJ assembly or
+added a separate comparison against the same pinned UniProtKB file used
+to check domains. For each of the ten studies, recompute SHA-256 over
+the full sequence and check accession, entry version, sequence version,
+length and displayed isoform identifier. Require explicit null when no
+displayed isoform is given. The aligned construct has its own digest.
+An alternative isoform requires its own sequence source.
+
+The old check accepted five wrong fields in the synthetic 1CVJ
+example when both reports agreed. The revised check rejects all five.
+Further tests could remove one 1CVJ assembly or
 duplicate a 1URN difference while keeping the reported count unchanged.
 Keep the specific 1EC6 and 1M8Y discrepancies open under
 [#367](https://github.com/CultureBotAI/RNATraitsMech/issues/367) and

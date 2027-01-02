@@ -1,4 +1,4 @@
-"""Replay ten pinned RNA–protein studies for #36 and #429, 2027-01-02 UTC.
+"""Replay ten pinned RNA–protein studies for #36 and #433, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -6,6 +6,7 @@ construct differences, copies, conformers and source-specific evidence.
 """
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -212,6 +213,38 @@ def check_l25_study(example: dict, entry: dict) -> None:
             raise ValueError("Recheck L25 assembly identity and coverage")
 
 
+def check_reference(entry: dict, ref: dict) -> None:
+    """Verify the full UniProtKB reference independently of any aligned segment."""
+    identifier = entry["primaryAccession"]
+    if ref["accession"] != f"UniProtKB:{identifier}":
+        raise ValueError("Wrong UniProtKB entry for domain comparison")
+    audit, sequence = entry["entryAudit"], entry["sequence"]
+    value = sequence["value"]
+    products = [note for note in entry["comments"] if note["commentType"] == "ALTERNATIVE PRODUCTS"]
+    displayed = None
+    if products:
+        groups = [iso["isoformIds"] for note in products for iso in note["isoforms"]
+                  if iso["isoformSequenceStatus"] == "Displayed"]
+        if len(products) != 1 or len(groups) != 1 or not isinstance(groups[0], list) or len(groups[0]) != 1:
+            raise ValueError("Recheck displayed reference metadata")
+        displayed = groups[0][0]
+        pattern = re.escape(identifier) + r"-[1-9][0-9]*"
+        if not isinstance(displayed, str) or not re.fullmatch(pattern, displayed):
+            raise ValueError("Recheck displayed reference metadata")
+    if (not isinstance(value, str) or not value.isascii() or not value.isalpha() or not value.isupper()
+            or not positive(sequence["length"]) or len(value) != sequence["length"]
+            or not positive(audit["entryVersion"]) or not positive(audit["sequenceVersion"])):
+        raise ValueError("Recheck UniProtKB reference metadata")
+    expected = {
+        "entry_version": audit["entryVersion"], "sequence_version": audit["sequenceVersion"],
+        "length": len(value), "sequence_sha256": hashlib.sha256(value.encode("ascii")).hexdigest(),
+        "displayed": displayed,
+    }
+    if ("reference_isoform" in ref
+            or encoded({k: ref[k] for k in expected if k in ref}) != encoded(expected)):
+        raise ValueError("Recheck full reference metadata against the pinned UniProtKB entry")
+
+
 def check_features(folder: Path, example: dict) -> None:
     """Recheck UniProtKB annotations for the aligned span against the pinned source."""
     accession = example["protein_reference"]["accession"]
@@ -221,8 +254,7 @@ def check_features(folder: Path, example: dict) -> None:
         raise ValueError("Missing UniProtKB source digest")
     inputs = snapshots(folder, {filename: example["source_sha256"][filename]})
     entry = json.loads(inputs[filename], object_pairs_hook=unique_keys)
-    if entry["primaryAccession"] != identifier:
-        raise ValueError("Wrong UniProtKB entry for domain comparison")
+    check_reference(entry, example["protein_reference"])
     span = example["assayed_protein"]["reference_span"]
     first, last = span
     observed = []

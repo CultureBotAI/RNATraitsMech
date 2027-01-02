@@ -1,0 +1,24 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: partner-series
+  path: scripts/adhoc/verify_partner_series.py
+session:
+  id: 2027-01-02T025510Z-codex-50376a
+  timestamp: '2027-01-02T02:55:10Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/433
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: EDIT
+  outcome: changed
+  summary: Cross-check the full protein reference in each partner assessment
+  details: The earlier series accepted five synthetic 1CVJ errors shared by both reports. Recomputed reference
+    digests and checked identifier, versions, length and displayed isoform against pinned UniProtKB data.
+    All 242 focused tests passed. M5 replay preserved the ten private assessments.

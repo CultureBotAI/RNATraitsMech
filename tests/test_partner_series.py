@@ -1,4 +1,4 @@
-"""Check synthetic replay and read-only receipts for #36 and #429, 2027-01-02 UTC."""
+"""Check synthetic replay and read-only receipts for #36 and #433, 2027-01-02 UTC."""
 
 import hashlib
 import json
@@ -97,11 +97,7 @@ def workspace(tmp_path, monkeypatch):
         elif name == "partner427":
             entry.update(organism={"taxonId": 243232}, features=features)
         elif name == "partner429":
-            entry.update(organism={"taxonId": 83333}, features=features, sequence={"value": "L" * 94})
-        source = root / name / filename
-        source.write_bytes(json.dumps(entry).encode())
-        source.chmod(0o600)
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            entry.update(organism={"taxonId": 83333}, features=features)
         example = {
             "study": {"pmid": pmid, "doi": doi, "pdb": pdb, "revision": revision, "method": "test"},
             "coordinates": "one-based inclusive",
@@ -112,9 +108,10 @@ def workspace(tmp_path, monkeypatch):
             },
             "protein_reference": {
                 "accession": accession, "entry_version": 3, "sequence_version": 1, "release": "test",
-                "length": 60, "sequence_sha256": "3" * 64,
+                "length": 60,
+                "displayed": identifier + "-1" if name in {"partner226", "partner328"} else None,
             },
-            "source_sha256": {filename: digest, "deposit": "5" * 64, "paper": "6" * 64},
+            "source_sha256": {"deposit": "5" * 64, "paper": "6" * 64},
         }
         if name in ("partner368", "partner373"):
             example["study"]["method"] = "X-RAY DIFFRACTION"
@@ -127,7 +124,7 @@ def workspace(tmp_path, monkeypatch):
                 example["rna"].update(label_span=[1, 8], sequence_sha256="7" * 64)
                 deposit, paper = "3q0n-v1-3.cif.gz", "PMID_21397187.xml"
             example["source_sha256"] = {
-                filename: digest, filename + ".headers": "4" * 64,
+                filename + ".headers": "4" * 64,
                 deposit: "5" * 64 if name == "partner368" else "8" * 64,
                 paper: "6" * 64 if name == "partner368" else "9" * 64,
             }
@@ -166,7 +163,7 @@ def workspace(tmp_path, monkeypatch):
                 source_taxon="NCBITaxon:2234", expression_host="NCBITaxon:511693",
             )
             example["protein_reference"].update(
-                length=119, sequence_sha256="2" * 64, taxon="NCBITaxon:224325", chain_id="PRO_0000136789",
+                length=119, taxon="NCBITaxon:224325", chain_id="PRO_0000136789",
             )
         elif name == "partner427":
             example["rna"].update(
@@ -175,7 +172,7 @@ def workspace(tmp_path, monkeypatch):
             )
             example["assayed_protein"].update(
                 label_span=[1, 130], author_span=[1, 130], reference_span=[1, 130],
-                matched_residues=128, canonical_matched_residues=130, canonical_segment_sha256="3" * 64,
+                matched_residues=128, canonical_matched_residues=130,
                 source_taxon="NCBITaxon:2190", expression_host="NCBITaxon:562",
                 differences=[{"label_position": i, "author_position": i, "reference_position": i,
                               "reference_monomer": "MET", "deposited_monomer": "MSE",
@@ -186,7 +183,6 @@ def workspace(tmp_path, monkeypatch):
                 length=130, taxon="NCBITaxon:243232", chain_id="PRO_0000126540",
             )
         elif name == "partner429":
-            monkeypatch.setitem(checker.DIGESTS, filename, digest)
             example["source_sha256"] = {**checker.DIGESTS, checker.HEADER: checker.HEADER_SHA256}
             example["rna"] = {
                 "taxon": None, "transcript": None, "synthetic": True,
@@ -211,16 +207,40 @@ def workspace(tmp_path, monkeypatch):
             )
             example["protein_reference"].update(
                 length=94, taxon="NCBITaxon:83333", chain_id="PRO_0000181478",
-                sequence_sha256=checker.digest("L" * 94),
                 reported_conflict={"reference_span": [86, 94], "other_sequence": "AAA16413",
                                    "evidence": "ECO:0000305"},
             )
+        elif name == "partner362":
+            example["protein_reference"].update(length=492, entry_version=174, release="2026_04")
+
+        ref = example["protein_reference"]
+        value = "L" * ref["length"]
+        ref["sequence_sha256"] = hashlib.sha256(value.encode("ascii")).hexdigest()
+        if name == "partner421":
+            example["assayed_protein"]["segment_sha256"] = ref["sequence_sha256"]
+        elif name == "partner427":
+            example["assayed_protein"]["canonical_segment_sha256"] = ref["sequence_sha256"]
+        entry["entryAudit"] = {
+            "entryVersion": ref["entry_version"], "sequenceVersion": ref["sequence_version"],
+        }
+        entry["sequence"] = {"length": len(value), "value": value}
+        entry["comments"] = []
+        if ref["displayed"]:
+            entry["comments"].append({"commentType": "ALTERNATIVE PRODUCTS", "isoforms": [
+                {"isoformSequenceStatus": "Displayed", "isoformIds": [ref["displayed"]]},
+            ]})
+        source = root / name / filename
+        source.write_bytes(json.dumps(entry).encode())
+        source.chmod(0o600)
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        example["source_sha256"][filename] = digest
+        if name == "partner429":
+            monkeypatch.setitem(checker.DIGESTS, filename, digest)
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
     ]
     nova = results["partner362"]["example"]
-    nova["protein_reference"].update(length=492, entry_version=174, release="2026_04")
     nova["assayed_protein"].update(label_span=[2, 87], reference_span=[406, 491], matched_residues=86)
     nova["assemblies"] = [{"assembly": "1"}, {"assembly": "2"}]
     results["partner226"]["negative_control"] = {"pair_supported": False}
@@ -569,6 +589,8 @@ def test_different_pum1_reference_metadata(workspace, field, wrong):
     results["partner373"]["example"]["protein_reference"][field] = wrong
     stage()
     with pytest.raises(ValueError, match="PUM1 reference metadata"):
+        series.check_pum1_studies(results["partner368"]["example"], results["partner373"]["example"])
+    with pytest.raises(ValueError, match="reference metadata"):
         series.run(root)
 
 
@@ -713,7 +735,7 @@ def test_l7ae_modified_sites_and_fold(workspace, field, wrong):
     ("assayed_protein", "expression_host", "NCBITaxon:2190"),
     ("assayed_protein", "canonical_matched_residues", 128), ("assayed_protein", "author_span", [2, 131]),
     ("assayed_protein", "canonical_segment_sha256", "8" * 64),
-    ("assayed_protein", "segment_sha256", "3" * 64),
+    ("assayed_protein", "segment_sha256", hashlib.sha256(b"L" * 130).hexdigest()),
 ])
 def test_s8_evidence_even_when_fresh_and_saved_agree(workspace, section, field, wrong):
     root, results, _, stage = workspace
@@ -800,4 +822,74 @@ def test_l25_contradictory_coverage(workspace, index, field):
         chain[field] = [[end, end]]
     stage()
     with pytest.raises(ValueError, match="L25 assembly"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("field,wrong", [
+    ("entry_version", 4), ("sequence_version", 2), ("length", 61),
+    ("sequence_sha256", "b" * 64), ("displayed", "P11940-2"),
+])
+def test_shared_reference_error(workspace, field, wrong):
+    """Saved and freshly generated 1CVJ metadata agree on the same error (#433)."""
+    root, results, _, stage = workspace
+    reference = results["partner328"]["example"]["protein_reference"]
+    assert reference.get(field) != wrong
+    reference[field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="reference metadata"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", [
+    "entry_version", "sequence_version", "length", "same_length", "truncated", "non_ascii",
+    "ambiguous", "no_displayed", "other_accession", "other_isoform",
+])
+def test_reference_file_even_after_repinning(workspace, change):
+    root, results, _, stage = workspace
+    path = root / "partner328" / "P11940.json"
+    data = json.loads(path.read_bytes())
+    sequence = data["sequence"]
+    product = data["comments"][0]["isoforms"][0]
+    if change == "entry_version":
+        data["entryAudit"]["entryVersion"] = 3.0
+    elif change == "sequence_version":
+        data["entryAudit"]["sequenceVersion"] = True
+    elif change == "length":
+        sequence["length"] = 60.0
+    elif change == "same_length":
+        sequence["value"] = "A" + sequence["value"][1:]
+    elif change == "truncated":
+        sequence["value"] = sequence["value"][:-1]
+    elif change == "non_ascii":
+        sequence["value"] = "Å" * 60
+    elif change == "ambiguous":
+        product["isoformIds"].append("P11940-3")
+    elif change == "no_displayed":
+        product["isoformSequenceStatus"] = "Described"
+    elif change == "other_accession":
+        product["isoformIds"] = ["Q14671-1"]
+        # Both copies must agree with the wrong ID to isolate the accession check (#437).
+        results["partner328"]["example"]["protein_reference"]["displayed"] = "Q14671-1"
+    else:
+        product["isoformIds"] = ["P11940-2"]
+    path.write_bytes(json.dumps(data).encode())
+    hashes = results["partner328"]["example"]["source_sha256"]
+    hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    stage()
+    reason = "displayed reference metadata" if change == "other_accession" else "reference metadata"
+    with pytest.raises(ValueError, match=reason):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", ["missing", "explicit_isoform"])
+def test_displayed_null_is_required_and_does_not_resolve_an_isoform(workspace, change):
+    root, results, _, stage = workspace
+    ref = results["partner359"]["example"]["protein_reference"]
+    assert ref["displayed"] is None
+    if change == "missing":
+        del ref["displayed"]
+    else:
+        ref["reference_isoform"] = "P09012-2"
+    stage()
+    with pytest.raises(ValueError, match="reference metadata"):
         series.run(root)

@@ -12,8 +12,7 @@ under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 across nine protein references. The panel includes five human proteins,
 [yeast Puf4](PUF4_EXAMPLE.md), the archaeal proteins [L7Ae](L7AE_EXAMPLE.md)
 and [S8](S8_EXAMPLE.md), and [bacterial L25](L25_EXAMPLE.md).
-[Validate 6DNH next](https://github.com/CultureBotAI/RNATraitsMech/issues/434)
-and [strengthen reference checks](https://github.com/CultureBotAI/RNATraitsMech/issues/433).
+[Validate 6DNH next](https://github.com/CultureBotAI/RNATraitsMech/issues/434).
 [8E3I and 3MDI](PARTNER_PRIORITIES.md) follow in that order.
 In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
 last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
@@ -250,6 +249,14 @@ matched between 6DNH and 8E3I. Only 6DNH has an exact AAUAAA match.
 The candidate screen wrote no assessment. All ten earlier observations
 replayed unchanged. The two cryo-EM studies need isoform-specific
 verification. Keep the CFIm25 homodimer as the X-ray alternative.
+
+### Independent protein reference checks · 2027-01-02 UTC
+
+[Series replay](PARTNER_SERIES.md#which-checks-transfer-to-the-next-study)
+now verifies each reported full sequence digest and version against
+the pinned reference. Five synthetic 1CVJ errors passed the old check.
+The revised check rejected all five. All 242 focused tests passed on
+M5. All ten real assessments retained their checksums and inodes.
 
 ## Before scaling
 
