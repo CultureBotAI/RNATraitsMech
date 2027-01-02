@@ -8,14 +8,14 @@ earlier results when a source changes.
 
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
-[Twelve primary studies](PARTNER_SERIES.md) support twelve private observations
-across twelve protein references. The panel includes eight human proteins,
+[Thirteen primary studies](PARTNER_SERIES.md) support thirteen private observations
+across thirteen protein references. The panel includes nine human proteins,
 [yeast Puf4](PUF4_EXAMPLE.md), the archaeal proteins [L7Ae](L7AE_EXAMPLE.md)
 and [S8](S8_EXAMPLE.md), and [bacterial L25](L25_EXAMPLE.md).
 [6DNH](AAUAAA_EXAMPLE.md) links AAUAAA to two recognizers and one scaffold.
 [8E3I](AUUAAA_EXAMPLE.md) binds a variant. Each paper independently
-identifies CPSF30 isoform 2. Next, evaluate [3MDI and 3MDG](PARTNER_PRIORITIES.md)
-as one study.
+identifies CPSF30 isoform 2. [3MDI and 3MDG](CFIM25_EXAMPLE.md) show how
+the same protein recognizes UGUA in two crystal environments.
 In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
 last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
 The paper reports B885. Revisit the discrepancy and the complete
@@ -72,7 +72,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Twelve private examples](PARTNER_SERIES.md). [Partner priorities](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. [6DNH](AAUAAA_EXAMPLE.md) matches Q10570, Q9C0J8 and O95639-2 and separates binding from exact motif membership. [8E3I](AUUAAA_EXAMPLE.md) matches the same references. Both papers independently identify CPSF30 isoform 2. Other assay isoforms and native transcripts remain unresolved in the pilot. |
+| 20 | UniProtKB | [Thirteen private examples](PARTNER_SERIES.md). [Partner priorities](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. [6DNH](AAUAAA_EXAMPLE.md) matches Q10570, Q9C0J8 and O95639-2 and separates binding from exact motif membership. [8E3I](AUUAAA_EXAMPLE.md) matches the same references. Both papers independently identify CPSF30 isoform 2. [CFIm25](CFIM25_EXAMPLE.md) adds 3MDI and 3MDG with both copies aligned to O43809. Other assay isoforms and native transcripts remain unresolved in the pilot. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -299,6 +299,18 @@ M5 preserved both earlier assessments and saved the 9,493-byte format 3
 result in an isolated checkout. The replay still counts twelve studies.
 The other eleven assessments, including 8E3I, retained their checksums
 and file identities. The CPSF160 and WDR33 assay isoforms remain open.
+
+### 2027-01-02 · CFIm25 recognizes UGUA
+
+[3MDI and 3MDG](CFIM25_EXAMPLE.md) share a primary paper and one
+reviewed protein reference. Independent evidence review distinguished
+the neighboring dimer from chain B of the local assembly. The first
+base in 3MDG lacks convincing density. The Results and archive agree
+on its terminal nucleotide despite a conflict in the Figure 1A caption.
+
+M5 saved one 10,523-byte assessment and replayed all thirteen studies.
+The previous twelve retained their checksums and file identities.
+The longer RNA model needs separate evidence. Publication remains on hold.
 
 ## Before scaling
 

@@ -1,8 +1,9 @@
-# Which evidence can we reuse across twelve RNA–protein studies?
+# Which evidence can we reuse across thirteen RNA–protein studies?
 
 [6DNH](AAUAAA_EXAMPLE.md) is the first study with three proteins.
 [8E3I](AUUAAA_EXAMPLE.md) adds a different RNA and EM map with those
-same proteins. [3MDI](PARTNER_PRIORITIES.md) remains outside the count.
+same proteins. [3MDI and 3MDG](CFIM25_EXAMPLE.md) add two X-ray
+deposits from one study of the CFIm25 homodimer.
 
 Count one observation per selected primary study in this pilot. Each paper
 identifies the RNA and its protein partners. The deposit supplies sequences and UniProtKB
@@ -27,20 +28,22 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 | [1DFU](L25_EXAMPLE.md) · [PMID 10696113](https://pubmed.ncbi.nlm.nih.gov/10696113/) | [P68919](https://www.uniprot.org/uniprotkb/P68919/entry), sequence version 1 | 1–94, 94 of 94 identical | Verify two distinct 19-residue RNA strands in one assembly. Attribute the 18-base-pair region and unpaired 3′ ends to the paper. Keep the conflict in another protein reference separate. |
 | [6DNH](AAUAAA_EXAMPLE.md) · [PMID 29208711](https://pubmed.ncbi.nlm.nih.gov/29208711/) | Q10570 and Q9C0J8 sequence version 2, O95639 sequence version 1 with separate O95639-2 FASTA | 1–1443, 1–572 and 1–244 respectively, all identical | Preserve two direct recognizers, a scaffold, seven modeled RNA positions and the bound variant control. Check the paper's own CPSF30 isoform statement. |
 | [8E3I](AUUAAA_EXAMPLE.md) · [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) | Same three as 6DNH, including independent assay evidence for O95639-2 | 1–1443, 1–572 and 1–244 respectively | Keep the model dependency, changed chain labels, bound variant and partial nucleotide after the motif. |
+| [3MDI and 3MDG](CFIM25_EXAMPLE.md) · [PMID 20479262](https://pubmed.ncbi.nlm.nih.gov/20479262/) | [O43809](https://www.uniprot.org/uniprotkb/O43809/entry), sequence version 1 | A and B each match 1–227 in both | Keep one RNA per deposit. Record contacts with the neighboring dimer separately from the local assembly. |
 
 ## Shared checks
 
 - [Source verification](../scripts/adhoc/partner_sources.py) checks private
-  staging paths and pinned file digests before parsing. The nine X-ray
+  staging paths and pinned file digests before parsing. The ten X-ray
   cases and both cryo-EM studies also verify the saved UniProtKB header block against the exact
   JSON response. The earlier 2ERR procedure retains its original release pin.
 - [Crystal coverage](../scripts/adhoc/partner_crystal.py) reconciles label
   and author chains, residue numbering, component names, atom coordinates,
-  missing positions and assembly members. This covers the nine selected
+  missing positions and assembly members. This covers the eleven selected
   single-model deposits with an identity operation. Every atom row,
   including water and other nonpolymers, must have finite coordinates
-  and occupancy between zero and one inclusive. Only 3Q0N permits
-  alternate locations for five specified atoms of one residue.
+  and occupancy between zero and one inclusive. 3Q0N, 3MDI and 3MDG permit
+  specified alternate sites. Only 3MDI permits a zero-occupancy alternate
+  at chain A residue 218, atom CD1, alternate A.
   3BX2, 1RLG, 1I6U and 1DFU lack the atom exception table. Each must account
   for every missing residue and cannot have zero-occupancy polymer atoms.
   1DFU also lacks the residue exception table. Every polymer position
@@ -64,7 +67,10 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   For 6DNH the replay also reads the pinned O95639-2 FASTA again and
   checks it against the parent annotation. It verifies both reported
   sequence hashes against the resulting 244-residue sequence.
-- The twelve PMIDs, DOIs and PDB IDs must each be distinct. The two
+- The thirteen PMIDs and DOIs must each be distinct across studies.
+  All fourteen deposit IDs must be distinct. The CFIm25 replay verifies
+  the two IDs together, rereads O43809 and checks an independent digest
+  of the complete assessment. The two
   PUM1 studies, 1M8Y and 3Q0N, must use the same Q14671
   response, header, protein annotation and matched segment. The replay
   checks the different RNAs, different study and deposit sources and
@@ -80,14 +86,14 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 
 ## Which checks transfer to the next study?
 
-The ten-study review separates the evidence in each deposit from what
+The review separates the evidence in each deposit from what
 the [series checker](../scripts/adhoc/verify_partner_series.py) can
 confirm a second time.
 
 | Scope | Reuse | Boundary |
 |---|---|---|
 | First ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The series rechecks the full reference sequence and versions. Individual readers still own aligned segments, experimental evidence and release pins. |
-| Nine X-ray studies | Reuse the header and body check and the crystal coverage code for supported layouts. | Eight use the shared assembly helper, which expects one protein chain and one RNA chain per assembly. [1DFU](L25_EXAMPLE.md) verifies both RNA strands separately. For [2ERR](PARTNER_EXAMPLE.md) keep the NMR ensemble and preference control together. |
+| Ten X-ray studies | Reuse the header and body check and the crystal coverage code for supported layouts. | Eight use the shared assembly helper, which expects one protein chain and one RNA chain per assembly. [1DFU](L25_EXAMPLE.md) verifies both RNA strands separately. [CFIm25](CFIM25_EXAMPLE.md) checks two copies of the same protein in each deposit. For [2ERR](PARTNER_EXAMPLE.md) keep the NMR ensemble and preference control together. |
 | Two cryo-EM studies | Check each identity assembly and reconcile modeled residues and gaps. Check the complete saved result against a separate digest. | The role assignments and density interpretation depend on the paper. Check the isoform FASTA independently of the parent entry. |
 | Repeated references | Check both PUM1 studies against their common reference and keep the later study's dependence on the earlier model. | For 6DNH and 8E3I, compare the same three accessions by reference interval and keep the two studies' evidence separate. |
 | Individual claims | Preserve the evidence for tags, modifications, discrepancies, unpaired ends and reported contacts in each reader. | A valid alignment alone cannot establish the role of a protein or whether a specific nucleotide was modeled. |
@@ -113,7 +119,7 @@ Keep the specific 1EC6 and 1M8Y discrepancies open under
 
 ## Replay without writing
 
-Use the private input and assessment directories from the twelve
+Use the private input and assessment directories from the thirteen
 procedures in the same checkout. Keep the original files and use
 `umask 077`. Each directory contains its own `assessment.json`.
 
@@ -131,17 +137,21 @@ procedures in the same checkout. Keep the original files and use
 | `partner429/` | 1 with two RNA strands and the reported duplex | [1DFU](L25_EXAMPLE.md#repeat-privately) |
 | `partner434/` | 3 with three proteins, assayed CPSF30 isoform, synthetic RNA provenance and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
 | `partner452/` | 1 with assayed CPSF30 isoform, partial RNA position and starting model | [8E3I](AUUAAA_EXAMPLE.md#repeat-privately) |
+| `partner469/` | 1 with two X-ray deposits, one homodimer and one RNA per assembly | [3MDI and 3MDG](CFIM25_EXAMPLE.md#repeat-privately) |
 
 ```bash
 just verify-partner-series
 ```
 
-The command has no write mode. It reports the count only after all twelve
-checks pass. M5 verified twelve studies across twelve protein references.
+The command has no write mode. It reports the count only after all thirteen
+checks pass. M5 verified thirteen studies across thirteen protein references.
 The original files retained their checksums and inodes. The 2ERR control still rejected RNAcompete
 RNCMPT00168 as evidence for the identity of an individual RNA.
 
 ## Which annotations overlap the deposits?
+
+O43809 annotates the Nudix domain at 76–201. Its PROSITE evidence
+is separate from the primary evidence for UGUA recognition.
 
 For the first ten studies, the replay reads the `Domain` annotations from each pinned UniProtKB
 2026_04 entry and checks which intervals overlap the aligned fragment.
