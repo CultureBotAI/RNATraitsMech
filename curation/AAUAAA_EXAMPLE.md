@@ -30,8 +30,8 @@ use one-based inclusive label numbering.
 - [8E3I revision 1.1](https://www.rcsb.org/structure/8E3I) has AUUAAA
   at 2–7 on label C (author E) and lacks AAUAAA. The [variant paper](https://pubmed.ncbi.nlm.nih.gov/36130077/)
   reports a bound complex. It is a negative control for exact motif membership
-  only. [Validating the second study](PARTNER_PRIORITIES.md) still requires
-  its own reference, assembly and evidence checks.
+  only. [The separate 8E3I procedure](AUUAAA_EXAMPLE.md) verifies the
+  variant study and reuses this control without counting it twice.
 
 ## How much of each protein matches?
 
@@ -67,6 +67,8 @@ of parent positions 191–215 in annotation VSP_008601. Keep the parent
 and selected sequence lengths and digests separate. The isoform FASTA
 has a pinned release and digest. Do not transfer the parent's numeric
 sequence version to it or infer the experimental isoform from this match.
+[Issue #453](https://github.com/CultureBotAI/RNATraitsMech/issues/453) tracks
+the separate check of the paper's isoform statement.
 
 ## Repeat privately
 
@@ -111,6 +113,6 @@ The preview prints a receipt. Preserve any format 1 pilot separately before
 saving format 2. The reader refuses to replace a conflicting assessment.
 M5 preserved the original 8,565-byte pilot and saved a 9,061-byte result with
 SHA-256 `2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58`.
-A repeat left the file unchanged. The series rechecked eleven studies
+A repeat left the file unchanged. The original replay checked eleven studies
 without changing any saved checksum or inode. Keep all inputs and
 assessments out of Git, Pages and exports under [the source review](SOURCE_RIGHTS.md).

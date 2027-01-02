@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: auuaaa-example
+  path: scripts/adhoc/verify_auuaaa_example.py
+session:
+  id: 2027-01-02T054455Z-codex-61c80e
+  timestamp: '2027-01-02T05:44:55Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/452
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify the bound AUUAAA variant and assayed CPSF30 isoform in 8E3I
+  details: Checked primary evidence for binding and each modeled partner. Reconciled six motif residues
+    and the following partial position with the archive. Compared the three aligned protein segments with
+    6DNH by accession and interval. Counted the new study once and retained the older control. All 375
+    focused tests passed and twelve private assessments replayed unchanged on M5.

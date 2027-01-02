@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: auuaaa-example
+  path: scripts/adhoc/verify_auuaaa_example.py
+session:
+  id: 2027-01-02T061241Z-codex-305cc0
+  timestamp: '2027-01-02T06:12:41Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/460
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/454
+events:
+- type: EDIT
+  outcome: changed
+  summary: Distinguish missing evidence anchors from a changed passage fingerprint
+  details: Neon xhigh found that either check could mask loss of the other. Require the expected diagnostic
+    on each case. Disabling anchors failed nine tests. Disabling only the fingerprint failed four. Restored
+    the verifier byte for byte before replay.

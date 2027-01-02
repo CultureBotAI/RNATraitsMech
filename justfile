@@ -438,11 +438,15 @@ verify-l25-example *args:
 verify-aauaaa-example *args:
     uv run python -m scripts.adhoc.verify_aauaaa_example "$@"
 
+# Verify the bound 8E3I variant against its own full text and protein references.
+verify-auuaaa-example *args:
+    uv run python -m scripts.adhoc.verify_auuaaa_example "$@"
+
 # Screen three candidate deposits without writing or counting a new example.
 screen-partner-candidates:
     uv run python -m scripts.adhoc.screen_partner_candidates
 
-# Replay eleven studies and compare their saved observations without writing.
+# Replay twelve studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 

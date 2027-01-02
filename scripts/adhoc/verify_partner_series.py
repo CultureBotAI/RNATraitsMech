@@ -1,4 +1,4 @@
-"""Replay eleven pinned RNA–protein studies for #36, #433 and #434, 2027-01-02 UTC.
+"""Replay twelve pinned RNA–protein studies for #36, #433, #434 and #452, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -14,6 +14,7 @@ from pathlib import Path
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
     verify_aauaaa_example,
+    verify_auuaaa_example,
     verify_l7ae_example,
     verify_l25_example,
     verify_nova2_example,
@@ -372,7 +373,13 @@ def check_pum1_studies(first: dict, second: dict) -> None:
 AAUAAA_SHA256 = "2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58"
 
 
-def check_complex(folder: Path, observed: dict) -> None:
+def distinct_study(study: dict, observed: dict) -> None:
+    if any(study["pmid"] == pmid or study["doi"].casefold() == doi.casefold() or study["pdb"] == pdb
+           for pmid, doi, pdb, _ in observed.values()):
+        raise ValueError("Repeated study or structure")
+
+
+def check_complex(folder: Path, observed: dict) -> dict:
     """Count 6DNH once. Its three references and the bound control are not studies."""
     check_workspace(folder)
     saved = folder / "assessment.json"
@@ -383,9 +390,7 @@ def check_complex(folder: Path, observed: dict) -> None:
         raise ValueError("Saved assessment differs from fresh replay for partner434")
     example = result["example"]
     study = example["study"]
-    if any(study["pmid"] == pmid or study["doi"].casefold() == doi.casefold() or study["pdb"] == pdb
-           for pmid, doi, pdb, _ in observed.values()):
-        raise ValueError("Repeated study or structure")
+    distinct_study(study, observed)
     partners = example["partners"]
     accessions = [p["protein_reference"]["accession"] for p in partners]
     if (accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]
@@ -405,6 +410,69 @@ def check_complex(folder: Path, observed: dict) -> None:
         check_reference(entry, ref)
     if hashlib.sha256(payload).hexdigest() != AAUAAA_SHA256:
         raise ValueError("Recheck the reviewed 6DNH assessment and control")
+    return result
+
+
+AUUAAA_SHA256 = "bfe10cdcc067f796457f73fe28a2f5ec4750f02c640efabd904e17e4fb5e23d4"
+
+
+def check_variant(folder: Path, observed: dict, earlier: dict) -> None:
+    """Require a distinct experiment, even though the earlier control used the same deposit."""
+    check_workspace(folder)
+    path = folder / "assessment.json"
+    check_file(path)
+    result = verify_auuaaa_example.run(folder, apply=False)
+    payload = encoded(result)
+    if path.read_bytes() != payload:
+        raise ValueError("Saved assessment differs from fresh replay for partner452")
+    first, current = earlier["example"], result["example"]
+    previous, study = first["study"], current["study"]
+    distinct_study(study, observed)
+    distinct_study(study, {"partner434": (previous["pmid"], previous["doi"], previous["pdb"], None)})
+    rna = current["rna"]
+    control = {k: study[k] for k in ("pdb", "revision", "pmid")}
+    control.update({k: rna[k] for k in ("bound", "motif", "motif_span", "exact_aauaaa_match")})
+    if (encoded(control) != encoded(earlier["control"]) or rna["bound"] is not True
+            or rna["exact_aauaaa_match"] is not False or rna["motif"] != "AUUAAA"
+            or rna["sequence_sha256"] == first["rna"]["sequence_sha256"]):
+        raise ValueError("Recheck the bound variant against the original control")
+    if (study["starting_model_pdb"] != previous["pdb"] or study["emdb"] != "EMD-27866"
+            or rna["taxon"] is not None or rna["transcript"] is not None or rna["synthetic"] is not True):
+        raise ValueError("Recheck 8E3I source and model provenance")
+    sources = current["source_sha256"]
+    for name in (verify_auuaaa_example.PDB, verify_auuaaa_example.ARTICLE, *verify_auuaaa_example.HEADERS):
+        for key in (name, name + ".headers") if name in verify_auuaaa_example.HEADERS else (name,):
+            if key not in sources or sources[key] != first["source_sha256"].get(key):
+                raise ValueError("Different source versions for a shared input")
+    # Match by accession. Label B in 6DNH and label B in 8E3I refer to different proteins.
+    by_id = {p["protein_reference"]["accession"]: p for p in first["partners"]}
+    partners = current["partners"]
+    ids = [p["protein_reference"]["accession"] for p in partners]
+    if len(ids) != 3 or set(ids) != by_id.keys() or set(ids).intersection(k[3] for k in observed.values()):
+        raise ValueError("Recheck the three shared partner identities")
+    expected = {
+        "UniProtKB:Q10570": ("A", "A", "complex member", None),
+        "UniProtKB:Q9C0J8": ("D", "B", "direct recognition", None),
+        "UniProtKB:O95639": ("B", "C", "direct recognition", "O95639-2"),
+    }
+    for protein, key in zip(partners, ids, strict=True):
+        old = by_id[key]
+        if old["assayed_isoform"] is not None:
+            raise ValueError("Recheck earlier assayed isoform independently of 8E3I")
+        if ((protein["chain"], protein["author_chain"], protein["role"], protein["assayed_isoform"])
+                != expected[key] or protein["role_source"] != "PMID:" + study["pmid"]):
+            raise ValueError("Recheck variant chains, roles and assayed isoform")
+        ref = protein["protein_reference"]
+        name = key.removeprefix("UniProtKB:") + ".json"
+        entry = snapshots(folder, {name: sources[name]})
+        check_reference(json.loads(entry[name], object_pairs_hook=unique_keys), ref)
+        fields = ("reference_isoform", "reference_span", "reference_length", "reference_sha256",
+                  "matched_residues", "segment_sha256", "isoform_source")
+        if (encoded(ref) != encoded(old["protein_reference"])
+                or any(encoded(protein["alignment"][k]) != encoded(old["alignment"][k]) for k in fields)):
+            raise ValueError("Recheck repeated reference and aligned segment")
+    if hashlib.sha256(payload).hexdigest() != AUUAAA_SHA256:
+        raise ValueError("Recheck the reviewed 8E3I assessment")
 
 
 def run(directory: Path) -> int:
@@ -438,8 +506,9 @@ def run(directory: Path) -> int:
     for name, example in examples.items():
         check_features(directory / name, example)
     check_pum1_studies(examples["partner368"], examples["partner373"])
-    check_complex(directory / "partner434", observed)
-    return len(observed) + 1
+    earlier = check_complex(directory / "partner434", observed)
+    check_variant(directory / "partner452", observed, earlier)
+    return len(observed) + 2
 
 
 def main(argv: list[str] | None = None) -> None:

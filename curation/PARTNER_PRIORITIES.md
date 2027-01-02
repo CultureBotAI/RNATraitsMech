@@ -1,12 +1,11 @@
 # Which RNA–protein study should come next?
 
-Next, evaluate 8E3I against [6DNH](AAUAAA_EXAMPLE.md).
-6DNH connects a [proposed RNA trait](../data/traits/aauaaa_hexamer.yaml) to
-two proteins that recognize the motif. Its closest comparison, 8E3I,
-binds a different sequence. The two structures let us test whether we
-can distinguish binding from membership in the exact sequence class.
+Next, evaluate [3MDI](https://www.rcsb.org/structure/3MDI) and the related
+3MDG deposit as one study of a protein homodimer.
 
-**Eleven studies are verified.** Of the three candidates below, two remain.
+**Twelve studies are verified.** [6DNH](AAUAAA_EXAMPLE.md) and
+[8E3I](AUUAAA_EXAMPLE.md) distinguish binding from membership in the
+[proposed AAUAAA class](../data/traits/aauaaa_hexamer.yaml).
 The order is local to [UniProtKB at source rank 20](source_queue.tsv).
 It weighs a direct test of an existing definition first, reuse of the
 same protein comparisons second, and the extra work for each assembly.
@@ -14,11 +13,11 @@ same protein comparisons second, and the extra work for each assembly.
 | Priority | Primary evidence | Why here and what to check |
 |---|---|---|
 | 11 · [6DNH](https://www.rcsb.org/structure/6DNH) | [PMID 29208711](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) reports human CPSF30 and WDR33 recognizing AAUAAA. CPSF160 serves as a scaffold. | This tests the exact motif and the distinction between direct recognition and membership in the complex. Verified as [one study with three proteins](AAUAAA_EXAMPLE.md). The assayed isoform remains unresolved. |
-| 12 · [8E3I](https://www.rcsb.org/structure/8E3I) | [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) reports recognition of AUUAAA. | Reuse the three aligned protein comparisons. The variant supports binding but fails the exact AAUAAA criterion. Currently a bound control only. Verify independently before adding a study. Check the change in chain labels before comparing partners. |
+| 12 · [8E3I](https://www.rcsb.org/structure/8E3I) | [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) reports recognition of AUUAAA. | Reuse the three aligned protein comparisons. The variant supports binding but fails the exact AAUAAA criterion. Verified as [a separate study](AUUAAA_EXAMPLE.md). Preserve the control in the earlier assessment. |
 | 13 · [3MDI](https://www.rcsb.org/structure/3MDI) | [PMID 20479262](https://pubmed.ncbi.nlm.nih.gov/20479262/) reports UGUA recognition by a CFIm25 homodimer. | This adds a different reference and reuses X-ray coverage checks. It needs a two-protein-copy assembly check and addresses a different motif. Count [3MDG](https://www.rcsb.org/structure/3MDG) from the same paper with this study. |
 
-Before counting 8E3I, check the assembly, coverage and evidence for
-each partner. Compare repeated accessions explicitly across the two studies.
+[Issue #453](https://github.com/CultureBotAI/RNATraitsMech/issues/453) tracks
+a separate follow-up on the assayed CPSF30 isoform in 6DNH.
 
 ## What the deposited sequences show
 
@@ -43,8 +42,8 @@ The archive lists 6DNH as the replacement for 6BLL.
 The archive assigns the same reference intervals to the following
 proteins in 6DNH and 8E3I. Each pair of aligned **deposited** segments
 matches exactly. The screen compares those strings to each other.
-[The separate 6DNH replay](AAUAAA_EXAMPLE.md) also compares each segment
-to a selected UniProtKB reference.
+The [series replay](PARTNER_SERIES.md) checks each study against the same
+UniProtKB references and preserves the dependency on the 6DNH model.
 
 | Protein and archive reference | Reference span | 6DNH label / author and polymer span | 8E3I label / author and polymer span |
 |---|---:|---|---|
@@ -64,17 +63,15 @@ and reference interval, [O43809](https://www.uniprot.org/uniprotkb/O43809/entry)
 1. Pin the primary publication, archive revision and current reviewed
    UniProtKB response for each reference. Check entry and sequence
    versions, individual aligned residues, unaligned ends and differences.
-   For O95639-2 obtain the specific isoform sequence. A deposit's
-   isoform field alone cannot identify the assayed isoform.
+   Compare both CFIm25 copies with the same reference.
 2. Verify assembly membership and coordinate coverage for each polymer
    with the appropriate experimental method. Use the paper to assign
    direct recognition or scaffold roles. Density, co-occurrence and
    sequence matching answer different questions.
-3. Test a wrong chain join, missing copy, shifted alignment and lost
-   isoform. Include a saved and fresh report with the same error.
-   The bound variant must still fail exact motif membership.
+3. Test a wrong chain join, missing copy, shifted alignment and duplicate
+   paper. Include a saved and fresh report with the same error.
 4. Count one study across its deposits and partners. Check a preview,
-   a private save and a repeat against the [eleven-study baseline](PARTNER_SERIES.md).
+   a private save and a repeat against the [twelve-study baseline](PARTNER_SERIES.md).
    Leave transcript identity, cleavage, class review and cross-repository
    mappings as separate decisions. Keep [source restrictions](SOURCE_RIGHTS.md)
    in force.
