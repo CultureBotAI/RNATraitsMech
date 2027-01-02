@@ -1,5 +1,8 @@
 # Which evidence can we reuse across ten RNA–protein studies?
 
+[The next three candidates](PARTNER_PRIORITIES.md) remain outside this
+count. Start with the AAUAAA sequence in 6DNH.
+
 Count one observation per selected primary study in this pilot. Each paper
 identifies both partners. The deposit supplies sequences and UniProtKB
 identifies the reference protein. A deposited sequence can be shorter
@@ -56,6 +59,30 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   response, header, protein annotation and matched segment. The replay
   checks the different RNAs, different study and deposit sources and
   the 1M8Y search model reported for 3Q0N.
+
+## Which checks transfer to the next study?
+
+The ten-study review separates the evidence in each deposit from what
+the [series checker](../scripts/adhoc/verify_partner_series.py) can
+confirm a second time.
+
+| Scope | Reuse | Boundary |
+|---|---|---|
+| All ten | Preserve input digests and private staging. Recompute the assessment, compare bytes, check pinned study IDs and archive revision, validate spans and counts, and reread domain intervals from UniProtKB. | The common checks require positive version numbers and well-formed digests. Individual readers check exact versions and sequences. A repeat can reproduce the same error. |
+| Nine X-ray studies | Reuse the header and body check and the crystal coverage code for supported layouts. | Eight use the shared assembly helper, which expects one protein chain and one RNA chain per assembly. [1DFU](L25_EXAMPLE.md) verifies both RNA strands separately. For [2ERR](PARTNER_EXAMPLE.md) keep the NMR ensemble and preference control together. |
+| Repeated references | Check both PUM1 studies against their common reference and keep the later study's dependence on the earlier model. | The current series permits just this one shared accession. A new pair of studies sharing several proteins needs an explicit comparison of each accession, isoform and interval. |
+| Individual claims | Preserve the evidence for tags, modifications, discrepancies, unpaired ends and reported contacts in each reader. | A valid alignment alone cannot establish the role of a protein or whether a specific nucleotide was modeled. |
+
+The [series tests](../tests/test_partner_series.py) substitute synthetic
+results for the study readers. They can put an identical error in both
+copies, as in [the L25 coverage regression](https://github.com/CultureBotAI/RNATraitsMech/issues/431).
+[Issue #433](https://github.com/CultureBotAI/RNATraitsMech/issues/433)
+tracks independent verification of version and digest fields against
+the reference file. Further tests could remove one 1CVJ assembly or
+duplicate a 1URN difference while keeping the reported count unchanged.
+Keep the specific 1EC6 and 1M8Y discrepancies open under
+[#367](https://github.com/CultureBotAI/RNATraitsMech/issues/367) and
+[#372](https://github.com/CultureBotAI/RNATraitsMech/issues/372).
 
 ## Replay without writing
 

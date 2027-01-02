@@ -12,8 +12,9 @@ under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
 across nine protein references. The panel includes five human proteins,
 [yeast Puf4](PUF4_EXAMPLE.md), the archaeal proteins [L7Ae](L7AE_EXAMPLE.md)
 and [S8](S8_EXAMPLE.md), and [bacterial L25](L25_EXAMPLE.md).
-Review which checks can be reused across the panel before ranking
-additional studies.
+[Validate 6DNH next](https://github.com/CultureBotAI/RNATraitsMech/issues/434)
+and [strengthen reference checks](https://github.com/CultureBotAI/RNATraitsMech/issues/433).
+[8E3I and 3MDI](PARTNER_PRIORITIES.md) follow in that order.
 In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
 last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
 The paper reports B885. Revisit the discrepancy and the complete
@@ -70,7 +71,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Ten private examples](PARTNER_SERIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. Assayed isoforms and natural transcripts remain unresolved. |
+| 20 | UniProtKB | [Ten private examples](PARTNER_SERIES.md). [Next three candidates](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. Assayed isoforms and natural transcripts remain unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -238,6 +239,17 @@ M5 saved one 4,370-byte assessment. A repeat and [ten-study replay](PARTNER_SERI
 preserved file contents and inodes. The three source files and a
 separate extract from the rendered Results matched the local catalog.
 Review the pilot before choosing the next study.
+
+### Partner pilot review · 2027-01-02 UTC
+
+[The audit](PARTNER_SERIES.md#which-checks-transfer-to-the-next-study)
+covers ten studies. Nine share X-ray coverage code. Eight use the
+same assembly helper. The [three candidate deposits](PARTNER_PRIORITIES.md)
+need other assembly checks. On M5 the three aligned protein segments
+matched between 6DNH and 8E3I. Only 6DNH has an exact AAUAAA match.
+The candidate screen wrote no assessment. All ten earlier observations
+replayed unchanged. The two cryo-EM studies need isoform-specific
+verification. Keep the CFIm25 homodimer as the X-ray alternative.
 
 ## Before scaling
 
