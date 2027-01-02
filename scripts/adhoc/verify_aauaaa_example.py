@@ -172,18 +172,22 @@ def polymers(cif: dict, control: dict) -> tuple[dict, dict]:
     other, _ = screen(control, "8E3I")
     if starts["AAUAAA"] != [8] or other["AUUAAA"] != [2] or other["AAUAAA"]:
         raise ValueError("Recheck the exact motif and bound variant")
+    polymer, = [p for p in CANDIDATES["6DNH"][1] if p.accession == "6DNH"]
+    label_span = [polymer.first, polymer.last]
+    author_span = [polymer.db_first, polymer.db_first + polymer.last - polymer.first]
     expect(cif, "entity", "id type src_method", [
         ("1", "polymer", "man"), ("2", "polymer", "man"), ("3", "polymer", "man"),
-        ("4", "polymer", "syn"), ("5", "non-polymer", "syn"),
+        (polymer.entity, "polymer", "syn"), ("5", "non-polymer", "syn"),
     ])
     expect(cif, "pdbx_entity_src_syn", "entity_id pdbx_beg_seq_num pdbx_end_seq_num ncbi_taxonomy_id",
-           [("4", "1", "17", "10633")])
+           [(polymer.entity, str(polymer.first), str(polymer.last), "10633")])
     rna, = [seq for entity, seq in rows(cif, "entity_poly", "entity_id pdbx_seq_one_letter_code")
-            if entity == "4"]
-    return {"label_chain": "D", "author_chain": "E", "label_span": [1, 17],
+            if entity == polymer.entity]
+    return {"label_chain": polymer.labels, "author_chain": polymer.authors, "label_span": label_span,
             "sequence_sha256": digest("".join(rna.split())), "transcript": None,
-            "synthetic": True, "taxon": None, "author_span": [-6, 10],
-            "deposited_source": {"entity": "4", "label_span": [1, 17], "taxon": "NCBITaxon:10633"},
+            "synthetic": True, "taxon": None, "author_span": author_span,
+            "deposited_source": {"entity": polymer.entity, "label_span": label_span,
+                                 "taxon": "NCBITaxon:10633"},
             "motif": "AAUAAA", "motif_span": [8, 13], "exact_match": True,
             "reported_density": {"source": "PMC5816196", "figure": "4A", "ordered": [8, 13],
                                  "weak": [14, 14]}}, segments

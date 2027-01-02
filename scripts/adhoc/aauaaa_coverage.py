@@ -37,7 +37,10 @@ def coverage(cif: dict) -> dict:
     sequences = {k: "".join(seq.split()) for k, seq in rows(cif, "entity_poly", "entity_id "
                                                             "pdbx_seq_one_letter_code")}
     # Discrepancies point to align_id. The identity with ref_id is specific to this revision.
-    expect(cif, "struct_ref_seq", "align_id ref_id", [(i, i) for i in "1234"])
+    expect(cif, "struct_ref_seq", "align_id ref_id pdbx_auth_seq_align_beg pdbx_auth_seq_align_end", [
+        (p.entity, p.entity, str(p.db_first), str(p.db_first + p.last - p.first))
+        for p in CANDIDATES["6DNH"][1]
+    ])
     names, tags, chains = {}, [], {}
     for p in CANDIDATES["6DNH"][1]:
         sequence = sequences[p.entity]

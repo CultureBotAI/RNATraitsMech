@@ -28,6 +28,8 @@ def deposit(pdb):
     add("pdbx_entity_src_syn", "entity_id pdbx_beg_seq_num pdbx_end_seq_num ncbi_taxonomy_id",
         4, 1, 17, 10633)
     cif["_struct_ref_seq.align_id"] = list("1234")
+    cif["_struct_ref_seq.pdbx_auth_seq_align_beg"] = ["1", "1", "1", "-6"]
+    cif["_struct_ref_seq.pdbx_auth_seq_align_end"] = ["1443", "572", "244", "10"]
     add("exptl", "method", "ELECTRON MICROSCOPY")
     add("em_3d_reconstruction", "resolution", "3.4")
     add("citation", "pdbx_database_id_DOI title", example.DOI, example.TITLE)
@@ -206,6 +208,7 @@ def test_coverage_roles_and_private_replay(study):
 
 @pytest.mark.parametrize(("column", "index", "wrong"), [
     ("entity.src_method", 3, "man"), ("pdbx_entity_src_syn.entity_id", 0, "1"),
+    ("struct_ref_seq.pdbx_auth_seq_align_beg", 3, "1"), ("struct_ref_seq.pdbx_auth_seq_align_end", 3, "17"),
     ("pdbx_entity_src_syn.pdbx_end_seq_num", 0, "16"),
     ("pdbx_entity_src_syn.ncbi_taxonomy_id", 0, "9606"),
     ("exptl.method", 0, "X-RAY DIFFRACTION"), ("em_3d_reconstruction.resolution", 0, "3.5"),
@@ -224,6 +227,27 @@ def test_archive_disagreement(study, column, index, wrong):
     with pytest.raises(ValueError):
         example.run(folder, apply=True)
     assert not (folder / "assessment.json").exists()
+
+
+def test_rna_author_metadata_follows_the_checked_layout(study, monkeypatch):
+    folder, models, _ = study
+    cif = models[b"primary"]
+    pmid, polymers = example.CANDIDATES["6DNH"]
+    rna = polymers[-1]._replace(authors="F", db_first=1)
+    monkeypatch.setitem(example.CANDIDATES, "6DNH", (pmid, [*polymers[:-1], rna]))
+    cif["_entity_poly.pdbx_strand_id"][3] = "F"
+    cif["_struct_ref_seq.pdbx_strand_id"][3] = "F"
+    for prefix in ("db_align", "pdbx_auth_seq_align"):
+        cif[f"_struct_ref_seq.{prefix}_beg"][3] = "1"
+        cif[f"_struct_ref_seq.{prefix}_end"][3] = "17"
+    for table in ("atom_site", "pdbx_unobs_or_zero_occ_residues"):
+        for i, label in enumerate(cif[f"_{table}.label_asym_id"]):
+            if label == "D":
+                cif[f"_{table}.auth_asym_id"][i] = "F"
+                cif[f"_{table}.auth_seq_id"][i] = cif[f"_{table}.label_seq_id"][i]
+    data = example.run(folder)["example"]
+    assert data["rna"]["author_chain"] == data["assembly"]["polymers"]["D"]["author"] == "F"
+    assert data["rna"]["author_span"] == [1, 17]
 
 
 def test_swapped_alignment_ids(study):
@@ -357,7 +381,8 @@ def test_series_rejects_drift_even_if_both_reports_agree(tmp_path, monkeypatch, 
 
 @pytest.mark.parametrize(("fault", "diagnostic"), [
     (0, "full reference metadata"), (1, "full reference metadata"), (2, "full reference metadata"),
-    ("doi", "Repeated study"), ("pmid", "Repeated study"),
+    ("doi", "Repeated study"), ("prior_doi", "Repeated study"), ("both_dois", "Repeated study"),
+    ("pmid", "Repeated study"),
     ("duplicate", "partner identities"), ("native", "unresolved RNA"), ("assayed", "unresolved RNA"),
 ])
 def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, diagnostic):
@@ -365,9 +390,11 @@ def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, 
     data = result["example"]
     partners = data["partners"]
     observed = {}
-    if fault == "doi":
-        data["study"]["doi"] = example.DOI.upper()
-        observed["other"] = ("1", example.DOI, "other", "other")
+    if fault in ("doi", "prior_doi", "both_dois"):
+        if fault != "prior_doi":
+            data["study"]["doi"] = example.DOI.upper()
+        prior_doi = example.DOI if fault == "doi" else example.DOI.upper()
+        observed["other"] = ("1", prior_doi, "other", "other")
     elif fault == "pmid":
         observed["other"] = (example.PMID, "other", "other", "other")
     elif fault == "duplicate":

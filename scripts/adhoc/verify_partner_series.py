@@ -383,8 +383,8 @@ def check_complex(folder: Path, observed: dict) -> None:
         raise ValueError("Saved assessment differs from fresh replay for partner434")
     example = result["example"]
     study = example["study"]
-    identity = study["pmid"], study["doi"].casefold(), study["pdb"]
-    if any(identity[i] == key[i] for key in observed.values() for i in range(3)):
+    if any(study["pmid"] == pmid or study["doi"].casefold() == doi.casefold() or study["pdb"] == pdb
+           for pmid, doi, pdb, _ in observed.values()):
         raise ValueError("Repeated study or structure")
     partners = example["partners"]
     accessions = [p["protein_reference"]["accession"] for p in partners]
