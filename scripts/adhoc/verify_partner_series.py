@@ -1,4 +1,4 @@
-"""Replay ten pinned RNA–protein studies for #36 and #433, 2027-01-02 UTC.
+"""Replay eleven pinned RNA–protein studies for #36, #433 and #434, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -13,6 +13,7 @@ from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
+    verify_aauaaa_example,
     verify_l7ae_example,
     verify_l25_example,
     verify_nova2_example,
@@ -367,6 +368,45 @@ def check_pum1_studies(first: dict, second: dict) -> None:
         raise ValueError("These PUM1 studies require different deposited RNAs")
 
 
+# Freeze the reviewed multi-protein result independently of its source pins.
+AAUAAA_SHA256 = "2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58"
+
+
+def check_complex(folder: Path, observed: dict) -> None:
+    """Count 6DNH once. Its three references and the bound control are not studies."""
+    check_workspace(folder)
+    saved = folder / "assessment.json"
+    check_file(saved)
+    result = verify_aauaaa_example.run(folder, apply=False)
+    payload = encoded(result)
+    if saved.read_bytes() != payload:
+        raise ValueError("Saved assessment differs from fresh replay for partner434")
+    example = result["example"]
+    study = example["study"]
+    if any(study["pmid"] == pmid or study["doi"].casefold() == doi.casefold() or study["pdb"] == pdb
+           for pmid, doi, pdb, _ in observed.values()):
+        raise ValueError("Repeated study or structure")
+    partners = example["partners"]
+    accessions = [p["protein_reference"]["accession"] for p in partners]
+    if (accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]
+            or set(accessions).intersection(key[3] for key in observed.values())):
+        raise ValueError("Recheck 6DNH partner identities")
+    rna = example["rna"]
+    if (rna["synthetic"] is not True or rna["taxon"] is not None or rna["transcript"] is not None
+            or any(p["assayed_isoform"] is not None for p in partners)):
+        raise ValueError("Reassess previously unresolved RNA or protein qualifiers")
+    for partner in partners:
+        ref = partner["protein_reference"]
+        name = ref["accession"].removeprefix("UniProtKB:") + ".json"
+        if name not in example["source_sha256"]:
+            raise ValueError("Missing 6DNH parent source digest")
+        data = snapshots(folder, {name: example["source_sha256"][name]})
+        entry = json.loads(data[name], object_pairs_hook=unique_keys)
+        check_reference(entry, ref)
+    if hashlib.sha256(payload).hexdigest() != AAUAAA_SHA256:
+        raise ValueError("Recheck the reviewed 6DNH assessment and control")
+
+
 def run(directory: Path) -> int:
     observed, examples, accessions = {}, {}, {}
     for name, (checker, version, revision, _) in STUDIES.items():
@@ -398,7 +438,8 @@ def run(directory: Path) -> int:
     for name, example in examples.items():
         check_features(directory / name, example)
     check_pum1_studies(examples["partner368"], examples["partner373"])
-    return len(observed)
+    check_complex(directory / "partner434", observed)
+    return len(observed) + 1
 
 
 def main(argv: list[str] | None = None) -> None:

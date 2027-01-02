@@ -1,0 +1,39 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: aauaaa-example
+  path: scripts/adhoc/verify_aauaaa_example.py
+session:
+  id: 2027-01-02T033213Z-codex-7099b0
+  timestamp: '2027-01-02T03:32:13Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/434
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/439
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/440
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/441
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/442
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/443
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/444
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/445
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/446
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/447
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/448
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/449
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/438
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify recognition roles and RNA provenance in the 6DNH replay
+  details: Connected UniProt gene and protein identities to roles and verified tag links, author offsets,
+    synthetic source, occupancy and exception handling. Rechecked parent digests against the assessment
+    and normalized DOI comparisons. Isolated negative tests and supplied the full series fixture. The
+    322 focused tests passed. M5 retained the first pilot and all eleven current observations replayed
+    unchanged.

@@ -1,0 +1,28 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: aauaaa-example
+  path: scripts/adhoc/verify_aauaaa_example.py
+session:
+  id: 2027-01-02T034148Z-codex-ca8151
+  timestamp: '2027-01-02T03:41:48Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/434
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/450
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/451
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/438
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check RNA author endpoints and both DOI operands
+  details: Derived the RNA chain and spans from the checked 6DNH layout, compared the archive author endpoints,
+    and made the helper normalize both DOIs even for direct callers. All five new failures reproduced
+    first. The 327 focused tests passed and eleven current assessments replayed unchanged.

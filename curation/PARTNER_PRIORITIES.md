@@ -1,24 +1,24 @@
 # Which RNA–protein study should come next?
 
-Start with [6DNH](https://github.com/CultureBotAI/RNATraitsMech/issues/434).
-It connects a [proposed RNA trait](../data/traits/aauaaa_hexamer.yaml) to
+Next, evaluate 8E3I against [6DNH](AAUAAA_EXAMPLE.md).
+6DNH connects a [proposed RNA trait](../data/traits/aauaaa_hexamer.yaml) to
 two proteins that recognize the motif. Its closest comparison, 8E3I,
 binds a different sequence. The two structures let us test whether we
 can distinguish binding from membership in the exact sequence class.
 
-**Ten studies remain verified.** The following three are candidates.
+**Eleven studies are verified.** Of the three candidates below, two remain.
 The order is local to [UniProtKB at source rank 20](source_queue.tsv).
 It weighs a direct test of an existing definition first, reuse of the
 same protein comparisons second, and the extra work for each assembly.
 
 | Priority | Primary evidence | Why here and what to check |
 |---|---|---|
-| 11 · [6DNH](https://www.rcsb.org/structure/6DNH) | [PMID 29208711](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) reports human CPSF30 and WDR33 recognizing AAUAAA. CPSF160 serves as a scaffold. | This tests the exact motif and the distinction between direct recognition and membership in the complex. Start with the [isoform and coverage checks](https://github.com/CultureBotAI/RNATraitsMech/issues/434). The current series expects a single protein. |
-| 12 · [8E3I](https://www.rcsb.org/structure/8E3I) | [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) reports recognition of AUUAAA. | Reuse the three aligned protein comparisons. The variant supports binding but fails the exact AAUAAA criterion. Keep this as a separate study. Check the change in chain labels before comparing partners. |
+| 11 · [6DNH](https://www.rcsb.org/structure/6DNH) | [PMID 29208711](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) reports human CPSF30 and WDR33 recognizing AAUAAA. CPSF160 serves as a scaffold. | This tests the exact motif and the distinction between direct recognition and membership in the complex. Verified as [one study with three proteins](AAUAAA_EXAMPLE.md). The assayed isoform remains unresolved. |
+| 12 · [8E3I](https://www.rcsb.org/structure/8E3I) | [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) reports recognition of AUUAAA. | Reuse the three aligned protein comparisons. The variant supports binding but fails the exact AAUAAA criterion. Currently a bound control only. Verify independently before adding a study. Check the change in chain labels before comparing partners. |
 | 13 · [3MDI](https://www.rcsb.org/structure/3MDI) | [PMID 20479262](https://pubmed.ncbi.nlm.nih.gov/20479262/) reports UGUA recognition by a CFIm25 homodimer. | This adds a different reference and reuses X-ray coverage checks. It needs a two-protein-copy assembly check and addresses a different motif. Count [3MDG](https://www.rcsb.org/structure/3MDG) from the same paper with this study. |
 
-If isoform evidence or cryo-EM interpretation blocks 6DNH, record
-the gap and move to 3MDI. The same reference question affects 8E3I.
+Before counting 8E3I, check the assembly, coverage and evidence for
+each partner. Compare repeated accessions explicitly across the two studies.
 
 ## What the deposited sequences show
 
@@ -43,7 +43,8 @@ The archive lists 6DNH as the replacement for 6BLL.
 The archive assigns the same reference intervals to the following
 proteins in 6DNH and 8E3I. Each pair of aligned **deposited** segments
 matches exactly. The screen compares those strings to each other.
-The UniProtKB links identify references for subsequent verification.
+[The separate 6DNH replay](AAUAAA_EXAMPLE.md) also compares each segment
+to a selected UniProtKB reference.
 
 | Protein and archive reference | Reference span | 6DNH label / author and polymer span | 8E3I label / author and polymer span |
 |---|---:|---|---|
@@ -73,7 +74,7 @@ and reference interval, [O43809](https://www.uniprot.org/uniprotkb/O43809/entry)
    isoform. Include a saved and fresh report with the same error.
    The bound variant must still fail exact motif membership.
 4. Count one study across its deposits and partners. Check a preview,
-   a private save and a repeat against the [ten-study baseline](PARTNER_SERIES.md).
+   a private save and a repeat against the [eleven-study baseline](PARTNER_SERIES.md).
    Leave transcript identity, cleavage, class review and cross-repository
    mappings as separate decisions. Keep [source restrictions](SOURCE_RIGHTS.md)
    in force.

@@ -5,6 +5,7 @@ import json
 from copy import deepcopy
 
 import pytest
+from test_aauaaa_example import prepare_complex
 
 from scripts.adhoc import verify_partner_series as series
 
@@ -264,6 +265,7 @@ def workspace(tmp_path, monkeypatch):
             path.write_bytes(series.encoded(result))
             path.chmod(0o600)
     stage()
+    prepare_complex(root, monkeypatch)
     return root, results, calls, stage
 
 
@@ -276,8 +278,8 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 10 private RNA–protein studies.\n"
-    assert series.run(root) == 10
+    assert capsys.readouterr().out == "Verified 11 private RNA–protein studies.\n"
+    assert series.run(root) == 11
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2

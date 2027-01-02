@@ -8,12 +8,12 @@ earlier results when a source changes.
 
 **Next steps** — Review the [seven proposed definitions](#questions-for-the-curator)
 under [#3](https://github.com/CultureBotAI/RNATraitsMech/issues/3).
-[Ten primary studies](PARTNER_SERIES.md) support ten private observations
-across nine protein references. The panel includes five human proteins,
+[Eleven primary studies](PARTNER_SERIES.md) support eleven private observations
+across twelve protein references. The panel includes eight human proteins,
 [yeast Puf4](PUF4_EXAMPLE.md), the archaeal proteins [L7Ae](L7AE_EXAMPLE.md)
 and [S8](S8_EXAMPLE.md), and [bacterial L25](L25_EXAMPLE.md).
-[Validate 6DNH next](https://github.com/CultureBotAI/RNATraitsMech/issues/434).
-[8E3I and 3MDI](PARTNER_PRIORITIES.md) follow in that order.
+[6DNH](AAUAAA_EXAMPLE.md) links AAUAAA to two recognizers and one scaffold.
+Next, evaluate [8E3I as a separate study, then 3MDI](PARTNER_PRIORITIES.md).
 In the [2009-01-05 and 2012-01-02 snapshots](PUF4_ARCHIVE.md) the
 last modeled author chain B residue is B884, as in 3BX2 revision 1.2.
 The paper reports B885. Revisit the discrepancy and the complete
@@ -70,7 +70,7 @@ from the [release decision](SOURCE_RIGHTS.md).
 | 17 | RNA3DB | [One cluster](RNA3DB.md) has three chains, two PDB entries and two primary references. Use membership to check repeated evidence. |
 | 18 | MODOMICS | [Pseudouridine lookup](MODOMICS.md) distinguishes two chemical forms with the same abbreviation. The [primary evidence review](PSEUDOURIDINE.md) distinguishes a residue in RNA from either free chemical form. |
 | 19 | GENCODE human | [TSPAN6 transcript models](GENCODE.md) show a 1,562-base increase for one isoform and unchanged exon intervals for the other. The [chr1 example](POLYA.md) checks a provider-listed feature overlap. The [chromosome 19 *ADGRE1* study](POLYA_EVIDENCE.md) leaves cleavage of the chromosome 1 transcript ENST00000484859.1 unresolved. |
-| 20 | UniProtKB | [Ten private examples](PARTNER_SERIES.md). [Next three candidates](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. Assayed isoforms and natural transcripts remain unresolved. |
+| 20 | UniProtKB | [Eleven private examples](PARTNER_SERIES.md). [Partner priorities](PARTNER_PRIORITIES.md). [2ERR](PARTNER_EXAMPLE.md) matches Q9NWB1 positions 109–196 and excludes [RNAcompete](RNACOMPETE_PROTEIN.md) as evidence for the pair. [1CVJ](PABPC1_EXAMPLE.md) matches P11940 positions 1–190. Both references use sequence version 2. [1URN](U1A_EXAMPLE.md) differs at two positions from P09012 residues 2–98, sequence version 3. [1EC6](NOVA2_EXAMPLE.md) matches Q9UNW9 positions 406–491, sequence version 1, after excluding one cloning artifact. [1M8Y](PUM1_EXAMPLE.md) matches all 349 residues of Q14671 positions 828–1176, sequence version 3. [3Q0N](PUM1_ERK2_EXAMPLE.md) uses the same protein segment with a different RNA and reuses 1M8Y as a search model. [3BX2](PUF4_EXAMPLE.md) matches all 335 deposited residues of yeast P25339 positions 554–888, sequence version 2. [1RLG](L7AE_EXAMPLE.md) matches all 119 residues of O29494, sequence version 1, with three modified sites in the RNA. [1I6U](S8_EXAMPLE.md) matches P54041 sequence version 1 after accounting for selenomethionine at two positions. [1DFU](L25_EXAMPLE.md) matches P68919 sequence version 1 across 1–94 and preserves both RNA strands. [6DNH](AAUAAA_EXAMPLE.md) matches Q10570, Q9C0J8 and O95639-2 and separates binding from exact motif membership. Assayed isoforms and natural transcripts remain unresolved. |
 | 21 | RNA Ontology | Retired from selection. Retain inactive identifiers for historical lookup only. |
 
 ## Integration log
@@ -257,6 +257,20 @@ now verifies each reported full sequence digest and version against
 the pinned reference. Five synthetic 1CVJ errors passed the old check.
 The revised check rejected all five. All 242 focused tests passed on
 M5. All ten real assessments retained their checksums and inodes.
+
+### AAUAAA recognition · 2027-01-02 UTC
+
+[6DNH revision 1.2](AAUAAA_EXAMPLE.md) adds one cryo-EM study. The
+paper assigns recognition to WDR33 and CPSF30 and a scaffold role to
+CPSF160. Seven of 17 RNA positions have coordinates. Six form the motif.
+All three aligned protein segments match their selected references.
+CPSF30 matches the 244-residue O95639-2 reference. The assayed isoform
+remains unknown. 8E3I binds a variant and fails exact motif membership.
+M5 preserved the 8,565-byte pilot before recording gene identities,
+RNA source, author numbering and atom coverage limits in a 9,061-byte
+format 2 assessment. A repeat and eleven-study replay preserved
+checksums and inodes. The source imports are local pending
+catalog publication. Review 8E3I independently before counting it.
 
 ## Before scaling
 
