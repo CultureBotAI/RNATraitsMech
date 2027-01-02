@@ -42,6 +42,15 @@ def test_only_home_claims_the_public_root():
             assert metadata.get("url") != url, path
 
 
+def test_public_navigation_and_help_use_reader_labels():
+    pages = render.build(public=True)
+    for path, page in pages.items():
+        if path.suffix == ".html":
+            assert '<a href="https://culturebotai.github.io/mechs/">All Mech projects</a>' in page
+    assert "Record counts and review status" in pages[PAGES_DIR / "home.html"]
+    assert render.help_text("datasets") == "Public datasets relevant to this record."
+
+
 def test_public_citations_keep_credit_without_source_text_or_review_notes(monkeypatch):
     item = {"reference": "PMID:123", "reference_title": "A credited study",
             "snippet": "VERBATIM SOURCE", "explanation": "The curator explains the scope.",
