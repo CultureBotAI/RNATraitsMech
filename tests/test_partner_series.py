@@ -1,4 +1,4 @@
-"""Check synthetic replay and read-only receipts for #359, #362, #368, #373, #377 and #421, 2027-01-01 UTC."""
+"""Check synthetic replay and read-only receipts for #36 and #427, 2027-01-01 UTC."""
 
 import hashlib
 import json
@@ -61,9 +61,10 @@ def workspace(tmp_path, monkeypatch):
             features = puf_features(series.verify_pum1_example.FEATURES)
         elif name == "partner377":
             features = puf_features(series.verify_puf4_example.FEATURES)
-        elif name == "partner421":
-            features = [{"type": "Chain", "featureId": "PRO_0000136789",
-                         "location": domain("Chain", 1, 119)["location"]}]
+        elif name in ("partner421", "partner427"):
+            chain, end = ("PRO_0000136789", 119) if name == "partner421" else ("PRO_0000126540", 130)
+            features = [{"type": "Chain", "featureId": chain,
+                         "location": domain("Chain", 1, end)["location"]}]
         elif name == "partner362":
             features = [domain("KH 3", 406, 473)]
         else:
@@ -76,6 +77,8 @@ def workspace(tmp_path, monkeypatch):
             entry["organism"] = {"taxonId": 559292}
         elif name == "partner421":
             entry.update(organism={"taxonId": 224325}, features=features)
+        elif name == "partner427":
+            entry.update(organism={"taxonId": 243232}, features=features)
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
         source.chmod(0o600)
@@ -146,6 +149,23 @@ def workspace(tmp_path, monkeypatch):
             example["protein_reference"].update(
                 length=119, sequence_sha256="2" * 64, taxon="NCBITaxon:224325", chain_id="PRO_0000136789",
             )
+        elif name == "partner427":
+            example["rna"].update(
+                label_span=[1, 37], author_span=[1, 37], synthetic=True,
+                reported_interaction={"site": "H21 minor groove", "source": "PMID:11478863"},
+            )
+            example["assayed_protein"].update(
+                label_span=[1, 130], author_span=[1, 130], reference_span=[1, 130],
+                matched_residues=128, canonical_matched_residues=130, canonical_segment_sha256="3" * 64,
+                source_taxon="NCBITaxon:2190", expression_host="NCBITaxon:562",
+                differences=[{"label_position": i, "author_position": i, "reference_position": i,
+                              "reference_monomer": "MET", "deposited_monomer": "MSE",
+                              "reason": "modified residue"}
+                             for i in (41, 111)],
+            )
+            example["protein_reference"].update(
+                length=130, taxon="NCBITaxon:243232", chain_id="PRO_0000126540",
+            )
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
@@ -166,6 +186,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_pum1_erk2_example, "run", reader("partner373"))
     monkeypatch.setattr(series.verify_puf4_example, "run", reader("partner377"))
     monkeypatch.setattr(series.verify_l7ae_example, "run", reader("partner421"))
+    monkeypatch.setattr(series.verify_s8_example, "run", reader("partner427"))
 
     def stage():
         for name, result in results.items():
@@ -185,8 +206,8 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 8 private RNA–protein studies.\n"
-    assert series.run(root) == 8
+    assert capsys.readouterr().out == "Verified 9 private RNA–protein studies.\n"
+    assert series.run(root) == 9
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
@@ -194,7 +215,7 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
 
 @pytest.mark.parametrize("name", [
-    "partner359", "partner362", "partner368", "partner373", "partner377", "partner421",
+    "partner359", "partner362", "partner368", "partner373", "partner377", "partner421", "partner427",
 ])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
@@ -630,4 +651,34 @@ def test_l7ae_modified_sites_and_fold(workspace, field, wrong):
     target[field] = wrong
     stage()
     with pytest.raises(ValueError, match="L7Ae RNA"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("section", "field", "wrong"), [
+    ("rna", "synthetic", False), ("rna", "author_span", [1, 36]), ("rna", "label_span", [2, 38]),
+    ("rna", "reported_interaction", {"site": "H21 minor groove", "source": "PDB:1I6U"}),
+    ("protein_reference", "taxon", "NCBITaxon:2190"), ("protein_reference", "chain_id", "other"),
+    ("assayed_protein", "source_taxon", "NCBITaxon:243232"),
+    ("assayed_protein", "expression_host", "NCBITaxon:2190"),
+    ("assayed_protein", "canonical_matched_residues", 128), ("assayed_protein", "author_span", [2, 131]),
+    ("assayed_protein", "canonical_segment_sha256", "8" * 64),
+    ("assayed_protein", "segment_sha256", "3" * 64),
+])
+def test_s8_evidence_even_when_fresh_and_saved_agree(workspace, section, field, wrong):
+    root, results, _, stage = workspace
+    results["partner427"]["example"][section][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="S8"):
+        series.run(root)
+
+
+@pytest.mark.parametrize(("field", "wrong"), [
+    ("label_position", 111), ("reference_position", 40), ("author_position", 41.0),
+    ("reason", "engineered mutation"), ("reference_monomer", "LEU"), ("deposited_monomer", "MET"),
+])
+def test_s8_chemical_differences_cannot_be_reassigned(workspace, field, wrong):
+    root, results, _, stage = workspace
+    results["partner427"]["example"]["assayed_protein"]["differences"][0][field] = wrong
+    stage()
+    with pytest.raises(ValueError, match="S8 modified"):
         series.run(root)
