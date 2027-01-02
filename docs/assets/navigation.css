@@ -7,6 +7,10 @@
   .md-sidebar--primary:has(:focus-visible) .md-nav {
     transition: none;
   }
+  /* Park a selected submenu while the keyboard is on another level. */
+  .md-sidebar--primary:has(:focus-visible) .md-nav__toggle:checked ~ .md-nav:not(:focus-within) {
+    transform: translateX(100%);
+  }
   .md-nav__toggle ~ .md-nav:has(:focus-visible) {
     opacity: 1;
     transform: none;
