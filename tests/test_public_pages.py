@@ -154,6 +154,8 @@ def test_schema_identifiers_are_readable_without_dead_links(generated_docs):
     assert f"URI: `{uri}`" in (elements / "index.md").read_text()
     date = (elements / "types/DateOrDatetime.md").read_text()
     assert date.count("`https://w3id.org/linkml/DateOrDatetime`") == 2
+    reference = "https://linkml.io/linkml-model/latest/docs/DateOrDatetime/"
+    assert date.count(f"[linkml:DateOrDatetime]({reference})") == 2
     assert f"URI: `{uri}`" in (elements / "schemas/rnatraitsmech.md").read_text()
     page = (elements / "classes/RNATraitRecord.md").read_text()
     assert f"`{uri}/class/RNATraitRecord`" in page

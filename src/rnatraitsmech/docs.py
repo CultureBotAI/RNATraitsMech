@@ -122,13 +122,16 @@ def generate() -> None:
     # These schema IDs have no web target. Keep both forms copyable without
     # sending readers to a 404 via gen-doc links or MkDocs auto-linking.
     schema_id = yaml.safe_load(SCHEMA_PATH.read_text(encoding="utf-8"))["id"]
-    term = re.compile(
-        rf"\[([^]]+)\]\(({re.escape(schema_id)}/[^)]+|https://w3id\.org/linkml/DateOrDatetime)\)"
-    )
+    term = re.compile(rf"\[([^]]+)\]\(({re.escape(schema_id)}/[^)]+)\)")
+    date_uri = "https://w3id.org/linkml/DateOrDatetime"
     origin = re.compile(rf"^(URI|[*] from schema): {re.escape(schema_id)}$", re.MULTILINE)
     for page in elements.rglob("*.md"):
         text = term.sub(r"`\1` (`\2`)", page.read_text(encoding="utf-8"))
         text = origin.sub(rf"\1: `{schema_id}`", text)
+        text = text.replace(
+            f"]({date_uri})",
+            f"](https://linkml.io/linkml-model/latest/docs/DateOrDatetime/) (`{date_uri}`)",
+        )
         # gen-doc joins the closing YAML delimiter to the type heading.
         text = text.replace("\n---# Type: ", "\n---\n\n# Type: ", 1)
         page.write_text(readable_diagrams(text), encoding="utf-8")
