@@ -1,4 +1,4 @@
-"""Check synthetic replay and read-only receipts for #36 and #427, 2027-01-01 UTC."""
+"""Check synthetic replay and read-only receipts for #36 and #429, 2027-01-02 UTC."""
 
 import hashlib
 import json
@@ -40,6 +40,14 @@ def test_reassess_unsourced_repeat_evidence(checker, span):
         checker.check_repeats({"features": features}, span)
 
 
+def complete_chain(label, author, end):
+    return {
+        "label_chain": label, "author_chain": author,
+        "with_coordinates": [[1, end]], "any_positive_occupancy": [[1, end]],
+        "missing": [], "mixed_occupancy": [], "zero_only": [], "with_unobserved_atoms": None,
+    }
+
+
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
     root = tmp_path.resolve()
@@ -65,6 +73,15 @@ def workspace(tmp_path, monkeypatch):
             chain, end = ("PRO_0000136789", 119) if name == "partner421" else ("PRO_0000126540", 130)
             features = [{"type": "Chain", "featureId": chain,
                          "location": domain("Chain", 1, end)["location"]}]
+        elif name == "partner429":
+            checker = series.verify_l25_example
+            monkeypatch.setattr(checker, "ALTERNATIVE_SHA256", checker.digest("K" * 11))
+            features = [
+                {"type": "Chain", "featureId": "PRO_0000181478", "location": domain("", 1, 94)["location"]},
+                {"type": "Sequence conflict", "description": "in Ref. 6; AAA16413",
+                 "location": domain("", 86, 94)["location"], "evidences": [{"evidenceCode": "ECO:0000305"}],
+                 "alternativeSequence": {"originalSequence": "L" * 9, "alternativeSequences": ["K" * 11]}},
+            ]
         elif name == "partner362":
             features = [domain("KH 3", 406, 473)]
         else:
@@ -79,6 +96,8 @@ def workspace(tmp_path, monkeypatch):
             entry.update(organism={"taxonId": 224325}, features=features)
         elif name == "partner427":
             entry.update(organism={"taxonId": 243232}, features=features)
+        elif name == "partner429":
+            entry.update(organism={"taxonId": 83333}, features=features, sequence={"value": "L" * 94})
         source = root / name / filename
         source.write_bytes(json.dumps(entry).encode())
         source.chmod(0o600)
@@ -166,6 +185,36 @@ def workspace(tmp_path, monkeypatch):
             example["protein_reference"].update(
                 length=130, taxon="NCBITaxon:243232", chain_id="PRO_0000126540",
             )
+        elif name == "partner429":
+            monkeypatch.setitem(checker.DIGESTS, filename, digest)
+            example["source_sha256"] = {**checker.DIGESTS, checker.HEADER: checker.HEADER_SHA256}
+            example["rna"] = {
+                "taxon": None, "transcript": None, "synthetic": True,
+                "strands": [
+                    {"entity": "1", "label_chain": "A", "author_chain": "M", "label_span": [1, 19],
+                     "author_span": [91, 109], "sequence_sha256": checker.RNA_SHA256["1"]},
+                    {"entity": "2", "label_chain": "B", "author_chain": "N", "label_span": [1, 19],
+                     "author_span": [68, 86], "sequence_sha256": checker.RNA_SHA256["2"]},
+                ],
+                "reported_duplex": {"motif": "loop E", "base_pairs": 18, "unpaired_3prime_per_strand": 1,
+                                    "scope": "crystal", "abstract": "PMID:10696113", "results": "PMC15747"},
+            }
+            example["assemblies"] = [{
+                "assembly": "1",
+                "rna_strands": [complete_chain("A", "M", 19), complete_chain("B", "N", 19)],
+                "protein": complete_chain("C", "P", 94),
+            }]
+            example["assayed_protein"].update(
+                entity="3", label_span=[1, 94], reference_span=[1, 94], author_span=[1, 94],
+                matched_residues=94, segment_sha256=checker.digest("L" * 94),
+                source_taxon="NCBITaxon:562", expression_host="NCBITaxon:562",
+            )
+            example["protein_reference"].update(
+                length=94, taxon="NCBITaxon:83333", chain_id="PRO_0000181478",
+                sequence_sha256=checker.digest("L" * 94),
+                reported_conflict={"reference_span": [86, 94], "other_sequence": "AAA16413",
+                                   "evidence": "ECO:0000305"},
+            )
         results[name] = {"format_version": version, "example": example}
     results["partner359"]["example"]["assayed_protein"]["differences"] = [
         {"label_position": 3}, {"label_position": 5}
@@ -187,6 +236,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(series.verify_puf4_example, "run", reader("partner377"))
     monkeypatch.setattr(series.verify_l7ae_example, "run", reader("partner421"))
     monkeypatch.setattr(series.verify_s8_example, "run", reader("partner427"))
+    monkeypatch.setattr(series.verify_l25_example, "run", reader("partner429"))
 
     def stage():
         for name, result in results.items():
@@ -206,8 +256,8 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
     before = snapshot()
     series.main([])
-    assert capsys.readouterr().out == "Verified 9 private RNA–protein studies.\n"
-    assert series.run(root) == 9
+    assert capsys.readouterr().out == "Verified 10 private RNA–protein studies.\n"
+    assert series.run(root) == 10
     with pytest.raises(SystemExit):
         series.main(["--apply"])
     assert calls == list(results) * 2
@@ -215,7 +265,8 @@ def test_single_receipt_and_no_writes(workspace, capsys):
 
 
 @pytest.mark.parametrize("name", [
-    "partner359", "partner362", "partner368", "partner373", "partner377", "partner421", "partner427",
+    "partner359", "partner362", "partner368", "partner373", "partner377", "partner421",
+    "partner427", "partner429",
 ])
 @pytest.mark.parametrize(("section", "field"), [
     ("study", "pmid"), ("study", "doi"), ("study", "pdb"), ("protein_reference", "accession"),
@@ -681,4 +732,72 @@ def test_s8_chemical_differences_cannot_be_reassigned(workspace, field, wrong):
     results["partner427"]["example"]["assayed_protein"]["differences"][0][field] = wrong
     stage()
     with pytest.raises(ValueError, match="S8 modified"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("change", [
+    "missing", "duplicate", "swap", "span", "count", "overhang", "citation", "conflict", "protein",
+    "copies", "chains", "coverage", "evidence", "flatten",
+])
+def test_l25_duplex_even_when_saved_and_fresh_agree(workspace, change):
+    root, results, _, stage = workspace
+    example = results["partner429"]["example"]
+    strands = example["rna"]["strands"]
+    duplex = example["rna"]["reported_duplex"]
+    assembly = example["assemblies"][0]
+    if change == "missing":
+        strands.pop()
+    elif change == "duplicate":
+        strands[1] = deepcopy(strands[0])
+    elif change == "swap":
+        first, second = strands
+        key = "sequence_sha256"
+        first[key], second[key] = second[key], first[key]
+    elif change == "span":
+        strands[1]["author_span"] = [91, 109]
+    elif change == "count":
+        duplex["base_pairs"] = 19
+    elif change == "overhang":
+        duplex["unpaired_3prime_per_strand"] = True
+    elif change == "citation":
+        duplex["results"] = "PMID:10696113"
+    elif change == "conflict":
+        del example["protein_reference"]["reported_conflict"]
+    elif change == "protein":
+        example["assayed_protein"]["segment_sha256"] = "c" * 64
+    elif change == "copies":
+        example["assemblies"].append(deepcopy(assembly))
+    elif change == "chains":
+        assembly["rna_strands"].reverse()
+    elif change == "coverage":
+        assembly["rna_strands"][0]["any_positive_occupancy"] = [[1, 18]]
+    elif change == "evidence":
+        del example["source_sha256"][series.verify_l25_example.RESULTS]
+    else:
+        example["rna"].update(sequence_sha256="b" * 64, label_span=[1, 38])
+    stage()
+    with pytest.raises(ValueError, match="L25|number of RNA strands"):
+        series.run(root)
+
+
+@pytest.mark.parametrize("index", [0, 1, 2], ids=["A", "B", "C"])
+@pytest.mark.parametrize("field", [
+    "with_coordinates", "missing", "mixed_occupancy", "zero_only", "with_unobserved_atoms", "absent",
+])
+def test_l25_contradictory_coverage(workspace, index, field):
+    """A shared reporting error must fail even when both copies agree (#431)."""
+    root, results, _, stage = workspace
+    assembly = results["partner429"]["example"]["assemblies"][0]
+    chain = [*assembly["rna_strands"], assembly["protein"]][index]
+    end = 94 if index == 2 else 19
+    if field == "with_coordinates":
+        chain[field] = [[1, end - 1]]
+    elif field == "with_unobserved_atoms":
+        chain[field] = []
+    elif field == "absent":
+        del chain["with_unobserved_atoms"]
+    else:
+        chain[field] = [[end, end]]
+    stage()
+    with pytest.raises(ValueError, match="L25 assembly"):
         series.run(root)

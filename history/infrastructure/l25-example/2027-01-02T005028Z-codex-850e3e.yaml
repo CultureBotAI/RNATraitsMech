@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: l25-example
+  path: scripts/adhoc/verify_l25_example.py
+session:
+  id: 2027-01-02T005028Z-codex-850e3e
+  timestamp: '2027-01-02T00:50:28Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/429
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: CREATE
+  outcome: changed
+  summary: Verify L25 with both 19-residue RNA strands in 1DFU
+  details: Compared PMID 10696113, the selected Results from PMC15747, 1DFU revision 1.3 and UniProtKB
+    P68919 on M5. All 94 protein positions match. Kept both RNA strands separate and attributed the unpaired
+    ends to the paper. Verified the private save and repeat, unchanged ten-study replay and 270 focused
+    tests. The sources, extract, sequences and assessments remain private.

@@ -1,4 +1,4 @@
-"""Replay nine pinned RNA–protein studies for #36 and #427, 2027-01-01 UTC.
+"""Replay ten pinned RNA–protein studies for #36 and #429, 2027-01-02 UTC.
 
 Read private sources and saved assessments under .temp. Report only the
 number of primary studies. The individual checks own chain mapping,
@@ -13,6 +13,7 @@ from pathlib import Path
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc import (
     verify_l7ae_example,
+    verify_l25_example,
     verify_nova2_example,
     verify_pabpc1_example,
     verify_partner_example,
@@ -67,6 +68,10 @@ STUDIES = {
         verify_s8_example, 1, "1.3",
         ("11478863", "10.1006/jmbi.2001.4877", "1I6U", "UniProtKB:P54041"),
     ),
+    "partner429": (
+        verify_l25_example, 1, "1.3",
+        ("10696113", "10.1073/pnas.97.5.2023", "1DFU", "UniProtKB:P68919"),
+    ),
 }
 
 # Only domains overlapping the assayed segment of each reference belong here.
@@ -78,9 +83,10 @@ DOMAINS = {
     "UniProtKB:Q14671": [("PUM-HD", 828, 1168)],
     # The Puf4 domain starts before the deposited segment. Preserve the full domain interval.
     "UniProtKB:P25339": [("PUM-HD", 539, 888)],
-    # Both archaeal entries annotate a Chain, with no Domain feature.
+    # The two archaeal entries and bacterial L25 annotate a Chain, with no Domain feature.
     "UniProtKB:O29494": [],
     "UniProtKB:P54041": [],
+    "UniProtKB:P68919": [],
 }
 
 
@@ -157,6 +163,55 @@ def check_s8_study(example: dict, entry: dict) -> None:
         raise ValueError("Recheck the S8 partner and reported H21 interaction")
 
 
+def check_l25_study(example: dict, entry: dict) -> None:
+    """Bind each digest to one strand, separate from the paper's base-pair count."""
+    checker = verify_l25_example
+    protein, ref = example["assayed_protein"], example["protein_reference"]
+    checker.check_features(entry, entry["sequence"]["value"])
+    conflict = {"reference_span": [86, 94], "other_sequence": "AAA16413", "evidence": "ECO:0000305"}
+    if (entry["organism"]["taxonId"] != 83333 or ref.get("taxon") != "NCBITaxon:83333"
+            or ref.get("chain_id") != "PRO_0000181478" or ref["length"] != 94
+            or encoded(ref.get("reported_conflict")) != encoded(conflict)
+            or protein.get("source_taxon") != "NCBITaxon:562"
+            or protein.get("expression_host") != "NCBITaxon:562"
+            or protein["matched_residues"] != 94 or protein.get("entity") != "3"
+            or any(encoded(protein.get(key)) != encoded([1, 94])
+                   for key in ("label_span", "author_span", "reference_span"))
+            or protein["segment_sha256"] != ref["sequence_sha256"]
+            or ref["sequence_sha256"] != checker.digest(entry["sequence"]["value"])):
+        raise ValueError("Recheck L25 match, sources and separate reference conflict")
+    expected = {
+        "taxon": None, "transcript": None, "synthetic": True,
+        "strands": [
+            {"entity": key, "label_chain": label, "author_chain": author, "label_span": [1, 19],
+             "author_span": [start, start + 18], "sequence_sha256": checker.RNA_SHA256[key]}
+            for key, label, author, start in [("1", "A", "M", 91), ("2", "B", "N", 68)]
+        ],
+        "reported_duplex": {"motif": "loop E", "base_pairs": 18, "unpaired_3prime_per_strand": 1,
+                            "scope": "crystal", "abstract": "PMID:10696113", "results": "PMC15747"},
+    }
+    if encoded(example["rna"]) != encoded(expected) or example["source_sha256"] != {
+        **checker.DIGESTS, checker.HEADER: checker.HEADER_SHA256,
+    }:
+        raise ValueError("Recheck L25 strand identities, duplex evidence and sources")
+    copies = example.get("assemblies", [])
+    if len(copies) != 1 or copies[0].get("assembly") != "1":
+        raise ValueError("Expected one L25 assembly")
+    strands = copies[0].get("rna_strands", [])
+    if len(strands) != 2:
+        raise ValueError("Expected two L25 RNA strands")
+    chains = [*strands, copies[0]["protein"]]
+    for chain, label, author, end in zip(chains, "ABC", "MNP", [19, 19, 94], strict=True):
+        # The absent atom exception table must remain explicitly unknown (#431).
+        expected_chain = {
+            "label_chain": label, "author_chain": author,
+            "with_coordinates": [[1, end]], "any_positive_occupancy": [[1, end]],
+            "missing": [], "mixed_occupancy": [], "zero_only": [], "with_unobserved_atoms": None,
+        }
+        if encoded(chain) != encoded(expected_chain):
+            raise ValueError("Recheck L25 assembly identity and coverage")
+
+
 def check_features(folder: Path, example: dict) -> None:
     """Recheck UniProtKB annotations for the aligned span against the pinned source."""
     accession = example["protein_reference"]["accession"]
@@ -186,6 +241,9 @@ def check_features(folder: Path, example: dict) -> None:
             observed.append((feature["description"], left, right))
     if sorted(observed) != sorted(DOMAINS[accession]):
         raise ValueError("Reassess domains overlapping the aligned protein segment")
+    if accession == "UniProtKB:P68919":
+        check_l25_study(example, entry)
+        return
     if accession == "UniProtKB:P54041":
         check_s8_study(example, entry)
         return
@@ -217,7 +275,7 @@ def width(span: list[int]) -> int:
     return span[1] - span[0] + 1
 
 
-def identity(example: dict) -> tuple[str, str, str, str]:
+def identity(example: dict, *, duplex: bool = False) -> tuple[str, str, str, str]:
     """Check the common fields without imposing one deposit's chain layout on the others."""
     study, ref = example["study"], example["protein_reference"]
     rna, protein = example["rna"], example["assayed_protein"]
@@ -227,7 +285,12 @@ def identity(example: dict) -> tuple[str, str, str, str]:
         raise ValueError("Check study, reference versions and coordinate convention")
     if rna["taxon"] is not None or rna["transcript"] is not None or protein["assayed_isoform"] is not None:
         raise ValueError("Reassess previously unresolved RNA or protein qualifiers")
-    width(rna["label_span"])
+    strands = rna.get("strands") if duplex else [rna]
+    if (not isinstance(strands, list) or len(strands) != (2 if duplex else 1)
+            or (not duplex and "strands" in rna)):
+        raise ValueError("Recheck the number of RNA strands")
+    for strand in strands:
+        width(strand["label_span"])
     length = width(protein["reference_span"])
     changes = protein.get("differences", [])
     if (width(protein["label_span"]) != length or protein["reference_span"][1] > ref["length"]
@@ -235,7 +298,7 @@ def identity(example: dict) -> tuple[str, str, str, str]:
             or protein["matched_residues"] + len(changes) != length):
         raise ValueError("Check aligned span and identity count")
     sources = example["source_sha256"]
-    digests = (rna["sequence_sha256"], protein["segment_sha256"], ref["sequence_sha256"])
+    digests = [protein["segment_sha256"], ref["sequence_sha256"], *(s["sequence_sha256"] for s in strands)]
     if len(sources) < 3 or any(not re.fullmatch("[0-9a-f]{64}", d) for d in (*digests, *sources.values())):
         raise ValueError("Check sequence and source digests")
     return study["pmid"], study["doi"].casefold(), study["pdb"], ref["accession"]
@@ -288,7 +351,7 @@ def run(directory: Path) -> int:
         if name == "partner226" and result["negative_control"]["pair_supported"] is not False:
             raise ValueError("RNAcompete preference cannot support a specific RNA partner")
         examples[name] = result["example"]
-        observed[name] = identity(examples[name])
+        observed[name] = identity(examples[name], duplex=name == "partner429")
         accessions.setdefault(observed[name][3], set()).add(name)
     # A paper, a sibling deposit or an assembly cannot add a second observation.
     if any(len({key[i] for key in observed.values()}) != len(observed) for i in range(3)):
