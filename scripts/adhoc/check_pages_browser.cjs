@@ -132,6 +132,17 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     await page.locator("header nav a").first().press("Enter");
     await rows.first().waitFor();
   }
+  if (javaScriptEnabled && width < 1000) {
+    await page.goto(base + "404.html");
+    const home = page.locator(".md-nav--primary a.md-nav__link").getByText("Home", {exact: true});
+    for (let i = 0; i < 12 && !await home.evaluate(el => el.closest("a") === document.activeElement); i++) {
+      await page.keyboard.press("Tab");
+    }
+    assert(await home.evaluate(el => el.closest("a") === document.activeElement));
+    await page.waitForFunction(() => document.activeElement.getBoundingClientRect().left >= 0);
+    await page.keyboard.press("Enter");
+    await rows.first().waitFor();
+  }
   assert.deepEqual(errors, []);
   console.log(width, colorScheme, javaScriptEnabled ? "JS" : "no JS", records.length, "records verified");
   await page.close();
