@@ -110,7 +110,8 @@ def label(key: str) -> str:
 
 
 def help_text(key: str) -> str | None:
-    return schema_info()[0].get(key, (None, None))[1]
+    description = schema_info()[0].get(key, (None, None))[1]
+    return description.replace(" (mech_shared).", ".") if description else description
 
 
 # ---------------------------------------------------------------- values

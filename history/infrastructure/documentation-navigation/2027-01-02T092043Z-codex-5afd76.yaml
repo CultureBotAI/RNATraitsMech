@@ -1,0 +1,20 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: documentation-navigation
+  path: src/rnatraitsmech/docs.py
+session:
+  id: 2027-01-02T092043Z-codex-5afd76
+  timestamp: '2027-01-02T09:20:43Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+events:
+- type: EDIT
+  outcome: changed
+  summary: Keep keyboard focus visible and link DateOrDatetime to its upstream reference.
+  details: Verified the mobile Guide link on the schema index and structure page, removed the hidden Back
+    to top button from the Tab order and retained the copyable type identifier. Checked all 165 pages
+    at 390 and 1280 pixels.

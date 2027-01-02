@@ -36,6 +36,12 @@ theme:
     - navigation.top
     - search.suggest
 
+extra_css:
+  - assets/navigation.css
+
+extra_javascript:
+  - assets/diagram.js
+
 plugins:
   - search
 

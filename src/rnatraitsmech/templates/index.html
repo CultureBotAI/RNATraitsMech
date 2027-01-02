@@ -42,7 +42,7 @@
     </svg>RNATraitsMech
   </a>
   {% if public %}<a href="{{ root }}guide/">Guide</a><a href="{{ root }}elements/">Schema</a>{% endif %}
-  <a href="https://culturebotai.github.io/mechs/">X-Mech</a>
+  <a href="https://culturebotai.github.io/mechs/">All Mech projects</a>
   <a href="{{ repo_url }}">GitHub ↗</a>
   {% if has_query %}<a href="query.html">Query</a>{% endif %}
 </nav>
@@ -81,7 +81,7 @@
 </div>
 <form id="filters" hidden role="search" aria-label="Search RNA traits">
   <div class="tools">
-    <label class="search">Find a trait<input type="search" id="filter" placeholder="Name, description, ID or PMID" autocomplete="off"></label>
+    <label class="search">Find a trait<input type="search" id="filter" placeholder="Name, description, ID or PMID"></label>
     <label>Trait axis<select id="axis"><option value="">All axes</option>
     {% for axis in axes %}<option value="{{ axis }}">{{ axis|cell|capitalize }}</option>{% endfor %}</select></label>
     <label>Sort by<select id="order"><option value="name">Name (A–Z)</option><option value="axis">Trait axis</option><option value="category">Category</option><option value="status">Status</option></select></label>
@@ -108,7 +108,7 @@
 {% endfor %}
 </div>
 <p id="none" hidden>No traits match these filters. Try a different term or reset the filters.</p>
-<p class="note">{{ site.footer }} {% if public %}<a href="{{ root }}corpus/">See corpus statistics</a>{% endif %}</p>
+<p class="note">{{ site.footer }} {% if public %}<a href="{{ root }}corpus/">Record counts and review status</a>{% endif %}</p>
 </main>
 <footer>{% if public %}<a href="{{ root }}CURATION/">Curation</a><a href="{{ root }}downloads/">Export formats</a><a href="{{ root }}ROADMAP/">Roadmap</a>{% endif %}
 <a href="{{ repo_url }}/issues">Report an issue</a></footer>

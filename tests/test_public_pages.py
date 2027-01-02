@@ -42,6 +42,15 @@ def test_only_home_claims_the_public_root():
             assert metadata.get("url") != url, path
 
 
+def test_public_navigation_and_help_use_reader_labels():
+    pages = render.build(public=True)
+    for path, page in pages.items():
+        if path.suffix == ".html":
+            assert '<a href="https://culturebotai.github.io/mechs/">All Mech projects</a>' in page
+    assert "Record counts and review status" in pages[PAGES_DIR / "home.html"]
+    assert render.help_text("datasets") == "Public datasets relevant to this record."
+
+
 def test_public_citations_keep_credit_without_source_text_or_review_notes(monkeypatch):
     item = {"reference": "PMID:123", "reference_title": "A credited study",
             "snippet": "VERBATIM SOURCE", "explanation": "The curator explains the scope.",
@@ -129,3 +138,46 @@ def test_unexpected_public_files_or_excerpts_block_upload(tmp_path, file):
     dest.write_text("<blockquote>PRIVATE QUOTATION</blockquote>", encoding="utf-8")
     with pytest.raises(ValueError, match="Pages"):
         docs.check_public_files(tmp_path)
+
+
+@pytest.fixture
+def generated_docs(tmp_path, monkeypatch):
+    monkeypatch.setattr(docs, "DOCS", tmp_path)
+    monkeypatch.setattr(docs, "BUILD_DIR", tmp_path / "build")
+    docs.generate()
+    return tmp_path
+
+
+def test_schema_identifiers_are_readable_without_dead_links(generated_docs):
+    elements = generated_docs / "elements"
+    uri = "https://w3id.org/CultureBotAI/rnatraitsmech"
+    assert f"URI: `{uri}`" in (elements / "index.md").read_text()
+    date = (elements / "types/DateOrDatetime.md").read_text()
+    assert date.count("`https://w3id.org/linkml/DateOrDatetime`") == 2
+    reference = "https://linkml.io/linkml-model/latest/docs/DateOrDatetime/"
+    assert date.count(f"[linkml:DateOrDatetime]({reference})") == 2
+    assert f"URI: `{uri}`" in (elements / "schemas/rnatraitsmech.md").read_text()
+    page = (elements / "classes/RNATraitRecord.md").read_text()
+    assert f"`{uri}/class/RNATraitRecord`" in page
+    assert f"from schema: `{uri}`" in page
+    assert f"from_schema: {uri}" in page  # The YAML example stays verbatim.
+    assert "](http://schema.org/name)" in (elements / "slots/name.md").read_text()
+
+
+def test_large_diagrams_scroll_at_readable_scale(generated_docs):
+    structure = (generated_docs / "structure.md").read_text()
+    record = (generated_docs / "elements/classes/RNATraitRecord.md").read_text()
+    for page in (structure, record):
+        assert 'role="region" tabindex="0" aria-label="Schema diagram"' in page
+        assert '<input type="checkbox"> Full size' in page
+        assert "overflow: auto" in page
+        assert "useMaxWidth: false" in page
+    assert "[class list](elements/index.md#classes)" in structure
+    assert 'click CurationEvent href "../../classes/CurationEvent/"' in record
+
+
+def test_schema_type_headings_do_not_print_search_settings(generated_docs):
+    types = generated_docs / "elements/types"
+    assert (types / "DateOrDatetime.md").is_file()
+    for page in types.glob("*.md"):
+        assert "\n---\n\n# Type: " in page.read_text(), page.name

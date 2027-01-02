@@ -22,11 +22,15 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
   await page.route("**/*", route => {
     const url = route.request().url();
     if (!url.startsWith(base)) {
-      // Stub MkDocs' optional repository badges and web fonts offline.
+      // Stub MkDocs' optional repository badges, diagrams and web fonts offline.
       const repo = "https://api.github.com/repos/CultureBotAI/RNATraitsMech";
       if (url === repo) return route.fulfill({ json: {stargazers_count: 0, forks_count: 0} });
       if (url === repo + "/releases/latest") return route.fulfill({ json: {} });
       if (url.startsWith("https://fonts.googleapis.com/")) return route.fulfill({ contentType: "text/css", body: "" });
+      if (url === "https://unpkg.com/mermaid@11/dist/mermaid.min.js") {
+        return route.fulfill({ contentType: "application/javascript",
+          body: "window.mermaid = {initialize() {}, render: () => ({svg: ''})};" });
+      }
       errors.push(url);
       return route.abort();
     }
@@ -92,6 +96,15 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     assert.equal(await visible.count(), 0);
     await page.locator("#axis").selectOption("SEQUENCE_STRUCTURE");
     assert(await visible.locator('a[href$="/uncg_tetraloop.html"]').isVisible());
+    await filter.fill("uncg");
+    await visible.locator("h2 a").press("Enter");
+    await page.locator("header .id").waitFor();
+    await page.goBack();
+    assert.equal(await filter.inputValue(), "uncg");
+    assert.equal(await page.locator("#axis").inputValue(), "SEQUENCE_STRUCTURE");
+    assert.equal(await page.locator('[data-content-filter="datasets"]').inputValue(), "present");
+    assert.equal(await visible.count(), 1);
+    assert.match(await visible.locator("h2").innerText(), /UNCG tetraloop/);
     await fits();
     await page.locator('button[type="reset"]').click();
     await page.waitForFunction(n => document.querySelectorAll("article:not([hidden])").length === n,
@@ -123,6 +136,27 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
     await page.locator("header nav a").first().press("Enter");
     await rows.first().waitFor();
   }
+  if (javaScriptEnabled) {
+    for (const [route, name, destination] of [
+      ["404.html", "Home", ""], ["elements/", "Guide", "guide/"], ["structure/", "Guide", "guide/"],
+    ]) {
+      await page.goto(base + route);
+      assert(!await page.locator(".md-top[hidden]").isVisible(), "Hidden Back to top can take focus");
+      const link = page.locator(".md-nav--primary").getByRole("link", { name, exact: true });
+      for (let i = 0; i < 20 && !await link.evaluate(a => a === document.activeElement); i++) {
+        await page.keyboard.press("Tab");
+      }
+      assert(await link.evaluate(a => a === document.activeElement), route + " focus on " + name);
+      await page.waitForFunction(() => {
+        const a = document.activeElement;
+        const {x, y, width, height} = a.getBoundingClientRect();
+        return a.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      });
+      await page.keyboard.press("Enter");
+      await page.waitForURL(base + destination);
+      if (!destination) await rows.first().waitFor();
+    }
+  }
   assert.deepEqual(errors, []);
   console.log(width, colorScheme, javaScriptEnabled ? "JS" : "no JS", records.length, "records verified");
   await page.close();
@@ -131,6 +165,7 @@ async function check(browser, width, colorScheme, javaScriptEnabled) {
 (async () => {
   const browser = await chromium.launch({channel: "chrome"});
   try {
+    await check(browser, 390, "light", true);
     await check(browser, 320, "light", true);
     await check(browser, 1280, "light", true);
     await check(browser, 768, "dark", true);
