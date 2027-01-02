@@ -36,6 +36,8 @@ def coverage(cif: dict) -> dict:
     assembly(cif)
     sequences = {k: "".join(seq.split()) for k, seq in rows(cif, "entity_poly", "entity_id "
                                                             "pdbx_seq_one_letter_code")}
+    # Discrepancies point to align_id. The identity with ref_id is specific to this revision.
+    expect(cif, "struct_ref_seq", "align_id ref_id", [(i, i) for i in "1234"])
     names, tags, chains = {}, [], {}
     for p in CANDIDATES["6DNH"][1]:
         sequence = sequences[p.entity]
@@ -54,13 +56,15 @@ def coverage(cif: dict) -> dict:
     expect(cif, "entity_poly_seq", "entity_id num mon_id", [
         (entity, str(i), mon) for entity, values in names.items() for i, mon in values.items()
     ])
+    if any(key.startswith("_pdbx_unobs_or_zero_occ_atoms.") for key in cif):
+        raise ValueError("Reassess the 6DNH atom exception table")
     present = {label: set() for label in chains}
     zinc = []
     sites = rows(cif, "atom_site", "pdbx_PDB_model_num group_PDB label_entity_id label_asym_id "
                  "auth_asym_id label_seq_id auth_seq_id pdbx_PDB_ins_code label_comp_id auth_comp_id "
                  "label_alt_id occupancy Cartn_x Cartn_y Cartn_z")
     for model, group, entity, label, author, pos, number, ins, mon, comp, alt, occ, *xyz in sites:
-        if (model != "1" or alt != "." or not 0 < float(occ) <= 1 or mon != comp
+        if (model != "1" or alt != "." or float(occ) != 1.0 or mon != comp
                 or not all(math.isfinite(float(v)) for v in xyz)):
             raise ValueError("Recheck EM model, components, occupancy and coordinates")
         if entity == "5":
@@ -88,6 +92,7 @@ def coverage(cif: dict) -> dict:
         for i in absent:
             mon = names[entity][i]
             missing.append(("1", "Y", "1", author, mon, str(i + offset), "?", label, mon, str(i)))
-        result[label] = {"author": author, "modeled": ranges(present[label]), "missing": ranges(absent)}
+        result[label] = {"author": author, "modeled": ranges(present[label]),
+                         "missing": ranges(absent), "with_unobserved_atoms": None}
     expect(cif, "pdbx_unobs_or_zero_occ_residues", EXCEPTION_FIELDS, missing)
     return result

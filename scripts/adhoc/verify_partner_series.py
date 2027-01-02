@@ -369,7 +369,7 @@ def check_pum1_studies(first: dict, second: dict) -> None:
 
 
 # Freeze the reviewed multi-protein result independently of its source pins.
-AAUAAA_SHA256 = "2948b83cfba5e2a81c11a9d0c1c48178401344999bd3e36dd107757a0742807d"
+AAUAAA_SHA256 = "2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58"
 
 
 def check_complex(folder: Path, observed: dict) -> None:
@@ -383,7 +383,7 @@ def check_complex(folder: Path, observed: dict) -> None:
         raise ValueError("Saved assessment differs from fresh replay for partner434")
     example = result["example"]
     study = example["study"]
-    identity = study["pmid"], study["doi"], study["pdb"]
+    identity = study["pmid"], study["doi"].casefold(), study["pdb"]
     if any(identity[i] == key[i] for key in observed.values() for i in range(3)):
         raise ValueError("Repeated study or structure")
     partners = example["partners"]
@@ -391,10 +391,16 @@ def check_complex(folder: Path, observed: dict) -> None:
     if (accessions != ["UniProtKB:Q10570", "UniProtKB:Q9C0J8", "UniProtKB:O95639"]
             or set(accessions).intersection(key[3] for key in observed.values())):
         raise ValueError("Recheck 6DNH partner identities")
+    rna = example["rna"]
+    if (rna["synthetic"] is not True or rna["taxon"] is not None or rna["transcript"] is not None
+            or any(p["assayed_isoform"] is not None for p in partners)):
+        raise ValueError("Reassess previously unresolved RNA or protein qualifiers")
     for partner in partners:
         ref = partner["protein_reference"]
         name = ref["accession"].removeprefix("UniProtKB:") + ".json"
-        data = snapshots(folder, {name: verify_aauaaa_example.DIGESTS[name]})
+        if name not in example["source_sha256"]:
+            raise ValueError("Missing 6DNH parent source digest")
+        data = snapshots(folder, {name: example["source_sha256"][name]})
         entry = json.loads(data[name], object_pairs_hook=unique_keys)
         check_reference(entry, ref)
     if hashlib.sha256(payload).hexdigest() != AAUAAA_SHA256:

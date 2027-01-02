@@ -18,7 +18,11 @@ use one-based inclusive label numbering.
 
 - The deposited RNA has 17 positions. The exact motif occupies 8–13.
   The model has coordinates at 8–14. The archive lists 1–7 and 15–17
-  as missing.
+  as missing. Labels 1–17 correspond to author positions −6 through 10.
+  The motif uses author positions 1–6 and the following base is 7.
+- The synthetic source row for entity 4 covers all 17 positions and
+  lists NCBITaxon:10633. Preserve that deposited annotation separately.
+  The native taxon and transcript remain unknown.
 - [Results and Figure 4A](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/)
   describe the ordered motif and weak density for the following nucleotide.
   The checker verifies this attribution separately from coordinate coverage.
@@ -42,11 +46,19 @@ positions include any tag residues with coordinates.
 | WDR33 · [Q9C0J8](https://www.uniprot.org/uniprotkb/Q9C0J8/entry) | 198 / 2 | B 16–587 | 1–572 of 1336 | 57–432 |
 | CPSF30 · [O95639](https://www.uniprot.org/uniprotkb/O95639/entry) | 204 / 1 | C 2–245 | 1–244 of 244 on O95639-2 | 1–117 |
 
+The reader verifies each gene and its reviewed names before linking the
+paper's roles to CPSF1 (CPSF160), WDR33 and CPSF4 (CPSF30). It takes
+the chain and aligned interval from the checked archive layout.
+
 The [coverage check](../scripts/adhoc/aauaaa_coverage.py) reconciles
 expression tags at B 1–15 and C 1 with the archive discrepancy table.
+The reader links each discrepancy to its alignment ID and reference.
 It checks every modeled and missing polymer position, including the
 unresolved C terminus of each recognizer. Coordinates for C 1 belong
-to the tag.
+to the tag. All 13,442 atom rows have occupancy 1.00. The archive
+has no atom exception table, so `with_unobserved_atoms` is null.
+Modeled means at least one atom has coordinates. This does not
+establish that every expected atom is present.
 
 The parent O95639 cross-reference gives C 1–269. The deposit identifies
 O95639-2. Its [FASTA](https://rest.uniprot.org/uniprotkb/O95639-2.fasta)
@@ -95,8 +107,10 @@ just verify-aauaaa-example --apply
 just verify-partner-series
 ```
 
-The preview prints a receipt. M5 saved one 8,565-byte assessment with
-SHA-256 `2948b83cfba5e2a81c11a9d0c1c48178401344999bd3e36dd107757a0742807d`.
+The preview prints a receipt. Preserve any format 1 pilot separately before
+saving format 2. The reader refuses to replace a conflicting assessment.
+M5 preserved the original 8,565-byte pilot and saved a 9,061-byte result with
+SHA-256 `2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58`.
 A repeat left the file unchanged. The series rechecked eleven studies
 without changing any saved checksum or inode. Keep all inputs and
 assessments out of Git, Pages and exports under [the source review](SOURCE_RIGHTS.md).

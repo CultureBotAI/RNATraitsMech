@@ -265,12 +265,12 @@ def workspace(tmp_path, monkeypatch):
             path.write_bytes(series.encoded(result))
             path.chmod(0o600)
     stage()
+    prepare_complex(root, monkeypatch)
     return root, results, calls, stage
 
 
-def test_single_receipt_and_no_writes(workspace, capsys, monkeypatch):
+def test_single_receipt_and_no_writes(workspace, capsys):
     root, results, calls, _ = workspace
-    prepare_complex(root, monkeypatch)
 
     def snapshot():
         return {p: (p.read_bytes(), p.stat().st_ino, p.stat().st_mtime_ns)

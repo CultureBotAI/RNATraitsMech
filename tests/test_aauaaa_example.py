@@ -23,6 +23,11 @@ def deposit(pdb):
         "Structure model", 1, *revision)
     if pdb == "8E3I":
         return cif
+    for number, method in enumerate(("man", "man", "man", "syn", "syn"), 1):
+        add("entity", "id type src_method", number, "non-polymer" if number == 5 else "polymer", method)
+    add("pdbx_entity_src_syn", "entity_id pdbx_beg_seq_num pdbx_end_seq_num ncbi_taxonomy_id",
+        4, 1, 17, 10633)
+    cif["_struct_ref_seq.align_id"] = list("1234")
     add("exptl", "method", "ELECTRON MICROSCOPY")
     add("em_3d_reconstruction", "resolution", "3.4")
     add("citation", "pdbx_database_id_DOI title", example.DOI, example.TITLE)
@@ -81,7 +86,17 @@ def entry(identifier):
         features.append({"featureId": "VSP_008601", "type": "Alternative sequence", "location": {
             "start": {"modifier": "EXACT", "value": 191}, "end": {"modifier": "EXACT", "value": 215},
         }})
-    return {"primaryAccession": identifier, "entryType": "UniProtKB reviewed (Swiss-Prot)",
+    gene, name, alternative = {
+        "Q10570": ("CPSF1", "Cleavage and polyadenylation specificity factor subunit 1",
+                   "Cleavage and polyadenylation specificity factor 160 kDa subunit"),
+        "Q9C0J8": ("WDR33", "pre-mRNA 3' end processing protein WDR33", "WD repeat-containing protein 33"),
+        "O95639": ("CPSF4", "Cleavage and polyadenylation specificity factor subunit 4",
+                   "Cleavage and polyadenylation specificity factor 30 kDa subunit"),
+    }[identifier]
+    return {"uniProtkbId": gene + "_HUMAN", "genes": [{"geneName": {"value": gene}}],
+            "proteinDescription": {"recommendedName": {"fullName": {"value": name}},
+                                   "alternativeNames": [{"fullName": {"value": alternative}}]},
+            "primaryAccession": identifier, "entryType": "UniProtKB reviewed (Swiss-Prot)",
             "organism": {"taxonId": 9606}, "entryAudit": {"entryVersion": version, "sequenceVersion": sv},
             "sequence": {"length": len(sequence), "value": sequence}, "features": features,
             "comments": [{"commentType": "ALTERNATIVE PRODUCTS", "isoforms": products}] if products else [],
@@ -115,7 +130,7 @@ def prepare(root, monkeypatch):
         example.DIGESTS[name] = hashlib.sha256(data).hexdigest()
         if name in {"Q10570.json", "Q9C0J8.json", "O95639.json", example.ISOFORM}:
             line = f"x-uniprot-release: {version}\r\n".encode()
-            header = b"HTTP/2 200\r\n" + line
+            header = b"HTTP/2 200\r\netag: " + name.encode() + b"\r\n" + line
             path = folder / (name + ".headers")
             path.write_bytes(header)
             path.chmod(0o600)
@@ -161,14 +176,20 @@ def test_coverage_roles_and_private_replay(study):
     result = example.run(folder)
     saved = folder / "assessment.json"
     assert not saved.exists()
+    assert result["format_version"] == 2
     data = result["example"]
+    assert data["rna"]["synthetic"] is True and data["rna"]["taxon"] is None
+    assert data["rna"]["deposited_source"] == {"entity": "4", "label_span": [1, 17],
+                                               "taxon": "NCBITaxon:10633"}
     assert data["rna"]["label_span"] == [1, 17] and data["rna"]["transcript"] is None
+    assert data["rna"]["author_span"] == [-6, 10]
     assert data["rna"]["motif_span"] == [8, 13]
     assert data["rna"]["reported_density"]["weak"] == [14, 14]
     assert data["assembly"]["polymers"]["D"] == {
-        "author": "E", "modeled": [[8, 14]], "missing": [[1, 7], [15, 17]],
+        "author": "E", "with_unobserved_atoms": None, "modeled": [[8, 14]], "missing": [[1, 7], [15, 17]],
     }
     a, b, c = data["partners"]
+    assert [p["gene"] for p in (a, b, c)] == ["CPSF1", "WDR33", "CPSF4"]
     assert a["role"] == "scaffold" and b["role"] == c["role"] == "direct recognition"
     assert b["alignment"]["label_span"] == [16, 587] and b["alignment"]["reference_span"] == [1, 572]
     assert c["alignment"]["reference_isoform"] == "O95639-2" and c["assayed_isoform"] is None
@@ -184,10 +205,14 @@ def test_coverage_roles_and_private_replay(study):
 
 
 @pytest.mark.parametrize(("column", "index", "wrong"), [
+    ("entity.src_method", 3, "man"), ("pdbx_entity_src_syn.entity_id", 0, "1"),
+    ("pdbx_entity_src_syn.pdbx_end_seq_num", 0, "16"),
+    ("pdbx_entity_src_syn.ncbi_taxonomy_id", 0, "9606"),
     ("exptl.method", 0, "X-RAY DIFFRACTION"), ("em_3d_reconstruction.resolution", 0, "3.5"),
     ("pdbx_struct_assembly_gen.asym_id_list", 0, "A,B,C,D"), ("pdbx_struct_oper_list.id", 0, "2"),
     ("atom_site.label_asym_id", -1, "F"), ("atom_site.pdbx_PDB_model_num", 0, "2"),
     ("atom_site.Cartn_z", 0, "nan"), ("atom_site.occupancy", 0, "0"),
+    ("atom_site.occupancy", 0, "0.5"), ("struct_ref_seq.seq_align_beg", 1, "15"),
     ("atom_site.auth_seq_id", -4, "9"), ("atom_site.label_comp_id", 0, "ARG"),
     ("struct_ref_seq_dif.details", 0, "substitution"), ("struct_ref_seq_dif.seq_num", 0, "16"),
     ("struct_ref.pdbx_db_isoform", 2, "?"), ("pdbx_audit_revision_history.minor_revision", 0, "3"),
@@ -199,6 +224,28 @@ def test_archive_disagreement(study, column, index, wrong):
     with pytest.raises(ValueError):
         example.run(folder, apply=True)
     assert not (folder / "assessment.json").exists()
+
+
+def test_swapped_alignment_ids(study):
+    folder, models, _ = study
+    models[b"primary"]["_struct_ref_seq.align_id"][1:3] = ["3", "2"]
+    with pytest.raises(ValueError, match="struct_ref_seq"):
+        example.run(folder)
+
+
+@pytest.mark.parametrize("column", ["_struct_ref_seq.align_id", "_pdbx_entity_src_syn.entity_id"])
+def test_missing_alignment_or_source(study, column):
+    folder, models, _ = study
+    del models[b"primary"][column]
+    with pytest.raises(KeyError, match=column):
+        example.run(folder)
+
+
+def test_new_atom_exception_requires_review(study):
+    folder, models, _ = study
+    models[b"primary"]["_pdbx_unobs_or_zero_occ_atoms.label_seq_id"] = ["14"]
+    with pytest.raises(ValueError, match="atom exception"):
+        example.run(folder)
 
 
 def test_missing_following_nucleotide(study):
@@ -227,6 +274,8 @@ def test_wrong_variant_or_segment(study, key, index, before, after):
     (example.ARTICLE, "essential scaffold", "recognizer"), (example.OTHER, "AUUAAA PAS", "AAUAAA PAS"),
     (example.RESULTS, "4A", "4B"), (example.RESULTS, "synthetic", "new"),
     (example.ISOFORM, "O95639-2", "O95639-1"), (example.ISOFORM, "VV", "LV"),
+    ("O95639.json", "30 kDa", "160 kDa"), ("Q10570.json", "CPSF1_HUMAN", "CPSF4_HUMAN"),
+    ("Q9C0J8.json", '"WDR33"', '"CPSF1"'), ("Q10570.json", "subunit 1", "subunit 4"),
     ("O95639.json", "191", "190"), ("O95639.json", "C=1-269", "C=1-244"),
     ("O95639.json", "VSP_008601", "VSP_008602"), ("Q10570.json", "209", "210"),
     ("Q9C0J8.json", "Displayed", "Described"), ("Q9C0J8.json", "Q9C0J8", "Q10570"),
@@ -240,38 +289,58 @@ def test_repinning_invalid_evidence_does_not_validate_it(study, name, before, af
         example.run(folder)
 
 
-def test_alternative_release_and_swapped_header(study):
+def test_alternative_release(study):
     folder, _, put = study
     name = example.ISOFORM
     put(name, (folder / name).read_text(), version="2026_03")
     with pytest.raises(ValueError, match="release"):
         example.run(folder)
+
+
+def test_swapped_header_same_release(study):
+    folder, _, _ = study
+    name = example.ISOFORM
     (folder / (name + ".headers")).write_bytes((folder / "Q10570.json.headers").read_bytes())
     with pytest.raises(ValueError, match="header"):
         example.run(folder)
 
 
-@pytest.mark.parametrize("fault", ["different", "role", "reference", "isoform", "coverage", "control",
-                                   "overlap", "study", "duplicate", "tag"])
+def test_body_release_binding(study):
+    folder, _, _ = study
+    name = example.ISOFORM
+    body = (folder / name).read_bytes() + b"\n"
+    (folder / name).write_bytes(body)
+    example.DIGESTS[name] = hashlib.sha256(body).hexdigest()
+    with pytest.raises(ValueError, match="release header and response"):
+        example.run(folder)
+
+
+def test_series_uses_the_digest_frozen_in_the_assessment(tmp_path, monkeypatch):
+    folder, result = prepare_complex(tmp_path.resolve(), monkeypatch)
+    name = "Q10570.json"
+    changed = (folder / name).read_bytes() + b"\n"
+    (folder / name).write_bytes(changed)
+    example.DIGESTS[name] = hashlib.sha256(changed).hexdigest()
+    monkeypatch.setattr(example, "run", lambda folder, *, apply: result)
+    with pytest.raises(ValueError, match="SHA-256 of Q10570"):
+        series.check_complex(folder, {})
+
+
+@pytest.mark.parametrize("fault", ["different", "role", "coverage", "control",
+                                   "overlap", "study", "tag"])
 def test_series_rejects_drift_even_if_both_reports_agree(tmp_path, monkeypatch, fault):
     folder, result = prepare_complex(tmp_path.resolve(), monkeypatch)
     example_data = result["example"]
-    a, b, c = example_data["partners"]
+    a, b, _ = example_data["partners"]
     prior = {}
     if fault == "role":
         a["role"] = b["role"]
-    elif fault == "reference":
-        c["protein_reference"]["length"] = 244
-    elif fault == "isoform":
-        c["assayed_isoform"] = "O95639-2"
     elif fault == "coverage":
         example_data["assembly"]["polymers"]["D"]["modeled"] = [[1, 17]]
     elif fault == "control":
         result["control"]["bound"] = False
     elif fault == "tag":
         b["alignment"]["expression_tag"] = [1, 14]
-    elif fault == "duplicate":
-        example_data["partners"][1] = a
     elif fault == "overlap":
         prior["other"] = ("1", "other", "other", "UniProtKB:Q10570")
     elif fault == "study":
@@ -279,5 +348,40 @@ def test_series_rejects_drift_even_if_both_reports_agree(tmp_path, monkeypatch, 
     saved = folder / "assessment.json"
     saved.write_bytes(b"{}" if fault == "different" else series.encoded(result))
     monkeypatch.setattr(example, "run", lambda folder, *, apply: result)
-    with pytest.raises(ValueError):
+    diagnostic = {
+        "different": "Saved assessment differs", "overlap": "partner identities", "study": "Repeated study",
+    }.get(fault, "reviewed 6DNH assessment")
+    with pytest.raises(ValueError, match=diagnostic):
         series.check_complex(folder, prior)
+
+
+@pytest.mark.parametrize(("fault", "diagnostic"), [
+    (0, "full reference metadata"), (1, "full reference metadata"), (2, "full reference metadata"),
+    ("doi", "Repeated study"), ("pmid", "Repeated study"),
+    ("duplicate", "partner identities"), ("native", "unresolved RNA"), ("assayed", "unresolved RNA"),
+])
+def test_series_checks_independent_of_receipt_pin(tmp_path, monkeypatch, fault, diagnostic):
+    folder, result = prepare_complex(tmp_path.resolve(), monkeypatch)
+    data = result["example"]
+    partners = data["partners"]
+    observed = {}
+    if fault == "doi":
+        data["study"]["doi"] = example.DOI.upper()
+        observed["other"] = ("1", example.DOI, "other", "other")
+    elif fault == "pmid":
+        observed["other"] = (example.PMID, "other", "other", "other")
+    elif fault == "duplicate":
+        partners[1] = partners[0]
+    elif fault == "native":
+        data["rna"]["taxon"] = "NCBITaxon:10633"
+    elif fault == "assayed":
+        partners[2]["assayed_isoform"] = "O95639-2"
+    else:
+        partners[fault]["protein_reference"]["length"] = 244
+    # Even an updated digest and agreement of both reports cannot excuse a bad reference.
+    payload = series.encoded(result)
+    (folder / "assessment.json").write_bytes(payload)
+    monkeypatch.setattr(example, "run", lambda folder, *, apply: result)
+    monkeypatch.setattr(series, "AAUAAA_SHA256", hashlib.sha256(payload).hexdigest())
+    with pytest.raises(ValueError, match=diagnostic):
+        series.check_complex(folder, observed)

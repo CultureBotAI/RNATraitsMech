@@ -266,8 +266,10 @@ CPSF160. Seven of 17 RNA positions have coordinates. Six form the motif.
 All three aligned protein segments match their selected references.
 CPSF30 matches the 244-residue O95639-2 reference. The assayed isoform
 remains unknown. 8E3I binds a variant and fails exact motif membership.
-M5 saved one 8,565-byte assessment. A repeat and eleven-study replay
-preserved checksums and inodes. The source imports are local pending
+M5 preserved the 8,565-byte pilot before recording gene identities,
+RNA source, author numbering and atom coverage limits in a 9,061-byte
+format 2 assessment. A repeat and eleven-study replay preserved
+checksums and inodes. The source imports are local pending
 catalog publication. Review 8E3I independently before counting it.
 
 ## Before scaling

@@ -12,10 +12,11 @@ from pathlib import Path
 
 from rnatraitsmech.paths import REPO_ROOT
 from scripts.adhoc.aauaaa_coverage import DOI, PMID, TITLE, coverage
+from scripts.adhoc.partner_crystal import expect
 from scripts.adhoc.partner_sources import primary_abstract, release, snapshots
 from scripts.adhoc.pilot_io import save_once
+from scripts.adhoc.screen_partner_candidates import CANDIDATES, screen
 from scripts.adhoc.screen_partner_candidates import DIGESTS as ARCHIVES
-from scripts.adhoc.screen_partner_candidates import screen
 from scripts.adhoc.verify_atlas_loop import rows
 from scripts.adhoc.verify_catalogue_sources import read_cif
 from scripts.adhoc.verify_partner_example import encoded
@@ -49,13 +50,18 @@ HEADERS = {
               "326c6b0149c636448bf71232bfb2f18229f2b47f8bdbab789161fdcc024a53a9"),
 }
 EXCERPT = "8baf947f68cc6c72eb8c647d0109d26a9e55ed8ee29bb63eb5031e7ff03baa24"
-# Accession, chain, entry version, parent sequence version and length, displayed ID,
-# first aligned polymer position, aligned length and the UniProt structural cross-reference.
-PARTNERS = (
-    ("Q10570", "A", 209, 2, 1443, None, 1, 1443, "A=1-1443"),
-    ("Q9C0J8", "B", 198, 2, 1336, "Q9C0J8-1", 16, 572, "B=1-572"),
-    ("O95639", "C", 204, 1, 269, "O95639-1", 2, 244, "C=1-269"),
-)
+# Match the aliases used in the paper to reviewed names in the parent entries.
+# The versions and lengths refer to the parent, including for O95639.
+PARTNERS = {
+    "Q10570": ("CPSF1", "Cleavage and polyadenylation specificity factor subunit 1",
+               "Cleavage and polyadenylation specificity factor 160 kDa subunit",
+               "scaffold", 209, 2, 1443, None, "A=1-1443"),
+    "Q9C0J8": ("WDR33", "pre-mRNA 3' end processing protein WDR33", "WD repeat-containing protein 33",
+               "direct recognition", 198, 2, 1336, "Q9C0J8-1", "B=1-572"),
+    "O95639": ("CPSF4", "Cleavage and polyadenylation specificity factor subunit 4",
+               "Cleavage and polyadenylation specificity factor 30 kDa subunit",
+               "direct recognition", 204, 1, 269, "O95639-1", "C=1-269"),
+}
 
 
 def digest(text: str) -> str:
@@ -105,8 +111,21 @@ def isoform_sequence(entry: dict, fasta: bytes) -> str:
     return sequence
 
 
-def partner(entry: dict, fasta: bytes, spec: tuple, segments: dict) -> dict:
-    accession, chain, version, sv, length, displayed, first, width, xref = spec
+def partner(entry: dict, fasta: bytes, accession: str, segments: dict) -> dict:
+    gene, name, alias, role, version, sv, length, displayed, xref = PARTNERS[accession]
+    # screen() checks these same polymer, chain and interval rows in the archive.
+    polymer, = [p for p in CANDIDATES["6DNH"][1] if p.accession == accession]
+    chain, first, width = polymer.labels, polymer.first, polymer.last - polymer.first + 1
+    iso = "O95639-2" if accession == "O95639" else None
+    if (polymer.db_first != 1 or polymer.isoform != (iso or "?") or polymer.authors != chain
+            or not xref.startswith(chain + "=")):
+        raise ValueError("Recheck 6DNH reference alignment")
+    description = entry["proteinDescription"]
+    if (entry["uniProtkbId"] != gene + "_HUMAN"
+            or [g["geneName"]["value"] for g in entry["genes"]] != [gene]
+            or description["recommendedName"]["fullName"]["value"] != name
+            or alias not in [a["fullName"]["value"] for a in description["alternativeNames"]]):
+        raise ValueError("Recheck the protein identity for the published recognition role")
     audit, seq = entry["entryAudit"], entry["sequence"]
     parent = seq["value"]
     ids = [iso["isoformIds"] for note in entry["comments"] if note["commentType"] == "ALTERNATIVE PRODUCTS"
@@ -121,13 +140,12 @@ def partner(entry: dict, fasta: bytes, spec: tuple, segments: dict) -> dict:
         ("Chains", xref), ("Method", "EM"), ("Resolution", "3.40 A")
     ]:
         raise ValueError("Recheck the parent entry's 6DNH cross-reference")
-    iso = "O95639-2" if accession == "O95639" else None
     reference = isoform_sequence(entry, fasta) if iso else parent
     segment = segments[(accession, iso or "?", 1, width)]
     if segment != reference[:width] or len(segment) != width:
         raise ValueError(f"Recheck 6DNH chain {chain} against its selected reference")
     return {
-        "chain": chain, "role": "scaffold" if chain == "A" else "direct recognition",
+        "chain": chain, "gene": gene, "role": role,
         "role_source": "PMID:29208711", "assayed_isoform": None,
         "protein_reference": {
             "accession": "UniProtKB:" + accession, "taxon": "NCBITaxon:9606", "release": VERSION,
@@ -154,10 +172,18 @@ def polymers(cif: dict, control: dict) -> tuple[dict, dict]:
     other, _ = screen(control, "8E3I")
     if starts["AAUAAA"] != [8] or other["AUUAAA"] != [2] or other["AAUAAA"]:
         raise ValueError("Recheck the exact motif and bound variant")
+    expect(cif, "entity", "id type src_method", [
+        ("1", "polymer", "man"), ("2", "polymer", "man"), ("3", "polymer", "man"),
+        ("4", "polymer", "syn"), ("5", "non-polymer", "syn"),
+    ])
+    expect(cif, "pdbx_entity_src_syn", "entity_id pdbx_beg_seq_num pdbx_end_seq_num ncbi_taxonomy_id",
+           [("4", "1", "17", "10633")])
     rna, = [seq for entity, seq in rows(cif, "entity_poly", "entity_id pdbx_seq_one_letter_code")
             if entity == "4"]
     return {"label_chain": "D", "author_chain": "E", "label_span": [1, 17],
             "sequence_sha256": digest("".join(rna.split())), "transcript": None,
+            "synthetic": True, "taxon": None, "author_span": [-6, 10],
+            "deposited_source": {"entity": "4", "label_span": [1, 17], "taxon": "NCBITaxon:10633"},
             "motif": "AAUAAA", "motif_span": [8, 13], "exact_match": True,
             "reported_density": {"source": "PMC5816196", "figure": "4A", "ordered": [8, 13],
                                  "weak": [14, 14]}}, segments
@@ -172,12 +198,12 @@ def run(directory: Path, *, apply: bool = False) -> dict:
     cif = read_cif(inputs[PDB])
     rna, segments = polymers(cif, read_cif(inputs[CONTROL]))
     partners = []
-    for spec in PARTNERS:
-        entry = json.loads(inputs[spec[0] + ".json"], object_pairs_hook=unique_keys)
-        partners.append(partner(entry, inputs[ISOFORM], spec, segments))
+    for accession in PARTNERS:
+        entry = json.loads(inputs[accession + ".json"], object_pairs_hook=unique_keys)
+        partners.append(partner(entry, inputs[ISOFORM], accession, segments))
     chains = coverage(cif)
     result = {
-        "format_version": 1,
+        "format_version": 2,
         "example": {
             "study": {"pmid": PMID, "doi": DOI, "pdb": "6DNH", "revision": "1.2",
                       "method": "ELECTRON MICROSCOPY", "resolution_angstrom": 3.4},

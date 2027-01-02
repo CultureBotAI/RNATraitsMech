@@ -116,7 +116,7 @@ procedures in the same checkout. Keep the original files and use
 | `partner421/` | 1 with deposited and canonical RNA digests and modified positions | [1RLG](L7AE_EXAMPLE.md#repeat-privately) |
 | `partner427/` | 1 with modified S8 sites and canonical matches | [1I6U](S8_EXAMPLE.md#repeat-privately) |
 | `partner429/` | 1 with two RNA strands and the reported duplex | [1DFU](L25_EXAMPLE.md#repeat-privately) |
-| `partner434/` | 1 with three proteins and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
+| `partner434/` | 2 with three proteins, synthetic RNA provenance and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
 
 ```bash
 just verify-partner-series
