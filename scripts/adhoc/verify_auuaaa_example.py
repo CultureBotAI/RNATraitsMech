@@ -30,6 +30,8 @@ HEADERS = original.HEADERS.copy()
 DIGESTS = {name: original.DIGESTS[name] for name in (PDB, ARTICLE, *HEADERS)}
 DIGESTS[PAPER] = "7e83f053b740925bf07c8b2fb911694f3274e84cddb584d68d18b64294150ebe"
 PMCID = "PMC9745836"
+# Independent of a file refresh. Review the six cited passages before accepting new text.
+PASSAGES_SHA256 = "db791d9df1728f06bdd2434e6aa3d8b4ebdc4cd2a5ab6820838057e35ea54d3b"
 
 
 def passage(root: ET.Element, path: str, *anchors: str) -> str:
@@ -56,18 +58,23 @@ def evidence(inputs: dict) -> str:
             raise ValueError("Recheck full text identifiers")
     if passage(root, "front/article-meta/title-group/article-title") != VARIANT_TITLE.rstrip("."):
         raise ValueError("Recheck full text title")
-    passage(root, "body//fig[@id='RNA079322GUTF1']/caption",
-            "CPSF160–WDR33–CPSF30–AUUAAA", "Isoform 2 studied here lacks residues 191–215")
-    passage(root, "body//sec[title='Protein expression and purification']/p[1]",
-            "CPSF30 (isoform 2)", "carboxy-terminal", "His tag")
-    passage(root, "body//sec[title='Model building and refinement']/p[1]",
-            "PDB 6DNH", "starting model", "AUUAAA")
+    caption = passage(root, "body//fig[@id='RNA079322GUTF1']/caption",
+                      "CPSF160–WDR33–CPSF30–AUUAAA", "Isoform 2 studied here lacks residues 191–215")
+    methods = passage(root, "body//sec[title='Protein expression and purification']/p[1]",
+                      "CPSF30 (isoform 2)", "carboxy-terminal", "His tag")
+    template = passage(root, "body//sec[title='Model building and refinement']/p[1]",
+                       "PDB 6DNH", "starting model", "AUUAAA")
     results = "body/sec[title='RESULTS']/sec"
     overall = passage(root, results + "[title='Overall structure of human mPSF in complex with AUUAAA']/p[1]",
                       "AUUAAA", "2.53", "Fip1", "not present in the EM density")
     binding = results + "[title='Binding mode of AUUAAA']/p"
-    passage(root, binding + "[1]", "AUUAAA", "5′ phosphate", "(C7)")
-    passage(root, binding + "[2]", "AUUAAA", "ZF2 of CPSF30", "WDR33", "Fig. 2C")
+    density = passage(root, binding + "[1]", "AUUAAA", "well-defined EM density", "Fig. 2A",
+                      "5′ phosphate", "(C7)")
+    contacts = passage(root, binding + "[2]", "AUUAAA", "ZF2 of CPSF30", "WDR33", "Fig. 2C")
+    # Each passage has normalized whitespace, so the newline separator is unambiguous.
+    reviewed = original.digest("\n".join((caption, methods, template, overall, density, contacts)))
+    if reviewed != PASSAGES_SHA256:
+        raise ValueError(f"Recheck the six primary evidence passages (SHA-256 {reviewed})")
     sequences = re.findall(r"\b[ACGU]{11}\b", overall)
     if len(sequences) != 1:
         raise ValueError("Recheck the RNA reported in Results")

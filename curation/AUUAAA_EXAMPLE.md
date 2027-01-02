@@ -82,6 +82,11 @@ block and the release line paired with its body.
    Its SHA-256 is `7e83f053b740925bf07c8b2fb911694f3274e84cddb584d68d18b64294150ebe`.
    M5 registered the verified file locally. Catalog publication remains
    pending. Review any refreshed source before changing the pins.
+   The reader also checks the combined SHA-256 of six passages in order.
+   These are the Figure 1 caption, the methods for the proteins and the
+   model, the overall structure paragraph and both binding paragraphs.
+   It collapses whitespace within each passage and joins them with a
+   newline. Recheck the actual claims if this fingerprint changes.
 3. Run the tests and compare the preview and saved receipts. The final
    command also needs the eleven earlier private assessments and inputs.
 

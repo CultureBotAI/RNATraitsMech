@@ -1,0 +1,30 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: auuaaa-example
+  path: scripts/adhoc/verify_auuaaa_example.py
+session:
+  id: 2027-01-02T060533Z-codex-77610d
+  timestamp: '2027-01-02T06:05:33Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/455
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/456
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/457
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/458
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/459
+  prs:
+  - https://github.com/CultureBotAI/RNATraitsMech/pull/454
+events:
+- type: EDIT
+  outcome: changed
+  summary: Check the 8E3I evidence passages, residue numbering and paired controls
+  details: Neon xhigh and independent review identified five findings. Seven regressions failed on the
+    original code. The two paired controls also caught removal of their guards. Verified the six cited
+    passages separately from the source file. The corrected reader preserves all twelve assessments and
+    leaves the earlier assay for independent review.

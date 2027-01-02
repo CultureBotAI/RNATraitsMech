@@ -457,6 +457,8 @@ def check_variant(folder: Path, observed: dict, earlier: dict) -> None:
     }
     for protein, key in zip(partners, ids, strict=True):
         old = by_id[key]
+        if old["assayed_isoform"] is not None:
+            raise ValueError("Recheck earlier assayed isoform independently of 8E3I")
         if ((protein["chain"], protein["author_chain"], protein["role"], protein["assayed_isoform"])
                 != expected[key] or protein["role_source"] != "PMID:" + study["pmid"]):
             raise ValueError("Recheck variant chains, roles and assayed isoform")

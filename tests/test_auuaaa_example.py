@@ -20,9 +20,11 @@ mPSF</article-title></title-group></article-meta></front><body>
 Isoform 2 studied here lacks residues 191–215</caption></fig>
 <sec><title>RESULTS</title>
 <sec><title>Overall structure of human mPSF in complex with AUUAAA</title>
-<p>Artificial AUUAAA example GAUUAAACGGG, 2.53. Fip1 not present in the EM density.</p></sec>
-<sec><title>Binding mode of AUUAAA</title><p>AUUAAA, 5′ phosphate (C7).</p>
-<p>AUUAAA, ZF2 of CPSF30, WDR33. Fig. 2C</p></sec></sec>
+<p>Artificial AUUAAA example GAUUAAACGGG, 2.53.
+Fip1 in the sample was not present in the EM density.</p></sec>
+<sec><title>Binding mode of AUUAAA</title>
+<p>AUUAAA has well-defined EM density (Fig. 2A) plus the 5′ phosphate (C7).</p>
+<p>AUUAAA contacts ZF2 of CPSF30 and WDR33 (Fig. 2C).</p></sec></sec>
 <sec><title>Protein expression and purification</title>
 <p>CPSF30 (isoform 2), carboxy-terminal His tag</p></sec>
 <sec><title>Model building and refinement</title><p>PDB 6DNH starting model for AUUAAA</p></sec>
@@ -46,6 +48,9 @@ def prepare_variant(root, monkeypatch, *, save=True):
             inputs[name] = sha(data)
     cif = deposit("8E3I")
     monkeypatch.setattr(variant, "DIGESTS", inputs)
+    # Pin the positive fixture separately so a simulated file refresh cannot rewrite its claims.
+    monkeypatch.setattr(variant, "PASSAGES_SHA256",
+                        "3f1e87079e201f2f285222bf445bc05291e6b56f9c85a8c041f0648de0fb8114")
     monkeypatch.setattr(variant, "HEADERS", first.HEADERS.copy())
     monkeypatch.setattr(variant, "read_cif", {b"control": cif}.__getitem__)
     if save:
@@ -74,7 +79,10 @@ def test_separate_variant_preview_save_and_replay(study, monkeypatch):
     rna = data["rna"]
     assert rna["bound"] is True and rna["exact_aauaaa_match"] is False
     assert rna["label_span"] == [1, 11] and rna["author_span"] == [0, 10]
-    assert rna["motif_span"] == [2, 7] and rna["reported_density"]["following_phosphate"] == 8
+    assert rna["motif_span"] == [2, 7]
+    assert rna["reported_density"] == {
+        "source": "PMC9745836", "figure": "2A", "ordered": [2, 7], "following_phosphate": 8,
+    }
     assert rna["synthetic"] is True and rna["taxon"] is None and rna["transcript"] is None
     assert data["assembly"]["polymers"]["C"] == {
         "author": "E", "modeled": [[2, 8]], "missing": [[1, 1], [9, 11]], "with_unobserved_atoms": [[8, 8]],
@@ -124,6 +132,19 @@ def test_archive_drift(study, field, index, changed):
     assert not (folder / "assessment.json").exists()
 
 
+def test_extra_base_with_zero_padded_position_cannot_evade_partial_check(study):
+    folder, cif, _ = study
+    index = cif["_atom_site.label_atom_id"].index("OP1")
+    for key, values in cif.items():
+        if key.startswith("_atom_site."):
+            values.append(values[index])
+    cif["_atom_site.label_seq_id"][-1] = "08"
+    cif["_atom_site.label_atom_id"][-1] = cif["_atom_site.auth_atom_id"][-1] = "N1"
+    with pytest.raises(ValueError, match="numbering|partial nucleotide"):
+        variant.run(folder, apply=True)
+    assert not (folder / "assessment.json").exists()
+
+
 def test_partial_position_cannot_include_a_base(study):
     folder, cif, _ = study
     i = cif["_atom_site.label_atom_id"].index("OP1")
@@ -137,6 +158,9 @@ def test_partial_position_cannot_include_a_base(study):
     ("PMC9745836", "PMC5816196"), ("36130077", "29208711"), ("079322", "079323"),
     ("GAUUAAACGGG", "CAUUAAACGGG"), ("191–215", "191–216"), ("isoform 2", "isoform 1"),
     ("ZF2 of CPSF30", "ZF2 of CPSF160"), ("PDB 6DNH", "PDB 8E3I"), ("C7", "C6"),
+    ("Fig. 2A", "Fig. 2B"), ("well-defined EM density", "unclear EM density"),
+    ("has well-defined", "lacks well-defined"), ("contacts", "does not contact"),
+    ("Fip1 in the sample was", "Fip1 was visible but CPSF30 was"),
     ("not present", "visible"), ("5′ phosphate", "base"), ("RNA079322GUTF1", "other"),
 ])
 def test_repinned_paper_disagrees(study, before, after):
@@ -146,6 +170,14 @@ def test_repinned_paper_disagrees(study, before, after):
     (folder / variant.PAPER).write_bytes(data)
     variant.DIGESTS[variant.PAPER] = sha(data)
     with pytest.raises(ValueError):
+        variant.run(folder)
+
+
+def test_paper_and_deposit_must_agree_outside_the_motif(study):
+    folder, cif, _ = study
+    for field in ("pdbx_seq_one_letter_code", "pdbx_seq_one_letter_code_can"):
+        cif["_entity_poly." + field][2] = "CAUUAAACGGG"
+    with pytest.raises(ValueError, match="paper and deposited RNA differ"):
         variant.run(folder)
 
 
@@ -178,7 +210,8 @@ def test_author_chain_in_uniprot_cannot_be_the_label(study):
     ("control", "bound variant"), ("bound", "bound variant"), ("exact", "bound variant"),
     ("template", "provenance"), ("native", "provenance"), ("source", "source versions"),
     ("missing", "identities"), ("role", "variant chains"), ("chain", "variant chains"),
-    ("isoform", "variant chains"), ("segment", "repeated reference"), ("release", "repeated reference"),
+    ("old_isoform", "earlier assayed isoform"), ("isoform", "variant chains"),
+    ("segment", "repeated reference"), ("release", "repeated reference"),
     ("length", "full reference metadata"), ("coverage", "reviewed 8E3I"),
 ])
 def test_identical_bad_reports(study, monkeypatch, fault, diagnostic):
@@ -197,9 +230,9 @@ def test_identical_bad_reports(study, monkeypatch, fault, diagnostic):
     elif fault == "control":
         earlier["control"]["motif_span"] = [1, 6]
     elif fault == "bound":
-        data["rna"]["bound"] = False
+        earlier["control"]["bound"] = data["rna"]["bound"] = False
     elif fault == "exact":
-        data["rna"]["exact_aauaaa_match"] = True
+        earlier["control"]["exact_aauaaa_match"] = data["rna"]["exact_aauaaa_match"] = True
     elif fault == "template":
         data["study"]["starting_model_pdb"] = "8E3I"
     elif fault == "native":
@@ -212,6 +245,8 @@ def test_identical_bad_reports(study, monkeypatch, fault, diagnostic):
         a["role_source"] = "PMID:29208711"
     elif fault == "chain":
         d["chain"] = "B"
+    elif fault == "old_isoform":
+        earlier["example"]["partners"][2]["assayed_isoform"] = "O95639-2"
     elif fault == "isoform":
         b["assayed_isoform"] = None
     elif fault == "segment":

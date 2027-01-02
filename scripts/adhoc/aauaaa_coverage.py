@@ -107,7 +107,7 @@ def coverage(cif: dict, *, pdb: str = "6DNH") -> dict:
             raise ValueError("Unexpected polymer site")
         expected, strand, offset = chains[label]
         i = int(pos)
-        if (entity != expected or author != strand or number != str(i + offset)
+        if (pos != str(i) or entity != expected or author != strand or number != str(i + offset)
                 or names[entity].get(i) != mon):
             raise ValueError("Recheck polymer chain and numbering")
         present[label].add(i)
