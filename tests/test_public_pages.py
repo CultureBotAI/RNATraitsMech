@@ -131,11 +131,16 @@ def test_unexpected_public_files_or_excerpts_block_upload(tmp_path, file):
         docs.check_public_files(tmp_path)
 
 
-def test_schema_identifiers_are_readable_without_dead_links(tmp_path, monkeypatch):
+@pytest.fixture
+def generated_docs(tmp_path, monkeypatch):
     monkeypatch.setattr(docs, "DOCS", tmp_path)
     monkeypatch.setattr(docs, "BUILD_DIR", tmp_path / "build")
     docs.generate()
-    elements = tmp_path / "elements"
+    return tmp_path
+
+
+def test_schema_identifiers_are_readable_without_dead_links(generated_docs):
+    elements = generated_docs / "elements"
     uri = "https://w3id.org/CultureBotAI/rnatraitsmech"
     assert f"URI: `{uri}`" in (elements / "index.md").read_text()
     date = (elements / "types/DateOrDatetime.md").read_text()
@@ -146,3 +151,15 @@ def test_schema_identifiers_are_readable_without_dead_links(tmp_path, monkeypatc
     assert f"from schema: `{uri}`" in page
     assert f"from_schema: {uri}" in page  # The YAML example stays verbatim.
     assert "](http://schema.org/name)" in (elements / "slots/name.md").read_text()
+
+
+def test_large_diagrams_scroll_at_readable_scale(generated_docs):
+    structure = (generated_docs / "structure.md").read_text()
+    record = (generated_docs / "elements/classes/RNATraitRecord.md").read_text()
+    for page in (structure, record):
+        assert 'role="region" tabindex="0" aria-label="Schema diagram"' in page
+        assert '<input type="checkbox"> Full size' in page
+        assert "overflow: auto" in page
+        assert "useMaxWidth: false" in page
+    assert "[class list](elements/index.md#classes)" in structure
+    assert 'click CurationEvent href "../../classes/CurationEvent/"' in record

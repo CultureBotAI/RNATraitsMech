@@ -80,6 +80,22 @@ def write_site_config() -> Path:
     return SITE_CONFIG
 
 
+def readable_diagrams(markdown: str) -> str:
+    """Let readers pan wide diagrams at the same text size as small ones."""
+    # Mermaid 11 also reads the state settings when sizing class diagrams.
+    return re.sub(
+        r"^```mermaid\n(.*?)^```$",
+        '<label hidden><input type="checkbox"> Full size · Pan with the arrow keys or by touch.</label>\n\n'
+        '<div markdown="1" role="region" tabindex="0" aria-label="Schema diagram" '
+        'class="schema-diagram" style="overflow: auto; max-height: 75vh">\n'
+        '<div markdown="1" style="width: max-content">\n\n'
+        '```mermaid\n---\nconfig:\n  er: {useMaxWidth: false}\n'
+        '  class: {useMaxWidth: false}\n  state: {useMaxWidth: false}\n---\n'
+        r'\1' '```\n\n</div>\n</div>',
+        markdown, flags=re.MULTILINE | re.DOTALL,
+    )
+
+
 def generate() -> None:
     from linkml.generators.docgen import DocGenerator
     from linkml.generators.erdiagramgen import ERDiagramGenerator
@@ -113,14 +129,14 @@ def generate() -> None:
     for page in elements.rglob("*.md"):
         text = term.sub(r"`\1` (`\2`)", page.read_text(encoding="utf-8"))
         text = origin.sub(rf"\1: `{schema_id}`", text)
-        page.write_text(text, encoding="utf-8")
-
+        page.write_text(readable_diagrams(text), encoding="utf-8")
 
     diagram = ERDiagramGenerator(str(SCHEMA_PATH), structural=True).serialize()
     (DOCS / "structure.md").write_text(
         f"# Record structure\n\n"
         f"Everything a `{RECORD_CLASS}` record can contain, from the record down. "
-        f"Each class links to its page under [Schema](elements/index.md).\n\n{diagram}\n",
+        "Open the [class list](elements/index.md#classes) for links to each definition.\n\n"
+        f"{readable_diagrams(diagram)}\n",
         encoding="utf-8",
     )
 
