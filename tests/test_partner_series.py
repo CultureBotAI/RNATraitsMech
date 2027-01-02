@@ -868,13 +868,16 @@ def test_reference_file_even_after_repinning(workspace, change):
         product["isoformSequenceStatus"] = "Described"
     elif change == "other_accession":
         product["isoformIds"] = ["Q14671-1"]
+        # Both copies must agree with the wrong ID to isolate the accession check (#437).
+        results["partner328"]["example"]["protein_reference"]["displayed"] = "Q14671-1"
     else:
         product["isoformIds"] = ["P11940-2"]
     path.write_bytes(json.dumps(data).encode())
     hashes = results["partner328"]["example"]["source_sha256"]
     hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     stage()
-    with pytest.raises(ValueError, match="reference metadata"):
+    reason = "displayed reference metadata" if change == "other_accession" else "reference metadata"
+    with pytest.raises(ValueError, match=reason):
         series.run(root)
 
 
