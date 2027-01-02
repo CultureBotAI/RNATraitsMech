@@ -25,7 +25,7 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 | [1RLG](L7AE_EXAMPLE.md) · [PMID 15130473](https://pubmed.ncbi.nlm.nih.gov/15130473/) | [O29494](https://www.uniprot.org/uniprotkb/O29494/entry), sequence version 1 | 1–119, 119 of 119 identical | Keep three 5BU sites distinct from canonical U. Attribute the bound kink-turn to the primary study. |
 | [1I6U](S8_EXAMPLE.md) · [PMID 11478863](https://pubmed.ncbi.nlm.nih.gov/11478863/) | [P54041](https://www.uniprot.org/uniprotkb/P54041/entry), sequence version 1 | 1–130, 128 direct matches and two MSE sites | Check both modified sites against parent MET. Preserve the 130 canonical matches and the primary report of H21 binding. |
 | [1DFU](L25_EXAMPLE.md) · [PMID 10696113](https://pubmed.ncbi.nlm.nih.gov/10696113/) | [P68919](https://www.uniprot.org/uniprotkb/P68919/entry), sequence version 1 | 1–94, 94 of 94 identical | Verify two distinct 19-residue RNA strands in one assembly. Attribute the 18-base-pair region and unpaired 3′ ends to the paper. Keep the conflict in another protein reference separate. |
-| [6DNH](AAUAAA_EXAMPLE.md) · [PMID 29208711](https://pubmed.ncbi.nlm.nih.gov/29208711/) | Q10570 and Q9C0J8 sequence version 2, O95639 sequence version 1 with separate O95639-2 FASTA | 1–1443, 1–572 and 1–244 respectively, all identical | Preserve two direct recognizers, a scaffold, seven modeled RNA positions and the bound variant control. |
+| [6DNH](AAUAAA_EXAMPLE.md) · [PMID 29208711](https://pubmed.ncbi.nlm.nih.gov/29208711/) | Q10570 and Q9C0J8 sequence version 2, O95639 sequence version 1 with separate O95639-2 FASTA | 1–1443, 1–572 and 1–244 respectively, all identical | Preserve two direct recognizers, a scaffold, seven modeled RNA positions and the bound variant control. Check the paper's own CPSF30 isoform statement. |
 | [8E3I](AUUAAA_EXAMPLE.md) · [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) | Same three as 6DNH, including independent assay evidence for O95639-2 | 1–1443, 1–572 and 1–244 respectively | Keep the model dependency, changed chain labels, bound variant and partial nucleotide after the motif. |
 
 ## Shared checks
@@ -70,8 +70,10 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   cryo-EM pair. Verify their source files, headers, parent sequences,
   selected isoforms and aligned intervals independently of chain labels.
   8E3I used 6DNH as its starting model. Its bound AUUAAA result must
-  agree with the earlier control. Only the variant study contributes
-  assay evidence for O95639-2 in this replay.
+  agree with the earlier control. Each paper independently identifies
+  CPSF30 isoform 2. Check the 6DNH Results and Methods against
+  PMC5816196 and the 8E3I Figure 1A evidence against PMC9745836.
+  Neither assignment can substitute for the other.
 
 ## Which checks transfer to the next study?
 
@@ -124,7 +126,7 @@ procedures in the same checkout. Keep the original files and use
 | `partner421/` | 1 with deposited and canonical RNA digests and modified positions | [1RLG](L7AE_EXAMPLE.md#repeat-privately) |
 | `partner427/` | 1 with modified S8 sites and canonical matches | [1I6U](S8_EXAMPLE.md#repeat-privately) |
 | `partner429/` | 1 with two RNA strands and the reported duplex | [1DFU](L25_EXAMPLE.md#repeat-privately) |
-| `partner434/` | 2 with three proteins, synthetic RNA provenance and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
+| `partner434/` | 3 with three proteins, assayed CPSF30 isoform, synthetic RNA provenance and a bound control | [6DNH](AAUAAA_EXAMPLE.md#repeat-privately) |
 | `partner452/` | 1 with assayed CPSF30 isoform, partial RNA position and starting model | [8E3I](AUUAAA_EXAMPLE.md#repeat-privately) |
 
 ```bash

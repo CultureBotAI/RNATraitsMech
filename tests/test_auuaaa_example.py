@@ -1,4 +1,4 @@
-"""Test the #452 reader and two-study replay with artificial inputs, 2027-01-02 UTC."""
+"""Test the #452 reader and #453 two-study replay with artificial inputs, 2027-01-02 UTC."""
 
 import hashlib
 import json
@@ -93,7 +93,10 @@ def test_separate_variant_preview_save_and_replay(study, monkeypatch):
     assert d["alignment"]["expression_tag"] is None and b["alignment"]["expression_tag"] == [1, 1]
     assert b["gene"] == "CPSF4" and b["assayed_isoform"] == "O95639-2"
     assert b["alignment"]["reference_length"] == 244 and b["protein_reference"]["length"] == 269
-    assert earlier["example"]["partners"][2]["assayed_isoform"] is None
+    old = earlier["example"]["partners"][2]
+    assert old["assayed_isoform"] == b["assayed_isoform"]
+    assert old["isoform_evidence"]["source"] == "PMC5816196"
+    assert b["isoform_evidence"]["source"] == "PMC9745836"
     assert variant.run(folder, apply=True) == result
     payload = series.encoded(result)
     assert path.read_bytes() == payload and path.stat().st_mode & 0o777 == 0o600
@@ -221,6 +224,7 @@ def test_author_chain_in_uniprot_cannot_be_the_label(study):
     ("control", "bound variant"), ("bound", "bound variant"), ("exact", "bound variant"),
     ("template", "provenance"), ("native", "provenance"), ("source", "source versions"),
     ("missing", "identities"), ("role", "variant chains"), ("chain", "variant chains"),
+    ("old_source", "earlier assayed isoform"), ("new_source", "independent 8E3I"),
     ("old_isoform", "earlier assayed isoform"), ("isoform", "variant chains"),
     ("segment", "repeated reference"), ("release", "repeated reference"),
     ("length", "full reference metadata"), ("coverage", "reviewed 8E3I"),
@@ -257,7 +261,11 @@ def test_identical_bad_reports(study, monkeypatch, fault, diagnostic):
     elif fault == "chain":
         d["chain"] = "B"
     elif fault == "old_isoform":
-        earlier["example"]["partners"][2]["assayed_isoform"] = "O95639-2"
+        earlier["example"]["partners"][2]["assayed_isoform"] = None
+    elif fault == "old_source":
+        earlier["example"]["partners"][2]["isoform_evidence"] = b["isoform_evidence"]
+    elif fault == "new_source":
+        b["isoform_evidence"] = earlier["example"]["partners"][2]["isoform_evidence"]
     elif fault == "isoform":
         b["assayed_isoform"] = None
     elif fault == "segment":

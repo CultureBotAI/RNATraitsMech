@@ -5,8 +5,9 @@ direct recognition to human WDR33 and CPSF30. CPSF160 provides the
 scaffold. Count **one study** in the [partner series](PARTNER_SERIES.md),
 with three protein references and one synthetic RNA. This tests the
 [proposed AAUAAA definition](../data/traits/aauaaa_hexamer.yaml).
-Leave the transcript, biological source of the RNA, assayed isoforms,
-cleavage, class review and cross-repository mappings open.
+The authors used CPSF30 isoform 2. Leave the CPSF160 and WDR33 assay
+isoforms, transcript, biological source of the RNA, cleavage, class
+review and cross-repository mappings open.
 
 ## What the model covers
 
@@ -67,8 +68,20 @@ of parent positions 191–215 in annotation VSP_008601. Keep the parent
 and selected sequence lengths and digests separate. The isoform FASTA
 has a pinned release and digest. Do not transfer the parent's numeric
 sequence version to it or infer the experimental isoform from this match.
-[Issue #453](https://github.com/CultureBotAI/RNATraitsMech/issues/453) tracks
-the separate check of the paper's isoform statement.
+
+## Which CPSF30 isoform did the authors use?
+
+[Sun et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) identify
+full-length human CPSF30 in the Results subsection on structure
+determination. The protein subsection of Methods mentions both a full-length
+protein and a fragment. Its separate statement identifies isoform 2 and
+the missing interval 191–215. Read the two passages together to establish
+which protein the authors used for the structure.
+
+This assignment agrees with the independently checked O95639-2 reference
+and chain C alignment. The modeled residues end before the interval that
+distinguishes the isoforms. The [8E3I study](AUUAAA_EXAMPLE.md) supplies
+evidence for its own assay only.
 
 ## Repeat privately
 
@@ -91,8 +104,9 @@ A new response requires review even if only the header changed.
 | [PMID_29208711.xml](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29208711&retmode=xml) | 02:57:37 | 32,522 | — |
 | [PMID_36130077.xml](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36130077&retmode=xml) | 03:00:39 | 21,687 | — |
 | `PMC5816196.density.json` · selected Results clause | 02:57:55 | 333 | — |
+| `PMC5816196.isoform.json` · two selected passages | Date only | 436 | — |
 
-The last file is a local extract from the rendered article. In the
+The density file is a local extract from the rendered article. In the
 Results paragraph citing Figure 4A, select from the word “density”
 after “revealed” through the next “density” before the parenthesis.
 Keep the 17 words private. Use the exact metadata in `publications`
@@ -102,17 +116,41 @@ newline. Check the clause digest against `EXCERPT` and the file digest
 against `DIGESTS`. Preserve the original files. The M5 catalog holds
 local imports. Drive publication remains pending.
 
+For [#453](https://github.com/CultureBotAI/RNATraitsMech/issues/453),
+the indexed PMC article supplied the two CPSF30 passages on 2027-01-02
+UTC. The catalog identifier for the private JSON extract is
+`source:pmc:PMC5816196-isoform-json`. Its SHA-256 is
+`77b8e3f7c6f098656407d16947735d8a2185a149f4b80f24f69484e624d6dfd9`.
+
+- Use the metadata in `assay_evidence`. In order, save `pmcid`, `pmid`,
+  `doi`, `representation`, `results_location`, `results_excerpt`,
+  `methods_location` and `methods_excerpt`.
+- For Results, take the first five words of the sentence identifying
+  full-length human CPSF30. For Methods, take the complete sentence
+  identifying the isoform and absent residues, including the final
+  period. Preserve the original punctuation, including the en dash.
+- Save as UTF-8 JSON with two-space indentation and a final newline.
+  Check both passage digests as well as the file digest. Keep the text
+  private. The catalog has a local copy, pending publication.
+
 ```bash
-just test -q tests/test_aauaaa_example.py tests/test_partner_series.py tests/test_screen_partner_candidates.py
+just test -q tests/test_aauaaa_example.py tests/test_auuaaa_example.py tests/test_partner_series.py tests/test_screen_partner_candidates.py
 just verify-aauaaa-example
+# Before applying, verify and preserve any earlier assessment as described below.
 just verify-aauaaa-example --apply
 just verify-partner-series
 ```
 
-The preview prints a receipt. Preserve any format 1 pilot separately before
-saving format 2. The reader refuses to replace a conflicting assessment.
-M5 preserved the original 8,565-byte pilot and saved a 9,061-byte result with
-SHA-256 `2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58`.
-A repeat left the file unchanged. The original replay checked eleven studies
-without changing any saved checksum or inode. Keep all inputs and
-assessments out of Git, Pages and exports under [the source review](SOURCE_RIGHTS.md).
+The preview prints the size and digest. The reader refuses to replace
+an existing assessment with different contents. Work in a private copy
+when migrating. Verify the existing format 2 file against SHA-256
+`2ebb830c56a999efe836da8f621e2af684e66bdc4e5fa3a0c37e3e4ae3fbef58`.
+Preserve that 9,061-byte file as `assessment-v2-2612e85.json` before
+saving format 3 to `assessment.json`. Keep any format 1 pilot separately.
+
+M5 preserved both earlier files and saved a 9,493-byte assessment
+with SHA-256 `da68aaff6fd037193912c16a679ca354b1930854fa61d496160d9bc237bac184`.
+Only the format version, CPSF30 assay assignment, evidence and input
+digest changed. A repeat preserved the file. The twelve-study replay
+preserved all checksums and inodes. Keep inputs and assessments out of
+Git, Pages and exports under [the source review](SOURCE_RIGHTS.md).

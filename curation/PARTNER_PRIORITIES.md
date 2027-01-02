@@ -12,12 +12,13 @@ same protein comparisons second, and the extra work for each assembly.
 
 | Priority | Primary evidence | Why here and what to check |
 |---|---|---|
-| 11 · [6DNH](https://www.rcsb.org/structure/6DNH) | [PMID 29208711](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) reports human CPSF30 and WDR33 recognizing AAUAAA. CPSF160 serves as a scaffold. | This tests the exact motif and the distinction between direct recognition and membership in the complex. Verified as [one study with three proteins](AAUAAA_EXAMPLE.md). The assayed isoform remains unresolved. |
+| 11 · [6DNH](https://www.rcsb.org/structure/6DNH) | [PMID 29208711](https://pmc.ncbi.nlm.nih.gov/articles/PMC5816196/) reports human CPSF30 and WDR33 recognizing AAUAAA. CPSF160 serves as a scaffold. | This tests the exact motif and the distinction between direct recognition and membership in the complex. Verified as [one study with three proteins](AAUAAA_EXAMPLE.md). Sun et al. identify CPSF30 isoform 2. |
 | 12 · [8E3I](https://www.rcsb.org/structure/8E3I) | [PMID 36130077](https://pubmed.ncbi.nlm.nih.gov/36130077/) reports recognition of AUUAAA. | Reuse the three aligned protein comparisons. The variant supports binding but fails the exact AAUAAA criterion. Verified as [a separate study](AUUAAA_EXAMPLE.md). Preserve the control in the earlier assessment. |
 | 13 · [3MDI](https://www.rcsb.org/structure/3MDI) | [PMID 20479262](https://pubmed.ncbi.nlm.nih.gov/20479262/) reports UGUA recognition by a CFIm25 homodimer. | This adds a different reference and reuses X-ray coverage checks. It needs a two-protein-copy assembly check and addresses a different motif. Count [3MDG](https://www.rcsb.org/structure/3MDG) from the same paper with this study. |
 
-[Issue #453](https://github.com/CultureBotAI/RNATraitsMech/issues/453) tracks
-a separate follow-up on the assayed CPSF30 isoform in 6DNH.
+Each paper independently supports the CPSF30 assignment. The 6DNH
+[assay evidence](AAUAAA_EXAMPLE.md#which-cpsf30-isoform-did-the-authors-use)
+comes from its own Results and Methods.
 
 ## What the deposited sequences show
 

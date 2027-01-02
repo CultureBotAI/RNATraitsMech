@@ -1,0 +1,25 @@
+history_version: 1
+target:
+  kind: infrastructure
+  slug: aauaaa-example
+  path: scripts/adhoc/verify_aauaaa_example.py
+session:
+  id: 2027-01-02T080654Z-codex-fceddb
+  timestamp: '2027-01-02T08:06:54Z'
+  actors:
+  - type: ai_agent
+    name: codex
+    model: gpt-6
+    agent_tool: codex
+links:
+  issues:
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/453
+  - https://github.com/CultureBotAI/RNATraitsMech/issues/36
+events:
+- type: EDIT
+  outcome: changed
+  summary: Verify CPSF30 isoform 2 for 6DNH from its own primary study
+  details: Checked separate Results and Methods excerpts from Sun et al. against the deposited chain and
+    the independently verified O95639-2 reference. Preserved both earlier assessments. The staged format
+    3 receipt matched its preview. All 402 focused tests passed. Replaying twelve studies left the other
+    eleven assessments unchanged. The selected evidence is registered locally with publication pending.

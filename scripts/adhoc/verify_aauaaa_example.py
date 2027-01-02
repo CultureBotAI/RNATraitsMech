@@ -1,4 +1,4 @@
-"""Verify a private AAUAAA observation and its bound motif control, #434 and #452, 2027-01-02 UTC.
+"""Verify a private AAUAAA observation and its bound motif control, #434, #452 and #453, 2027-01-02 UTC.
 
 Read pinned 6DNH and 8E3I models, UniProtKB records and primary evidence.
 Report a receipt only. Save one assessment without sequences on explicit request.
@@ -25,12 +25,14 @@ from scripts.adhoc.verify_uniprot_example import unique_keys
 
 DIRECTORY = REPO_ROOT / ".temp/partner434"
 PDB, CONTROL = "6dnh-v1-2.cif.gz", "8e3i-v1-1.cif.gz"
+ASSAY = "PMC5816196.isoform.json"
 ARTICLE, RESULTS = "PMID_29208711.xml", "PMC5816196.density.json"
 OTHER, ISOFORM = "PMID_36130077.xml", "O95639-2.fasta"
 VERSION = "2026_04"
 DIGESTS = {
     PDB: ARCHIVES[PDB], CONTROL: ARCHIVES[CONTROL],
     ARTICLE: "d1aab56eb5e79272d555605675e8d498e5a20bb83cfadaf69c10418c374aad58",
+    ASSAY: "77b8e3f7c6f098656407d16947735d8a2185a149f4b80f24f69484e624d6dfd9",
     RESULTS: "4ffa044f36f04c033447f7206d72db598c1a6fb238ab107e3ba2272a76986a98",
     OTHER: "1ddc125513169e1dbc816c6e6ef03d279b0db4e5fdb5b83786516de2f054eaaf",
     "Q10570.json": "94a5e2245903812b1bece33b7024ff95e9a0baaa472b7e67b9956bbfb46f3b0c",
@@ -50,6 +52,9 @@ HEADERS = {
               "326c6b0149c636448bf71232bfb2f18229f2b47f8bdbab789161fdcc024a53a9"),
 }
 EXCERPT = "8baf947f68cc6c72eb8c647d0109d26a9e55ed8ee29bb63eb5031e7ff03baa24"
+# Separate pins for the full-length protein in Results and the isoform statement in Methods.
+CONSTRUCT_EXCERPT = "69067473c01dbeb5e60393351e6b6e0170c689e6987769acb8a7b2c9fb35ed0c"
+ISOFORM_EXCERPT = "ba34a9efec684cec04011977bf3de2857700ebe7268245d392b33d65a031a8de"
 # Match the aliases used in the paper to reviewed names in the parent entries.
 # The versions and lengths refer to the parent, including for O95639.
 PARTNERS = {
@@ -66,6 +71,28 @@ PARTNERS = {
 
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def assay_evidence(data: bytes) -> dict:
+    """Verify both 6DNH passages before associating the paper's isoform with a reference."""
+    record = json.loads(data, object_pairs_hook=unique_keys)
+    construct = record.pop("results_excerpt", None)
+    isoform = record.pop("methods_excerpt", None)
+    if record != {
+        "pmcid": "PMC5816196", "pmid": PMID, "doi": DOI,
+        "representation": "Selected text from the indexed PMC article",
+        "results_location": "Results, Structure Determination",
+        "methods_location": "Methods, Protein Expression and Purification",
+    }:
+        raise ValueError("Recheck 6DNH assay source and locations")
+    if not isinstance(construct, str) or digest(construct) != CONSTRUCT_EXCERPT:
+        raise ValueError("Recheck full-length CPSF30 in 6DNH Results")
+    if not isinstance(isoform, str) or digest(isoform) != ISOFORM_EXCERPT:
+        raise ValueError("Recheck CPSF30 isoform in 6DNH Methods")
+    return {
+        "source": record["pmcid"], "file": ASSAY, "results": record["results_location"],
+        "methods": record["methods_location"], "absent_parent_span": [191, 215],
+    }
 
 
 def publications(inputs: dict) -> None:
@@ -200,6 +227,7 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         if release(directory / (name + ".headers"), inputs[name], *pins) != VERSION:
             raise ValueError("Recheck the UniProtKB release")
     publications(inputs)
+    assay = assay_evidence(inputs[ASSAY])
     cif = read_cif(inputs[PDB])
     rna, segments = polymers(cif, read_cif(inputs[CONTROL]))
     partners = []
@@ -208,10 +236,13 @@ def run(directory: Path, *, apply: bool = False) -> dict:
         partner = aligned_partner(entry, inputs[ISOFORM], accession, segments, pdb="6DNH")
         partner.update(role="scaffold" if accession == "Q10570" else "direct recognition",
                        role_source="PMID:29208711", assayed_isoform=None)
+        if accession == "O95639":
+            # aligned_partner already compared the 244-residue FASTA, VSP_008601 and chain C.
+            partner.update(assayed_isoform="O95639-2", isoform_evidence=assay)
         partners.append(partner)
     chains = coverage(cif)
     result = {
-        "format_version": 2,
+        "format_version": 3,
         "example": {
             "study": {"pmid": PMID, "doi": DOI, "pdb": "6DNH", "revision": "1.2",
                       "method": "ELECTRON MICROSCOPY", "resolution_angstrom": 3.4},
