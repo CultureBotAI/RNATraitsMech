@@ -71,8 +71,9 @@ just verify-s8-example --apply
 
 On M5, the preview wrote no assessment. The first save matched the
 4,653-byte preview and the repeat preserved the digest and inode.
-A conflicting file stops the run. With the [series directories](PARTNER_SERIES.md#replay-without-writing)
-staged, `just verify-partner-series` replayed nine observations unchanged.
+A conflicting file stops the run. At this checkpoint the replay
+verified nine observations unchanged. See the [current replay](PARTNER_SERIES.md#replay-without-writing)
+for the directories required today.
 
 The three source objects matched the local literature catalog.
 Publication remained deferred. Keep the inputs, header, sequences

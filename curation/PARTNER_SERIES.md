@@ -1,4 +1,4 @@
-# Which evidence can we reuse across nine RNA–protein studies?
+# Which evidence can we reuse across ten RNA–protein studies?
 
 Count one observation per selected primary study in this pilot. Each paper
 identifies both partners. The deposit supplies sequences and UniProtKB
@@ -20,22 +20,25 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 | [3BX2](PUF4_EXAMPLE.md) · [PMID 18327269](https://pubmed.ncbi.nlm.nih.gov/18327269/) | [P25339](https://www.uniprot.org/uniprotkb/P25339/entry), sequence version 2 | 554–888, 335 of 335 identical | Distinguish the yeast reference strain, source species and expression host. Preserve the reported extra residues and the difference at B885. |
 | [1RLG](L7AE_EXAMPLE.md) · [PMID 15130473](https://pubmed.ncbi.nlm.nih.gov/15130473/) | [O29494](https://www.uniprot.org/uniprotkb/O29494/entry), sequence version 1 | 1–119, 119 of 119 identical | Keep three 5BU sites distinct from canonical U. Attribute the bound kink-turn to the primary study. |
 | [1I6U](S8_EXAMPLE.md) · [PMID 11478863](https://pubmed.ncbi.nlm.nih.gov/11478863/) | [P54041](https://www.uniprot.org/uniprotkb/P54041/entry), sequence version 1 | 1–130, 128 direct matches and two MSE sites | Check both modified sites against parent MET. Preserve the 130 canonical matches and the primary report of H21 binding. |
+| [1DFU](L25_EXAMPLE.md) · [PMID 10696113](https://pubmed.ncbi.nlm.nih.gov/10696113/) | [P68919](https://www.uniprot.org/uniprotkb/P68919/entry), sequence version 1 | 1–94, 94 of 94 identical | Verify two distinct 19-residue RNA strands in one assembly. Attribute the 18-base-pair region and unpaired 3′ ends to the paper. Keep the conflict in another protein reference separate. |
 
 ## Shared checks
 
 - [Source verification](../scripts/adhoc/partner_sources.py) checks private
-  staging paths and pinned file digests before parsing. The eight X-ray
+  staging paths and pinned file digests before parsing. The nine X-ray
   cases also verify the saved UniProtKB header block against the exact
   JSON response. The earlier 2ERR procedure retains its original release pin.
 - [Crystal coverage](../scripts/adhoc/partner_crystal.py) reconciles label
   and author chains, residue numbering, component names, atom coordinates,
-  missing positions and assembly members. This covers the eight selected
+  missing positions and assembly members. This covers the nine selected
   single-model deposits with an identity operation. Every atom row,
   including water and other nonpolymers, must have finite coordinates
   and occupancy between zero and one inclusive. Only 3Q0N permits
   alternate locations for five specified atoms of one residue.
-  3BX2, 1RLG and 1I6U lack the atom exception table. Each must account
+  3BX2, 1RLG, 1I6U and 1DFU lack the atom exception table. Each must account
   for every missing residue and cannot have zero-occupancy polymer atoms.
+  1DFU also lacks the residue exception table. Every polymer position
+  must have coordinates, including both unpaired 3′ ends.
   Their per-chain atom exception fields are `null`. The only polymer
   `HETATM` rows belong to the three modified RNA positions in 1RLG
   and the two selenomethionines in 1I6U.
@@ -48,7 +51,7 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
   spans, residue counts, digests and explicit unknowns. Each aligned
   residue must either match the reference or have a documented difference.
   The individual checker validates the actual difference.
-- The nine PMIDs, DOIs and PDB IDs must each be distinct. Only 1M8Y
+- The ten PMIDs, DOIs and PDB IDs must each be distinct. Only 1M8Y
   and 3Q0N may share an accession. Both must use the same Q14671
   response, header, protein annotation and matched segment. The replay
   checks the different RNAs, different study and deposit sources and
@@ -56,7 +59,7 @@ used the earlier structure, 1M8Y, to solve 3Q0N.
 
 ## Replay without writing
 
-Use the private input and assessment directories from the nine
+Use the private input and assessment directories from the ten
 procedures in the same checkout. Keep the original files and use
 `umask 077`. Each directory contains its own `assessment.json`.
 
@@ -71,14 +74,15 @@ procedures in the same checkout. Keep the original files and use
 | `partner377/` | 1 with reported and deposited spans, source and host | [3BX2](PUF4_EXAMPLE.md#repeat-privately) |
 | `partner421/` | 1 with deposited and canonical RNA digests and modified positions | [1RLG](L7AE_EXAMPLE.md#repeat-privately) |
 | `partner427/` | 1 with modified S8 sites and canonical matches | [1I6U](S8_EXAMPLE.md#repeat-privately) |
+| `partner429/` | 1 with two RNA strands and the reported duplex | [1DFU](L25_EXAMPLE.md#repeat-privately) |
 
 ```bash
 just verify-partner-series
 ```
 
-The command has no write mode. It reports the count only after all nine
-checks pass. On M5 the result was nine. The original files retained their
-checksums and inodes. The 2ERR control still rejected RNAcompete
+The command has no write mode. It reports the count only after all ten
+checks pass. M5 verified ten studies across nine protein references.
+The original files retained their checksums and inodes. The 2ERR control still rejected RNAcompete
 RNCMPT00168 as evidence for the identity of an individual RNA.
 
 ## Which annotations overlap the deposits?
@@ -95,9 +99,9 @@ For that fragment and yeast [Puf4](PUF4_EXAMPLE.md), the replay also
 checks eight `Repeat` features and the evidence attached to each feature.
 The P25339 domain spans 539–888, including 15 residues before the
 deposited fragment. Its repeats lack individual evidence citations.
-The [L7Ae](L7AE_EXAMPLE.md) and [S8](S8_EXAMPLE.md) references
-list chains spanning 1–119 and 1–130 respectively. Neither entry has
-a `Domain` feature in this release.
+The [L7Ae](L7AE_EXAMPLE.md), [S8](S8_EXAMPLE.md) and [L25](L25_EXAMPLE.md)
+references list chains spanning 1–119, 1–130 and 1–94 respectively.
+None of these three entries has a `Domain` feature in this release.
 The primary studies supply the experimental binding evidence.
 
 [Issue #383](https://github.com/CultureBotAI/RNATraitsMech/issues/383)

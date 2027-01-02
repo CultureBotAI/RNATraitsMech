@@ -430,7 +430,11 @@ verify-l7ae-example *args:
 verify-s8-example *args:
     uv run python -m scripts.adhoc.verify_s8_example "$@"
 
-# Replay nine studies and compare their saved observations without writing.
+# Check both synthetic 5S RNA strands, the reported duplex and L25.
+verify-l25-example *args:
+    uv run python -m scripts.adhoc.verify_l25_example "$@"
+
+# Replay ten studies and compare their saved observations without writing.
 verify-partner-series:
     uv run python -m scripts.adhoc.verify_partner_series
 

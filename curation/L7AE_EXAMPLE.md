@@ -17,14 +17,15 @@ A canonical sequence alone cannot identify this construct.
 ## Priorities for the next studies
 
 Each candidate adds a different protein family and a specific check
-on what the primary study supports. The first two rows have passed
-private verification. [The source tracker](https://github.com/CultureBotAI/RNATraitsMech/issues/36) lists L25 next.
+on what the primary study supports. All three passed private verification.
+Review the [ten studies](PARTNER_SERIES.md) before ranking additional
+candidates in [the source tracker](https://github.com/CultureBotAI/RNATraitsMech/issues/36).
 
 | Order and status | Primary report and deposit | Reason for this order |
 |---|---|---|
 | 8 · Verified on M5 | [L7Ae and box C/D RNA](https://pubmed.ncbi.nlm.nih.gov/15130473/) · [1RLG](https://www.rcsb.org/structure/1RLG) | A new archaeal reference with an exact protein match lets us test whether canonicalization hides modified RNA. |
 | 9 · [Verified on M5](S8_EXAMPLE.md) | [S8 and 16S rRNA helix H21](https://pubmed.ncbi.nlm.nih.gov/11478863/) · [1I6U](https://www.rcsb.org/structure/1I6U) | The two flags resolve to selenomethionine at 41 and 111. The canonical sequence matches [P54041](https://www.uniprot.org/uniprotkb/P54041/entry) across 1–130. |
-| 10 · Next | [L25 and 5S rRNA loop E](https://pubmed.ncbi.nlm.nih.gov/10696113/) · [1DFU](https://www.rcsb.org/structure/1DFU) | Check [P68919](https://www.uniprot.org/uniprotkb/P68919/entry) and two 19-residue RNA strands together. Reconcile those strand lengths with the paper’s description of an 18-base-pair region. This requires tracking two RNA entities per complex. |
+| 10 · [Verified on M5](L25_EXAMPLE.md) | [L25 and 5S rRNA loop E](https://pubmed.ncbi.nlm.nih.gov/10696113/) · [1DFU](https://www.rcsb.org/structure/1DFU) | [P68919](https://www.uniprot.org/uniprotkb/P68919/entry) matches all 94 protein residues. Each 19-residue strand contributes one unpaired 3′ end beyond the reported 18-base-pair region. |
 
 ## What the records establish
 
